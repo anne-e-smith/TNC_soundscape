@@ -22,4 +22,22 @@ library(car)
 library(patchwork)
 ```
 
+## Load SPL bands and summarize hourly- 202402
 
+```{r}
+CVOW01Folder <- (here("//nefscdata/PassiveAcoustics/DETECTOR_OUTPUT/PYTHON_SOUNDSCAPE_PYPAM/Raw/TNC_VA/TNC_VA_202402_CVOW01/NC/"))
+CVOW01Files <- list.files(CVOW01Folder, pattern='nc$', full.names=TRUE)
+CVOW01_hr = loadSoundscapeData(CVOW01Files, timeBin = '1hour')
+CVOW01 = loadSoundscapeData(CVOW01Files)
+
+
+#write.csv(CVOW01[,C(1:282)], here("data/CVOW01_HMD_1hour.csv")) # not working for some reason
+
+runSoundscapeExplorer(CVOW01)
+
+CVOW01_PSD_byHour = plotPSD(CVOW01, style="quantile", by="hour", q=0)+
+  ggtitle("CVOW01_202402")
+plot(CVOW01_PSD_byHour)
+
+
+```
