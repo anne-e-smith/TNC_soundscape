@@ -1,0 +1,25 @@
+---
+title: "TNC_soundscape"
+author: "Annie Smith"
+date: "2025-05-13"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+##testing PAMscapes on TNC_VA_202402_CVOW01
+
+```{r}
+library(PAMscapes)
+library(ggplot2)
+library(tidyverse)
+library(lubridate)
+library(here) #workaround to allow Rmd file to read/write to the relative paths with function here()
+library(dplyr)
+library(car)
+library(patchwork)
+```
+
+
