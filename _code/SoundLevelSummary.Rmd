@@ -38,6 +38,12 @@ runSoundscapeExplorer(CVOW01)
 CVOW01_PSD_byHour = plotPSD(CVOW01, style="quantile", by="hour", q=0)+
   ggtitle("CVOW01_202402")
 plot(CVOW01_PSD_byHour)
+CVOW01_PSD= plotPSD(CVOW01, style="quantile", q=0.01)+
+  ggtitle("CVOW01_202402")
+plot(CVOW01_PSD)
+CVOW01_LTSA = plotLTSA(CVOW01)+
+  ggtitle("CVOW01_202402")
+plot(CVOW01_LTSA)
 
 
 ```
