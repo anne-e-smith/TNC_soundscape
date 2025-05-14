@@ -22,12 +22,12 @@ library(car)
 library(patchwork)
 ```
 
-## Load SPL bands and summarize hourly- 202402
+##CVOW01_202402
 
 ```{r}
 CVOW01Folder <- (here("//nefscdata/PassiveAcoustics/DETECTOR_OUTPUT/PYTHON_SOUNDSCAPE_PYPAM/Raw/TNC_VA/TNC_VA_202402_CVOW01/NC/"))
 CVOW01Files <- list.files(CVOW01Folder, pattern='nc$', full.names=TRUE)
-CVOW01_hr = loadSoundscapeData(CVOW01Files, timeBin = '1hour')
+#CVOW01_hr = loadSoundscapeData(CVOW01Files, timeBin = '1hour')
 CVOW01 = loadSoundscapeData(CVOW01Files)
 
 
@@ -44,6 +44,56 @@ plot(CVOW01_PSD)
 CVOW01_LTSA = plotLTSA(CVOW01)+
   ggtitle("CVOW01_202402")
 plot(CVOW01_LTSA)
+
+ggsave(here("_figs", "CVOW01PSD.png"), CVOW01_PSD, width= 12, height= 8, units= "in")
+ggsave(here("_figs", "CVOW01PSDByHour.png"), CVOW01_PSD_byHour, width= 12, height= 8, units= "in")
+ggsave(here("_figs", "CVOW01LTSA.png"), CVOW01_LTSA, width= 12, height= 8, units= "in")
+```
+
+##CVOW11
+
+```{r}
+CVOW11Folder <- (here("//nefscdata/PassiveAcoustics/DETECTOR_OUTPUT/PYTHON_SOUNDSCAPE_PYPAM/Raw/TNC_VA/TNC_VA_202402_CVOW11/NC/"))
+CVOW11Files <- list.files(CVOW11Folder, pattern='nc$', full.names=TRUE)
+CVOW11 = loadSoundscapeData(CVOW11Files)
+
+runSoundscapeExplorer(CVOW11)
+
+CVOW11_PSD_byHour = plotPSD(CVOW11, style="quantile", by="hour", q=0)+
+  ggtitle("CVOW11_202402")
+plot(CVOW11_PSD_byHour)
+CVOW11_PSD= plotPSD(CVOW11, style="quantile", q=0.01)+
+  ggtitle("CVOW11_202402")
+plot(CVOW11_PSD)
+CVOW11_LTSA = plotLTSA(CVOW11)+
+  ggtitle("CVOW11_202402")
+plot(CVOW11_LTSA)
+
+ggsave(here("_figs", "CVOW11PSD.png"), CVOW11_PSD, width= 12, height= 8, units= "in")
+ggsave(here("_figs", "CVOW11PSDByHour.png"), CVOW11_PSD_byHour, width= 12, height= 8, units= "in")
+ggsave(here("_figs", "CVOW11LTSA.png"), CVOW11_LTSA, width= 12, height= 8, units= "in")
+```
+
+##CVOW24
+
+```{r}
+CVOW24Folder <- (here("//nefscdata/PassiveAcoustics/DETECTOR_OUTPUT/PYTHON_SOUNDSCAPE_PYPAM/Raw/TNC_VA/TNC_VA_202402_CVOW24/NC/"))
+CVOW24Files <- list.files(CVOW24Folder, pattern='nc$', full.names=TRUE)
+CVOW24 = loadSoundscapeData(CVOW24Files)
+
+runSoundscapeExplorer(CVOW24)
+
+
+```
+
+##CVOW25
+
+```{r}
+CVOW25Folder <- (here("//nefscdata/PassiveAcoustics/DETECTOR_OUTPUT/PYTHON_SOUNDSCAPE_PYPAM/Raw/TNC_VA/TNC_VA_202402_CVOW25/NC/"))
+CVOW25Files <- list.files(CVOW25Folder, pattern='nc$', full.names=TRUE)
+CVOW25 = loadSoundscapeData(CVOW25Files)
+
+runSoundscapeExplorer(CVOW25)
 
 
 ```
