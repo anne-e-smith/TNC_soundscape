@@ -83,6 +83,19 @@ CVOW24 = loadSoundscapeData(CVOW24Files)
 
 runSoundscapeExplorer(CVOW24)
 
+CVOW24_PSD_byHour = plotPSD(CVOW24, style="quantile", by="hour", q=0)+
+  ggtitle("CVOW24_202402")
+plot(CVOW24_PSD_byHour)
+CVOW24_PSD= plotPSD(CVOW24, style="quantile", q=0.01)+
+  ggtitle("CVOW24_202402")
+plot(CVOW24_PSD)
+CVOW24_LTSA = plotLTSA(CVOW24)+
+  ggtitle("CVOW24_202402")
+plot(CVOW24_LTSA)
+
+ggsave(here("_figs", "CVOW24PSD.png"), CVOW24_PSD, width= 12, height= 8, units= "in")
+ggsave(here("_figs", "CVOW24PSDByHour.png"), CVOW24_PSD_byHour, width= 12, height= 8, units= "in")
+ggsave(here("_figs", "CVOW24LTSA.png"), CVOW24_LTSA, width= 12, height= 8, units= "in")
 
 ```
 
@@ -94,6 +107,20 @@ CVOW25Files <- list.files(CVOW25Folder, pattern='nc$', full.names=TRUE)
 CVOW25 = loadSoundscapeData(CVOW25Files)
 
 runSoundscapeExplorer(CVOW25)
+
+CVOW25_PSD_byHour = plotPSD(CVOW25, style="quantile", by="hour", q=0)+
+  ggtitle("CVOW25_202402")
+plot(CVOW25_PSD_byHour)
+CVOW25_PSD= plotPSD(CVOW25, style="quantile", q=0.01)+
+  ggtitle("CVOW25_202402")
+plot(CVOW25_PSD)
+CVOW25_LTSA = plotLTSA(CVOW25)+
+  ggtitle("CVOW25_202402")
+plot(CVOW25_LTSA)
+
+ggsave(here("_figs", "CVOW25PSD.png"), CVOW25_PSD, width= 12, height= 8, units= "in")
+ggsave(here("_figs", "CVOW25PSDByHour.png"), CVOW25_PSD_byHour, width= 12, height= 8, units= "in")
+ggsave(here("_figs", "CVOW25LTSA.png"), CVOW25_LTSA, width= 12, height= 8, units= "in")
 
 
 ```
