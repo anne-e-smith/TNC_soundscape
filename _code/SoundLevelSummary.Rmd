@@ -30,7 +30,7 @@ CVOW01_202402Files <- list.files(CVOW01_202402Folder, pattern='nc$', full.names=
 CVOW01_202402 = loadSoundscapeData(CVOW01_202402Files)
 
 
-#write.csv(CVOW01[,C(1:282)], here("data/CVOW01_HMD_1hour.csv")) # not working for some reason
+write.csv(CVOW01_202402[,C(1:282)], here("_data", "CVOW01_202402_HMD_1hour.csv"))
 
 runSoundscapeExplorer(CVOW01_202402)
 
@@ -47,6 +47,47 @@ plot(CVOW01_202402_LTSA)
 ggsave(here("_figs", "CVOW01_202402_PSD.png"), CVOW01_202402_PSD, width= 12, height= 8, units= "in")
 ggsave(here("_figs", "CVOW01_202402_PSDByHour.png"), CVOW01_202402_PSD_byHour, width= 12, height= 8, units= "in")
 ggsave(here("_figs", "CVOW01_202402_LTSA.png"), CVOW01_202402_LTSA, width= 12, height= 8, units= "in")
+
+```
+
+#CVOW01_202402 playing around with figs by month
+
+```{r}
+
+#by hour
+#CVOW01_202402_hr = loadSoundscapeData(CVOW01_202402Files, timeBin = '1hour')
+#runSoundscapeExplorer(CVOW01_202402_hr)
+#CVOW01_202402_TOL <- loadSoundscapeData(CVOW01_202402Files, octave = "tol", timeBin= '1hour')
+CVOW01_202402_OL <- loadSoundscapeData(CVOW01_202402Files, octave = "ol", timeBin = '1hour')
+
+#write.csv(CVOW01_202402_TOL,file = here("_data", "CVOW01_202402_TOL.csv")) # save TOLs to repo
+write.csv(CVOW01_202402_OL,file = here("_data", "CVOW01_202402_OL.csv")) # save TOLs to repo
+
+#CVOW01_202402_TOL = read.csv(here("_data", "CVOW01_202402_TOL.csv"))
+#CVOW01_202402_TOL$month = month(CVOW01_202402_TOL$UTC)
+#CVOW01_202402_TOL$day = day(CVOW01_202402_TOL$UTC)
+
+#runSoundscapeExplorer(CVOW01_202402_TOL)
+
+CVOW01_202402_OL = read.csv(here("_data", "CVOW01_202402_OL.csv"))
+CVOW01_202402_OL$UTC <- as.POSIXct(CVOW01_202402_OL$UTC, format = "%m/%d/%Y %H")
+CVOW01_202402_OL$month = month(CVOW01_202402_OL$UTC)
+
+#runSoundscapeExplorer(CVOW01_202402_OL)
+
+#SPL OL_125Hz
+ggplot(data = CVOW01_202402_OL,
+       aes(x=UTC, y=OL_125))+
+  geom_line()+
+  theme_bw()
+
+#by month
+ggplot(data = CVOW01_202402_OL, aes(x = UTC, y = OL_125)) +
+  facet_wrap(~month, scales = "free") +
+  ylim(80,130)+
+  geom_line() + 
+  theme_bw()
+
 ```
 
 ##CVOW11_202402
@@ -121,6 +162,26 @@ ggsave(here("_figs", "CVOW25_202402_PSD.png"), CVOW25_202402_PSD, width= 12, hei
 ggsave(here("_figs", "CVOW25_202402_PSDByHour.png"), CVOW25_202402_PSD_byHour, width= 12, height= 8, units= "in")
 ggsave(here("_figs", "CVOW25_202402_LTSA.png"), CVOW25_202402_LTSA, width= 12, height= 8, units= "in")
 
+
+CVOW25_202402_hr = loadSoundscapeData(CVOW25_202402Files, timeBin = '1hour')
+CVOW25_202402_OL <- loadSoundscapeData(CVOW25_202402Files, octave = "ol", timeBin = '1hour')
+write.csv(CVOW25_202402_OL,file = here("_data", "CVOW25_202402_OL.csv"))
+CVOW25_202402_OL = read.csv(here("_data", "CVOW25_202402_OL.csv"))
+CVOW25_202402_OL$UTC <- as.POSIXct(CVOW25_202402_OL$UTC, format = "%m/%d/%Y %H")
+CVOW25_202402_OL$month = month(CVOW25_202402_OL$UTC)
+
+#SPL OL_125Hz
+ggplot(data = CVOW25_202402_OL,
+       aes(x=UTC, y=OL_125))+
+  geom_line()+
+  theme_bw()
+
+#by month
+ggplot(data = CVOW25_202402_OL, aes(x = UTC, y = OL_125)) +
+  facet_wrap(~month, scales = "free") +
+  ylim(80,130)+
+  geom_line() + 
+  theme_bw()
 
 ```
 
