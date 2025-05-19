@@ -30,7 +30,7 @@ CVOW01_202402Files <- list.files(CVOW01_202402Folder, pattern='nc$', full.names=
 CVOW01_202402 = loadSoundscapeData(CVOW01_202402Files)
 
 
-write.csv(CVOW01_202402[,C(1:282)], here("_data", "CVOW01_202402_HMD_1hour.csv"))
+#write.csv(CVOW01_202402[,C(1:282)], here("_data", "CVOW01_202402_HMD_1hour.csv"))
 
 runSoundscapeExplorer(CVOW01_202402)
 
@@ -61,7 +61,7 @@ ggsave(here("_figs", "CVOW01_202402_LTSA.png"), CVOW01_202402_LTSA, width= 12, h
 CVOW01_202402_OL <- loadSoundscapeData(CVOW01_202402Files, octave = "ol", timeBin = '1hour')
 
 #write.csv(CVOW01_202402_TOL,file = here("_data", "CVOW01_202402_TOL.csv")) # save TOLs to repo
-write.csv(CVOW01_202402_OL,file = here("_data", "CVOW01_202402_OL.csv")) # save TOLs to repo
+#write.csv(CVOW01_202402_OL,file = here("_data", "CVOW01_202402_OL.csv")) # save TOLs to repo
 
 #CVOW01_202402_TOL = read.csv(here("_data", "CVOW01_202402_TOL.csv"))
 #CVOW01_202402_TOL$month = month(CVOW01_202402_TOL$UTC)
@@ -165,7 +165,7 @@ ggsave(here("_figs", "CVOW25_202402_LTSA.png"), CVOW25_202402_LTSA, width= 12, h
 
 CVOW25_202402_hr = loadSoundscapeData(CVOW25_202402Files, timeBin = '1hour')
 CVOW25_202402_OL <- loadSoundscapeData(CVOW25_202402Files, octave = "ol", timeBin = '1hour')
-write.csv(CVOW25_202402_OL,file = here("_data", "CVOW25_202402_OL.csv"))
+#write.csv(CVOW25_202402_OL,file = here("_data", "CVOW25_202402_OL.csv"))
 CVOW25_202402_OL = read.csv(here("_data", "CVOW25_202402_OL.csv"))
 CVOW25_202402_OL$UTC <- as.POSIXct(CVOW25_202402_OL$UTC, format = "%m/%d/%Y %H")
 CVOW25_202402_OL$month = month(CVOW25_202402_OL$UTC)
