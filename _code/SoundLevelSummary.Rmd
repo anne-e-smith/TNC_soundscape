@@ -20,6 +20,8 @@ library(here) #workaround to allow Rmd file to read/write to the relative paths 
 library(dplyr)
 library(car)
 library(patchwork)
+library(ggpubr)
+library(rstatix)
 ```
 
 ##CVOW01_202402
@@ -58,7 +60,7 @@ ggsave(here("_figs", "CVOW01_202402_LTSA.png"), CVOW01_202402_LTSA, width= 12, h
 #CVOW01_202402_hr = loadSoundscapeData(CVOW01_202402Files, timeBin = '1hour')
 #runSoundscapeExplorer(CVOW01_202402_hr)
 #CVOW01_202402_TOL <- loadSoundscapeData(CVOW01_202402Files, octave = "tol", timeBin= '1hour')
-CVOW01_202402_OL <- loadSoundscapeData(CVOW01_202402Files, octave = "ol", timeBin = '1hour')
+#CVOW01_202402_OL <- loadSoundscapeData(CVOW01_202402Files, octave = "ol", timeBin = '1hour')
 
 #write.csv(CVOW01_202402_TOL,file = here("_data", "CVOW01_202402_TOL.csv")) # save TOLs to repo
 #write.csv(CVOW01_202402_OL,file = here("_data", "CVOW01_202402_OL.csv")) # save TOLs to repo
@@ -113,9 +115,9 @@ ggsave(here("_figs", "CVOW11_202402_PSD.png"), CVOW11_202402_PSD, width= 12, hei
 ggsave(here("_figs", "CVOW11_202402_PSDByHour.png"), CVOW11_202402_PSD_byHour, width= 12, height= 8, units= "in")
 ggsave(here("_figs", "CVOW11_202402_LTSA.png"), CVOW11_202402_LTSA, width= 12, height= 8, units= "in")
 
-CVOW11_202402_hr = loadSoundscapeData(CVOW11_202402Files, timeBin = '1hour')
-CVOW11_202402_OL <- loadSoundscapeData(CVOW11_202402Files, octave = "ol", timeBin = '1hour')
-write.csv(CVOW11_202402_OL,file = here("_data", "CVOW11_202402_OL.csv"))
+#CVOW11_202402_hr = loadSoundscapeData(CVOW11_202402Files, timeBin = '1hour')
+#CVOW11_202402_OL <- loadSoundscapeData(CVOW11_202402Files, octave = "ol", timeBin = '1hour')
+#write.csv(CVOW11_202402_OL,file = here("_data", "CVOW11_202402_OL.csv"))
 CVOW11_202402_OL = read.csv(here("_data", "CVOW11_202402_OL.csv"))
 CVOW11_202402_OL$UTC <- as.POSIXct(CVOW11_202402_OL$UTC, format = "%m/%d/%Y %H")
 CVOW11_202402_OL$month = month(CVOW11_202402_OL$UTC)
@@ -157,9 +159,9 @@ ggsave(here("_figs", "CVOW24_202402_PSD.png"), CVOW24_202402_PSD, width= 12, hei
 ggsave(here("_figs", "CVOW24_202402_PSDByHour.png"), CVOW24_202402_PSD_byHour, width= 12, height= 8, units= "in")
 ggsave(here("_figs", "CVOW24_202402_LTSA.png"), CVOW24_202402_LTSA, width= 12, height= 8, units= "in")
 
-CVOW24_202402_hr = loadSoundscapeData(CVOW24_202402Files, timeBin = '1hour')
-CVOW24_202402_OL <- loadSoundscapeData(CVOW24_202402Files, octave = "ol", timeBin = '1hour')
-write.csv(CVOW24_202402_OL,file = here("_data", "CVOW24_202402_OL.csv"))
+#CVOW24_202402_hr = loadSoundscapeData(CVOW24_202402Files, timeBin = '1hour')
+#CVOW24_202402_OL <- loadSoundscapeData(CVOW24_202402Files, octave = "ol", timeBin = '1hour')
+#write.csv(CVOW24_202402_OL,file = here("_data", "CVOW24_202402_OL.csv"))
 CVOW24_202402_OL = read.csv(here("_data", "CVOW24_202402_OL.csv"))
 CVOW24_202402_OL$UTC <- as.POSIXct(CVOW24_202402_OL$UTC, format = "%m/%d/%Y %H")
 CVOW24_202402_OL$month = month(CVOW24_202402_OL$UTC)
