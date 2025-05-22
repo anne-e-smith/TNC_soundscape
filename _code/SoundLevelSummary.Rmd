@@ -237,3 +237,20 @@ runSoundscapeExplorer(CVOW01_202406)
 
 
 ```
+
+#combo psd
+
+```{r}
+CVOW_202402 <- CVOW01_202402%>%
+  full_join(CVOW11_202402)%>%
+  full_join(CVOW24_202402)%>%
+  full_join(CVOW25_202402)
+
+runSoundscapeExplorer(CVOW_202402)
+
+CVOW_all_202402_PSD= plotPSD(CVOW_202402, style="quantile", by="platform", q=0)+
+  ggtitle("CVOW_202402 Deployments")
+
+ggsave(here("_figs", "CVOW_all_202402_PSD.png"), CVOW_all_202402_PSD, width= 14, height= 8, units= "in")
+
+```
