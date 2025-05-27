@@ -208,7 +208,7 @@ CVOW25_202402_hr = loadSoundscapeData(CVOW25_202402Files, timeBin = '1hour')
 CVOW25_202402_OL <- loadSoundscapeData(CVOW25_202402Files, octave = "ol", timeBin = '1hour')
 #write.csv(CVOW25_202402_OL,file = here("_data", "CVOW25_202402_OL.csv"))
 CVOW25_202402_OL = read.csv(here("_data", "CVOW25_202402_OL.csv"))
-CVOW25_202402_OL$UTC <- as.POSIXct(CVOW25_202402_OL$UTC, format = "%m/%d/%Y %H")
+CVOW25_202402_OL$UTC <- as.POSIXct(CVOW25_202402_OL$UTC, format = "%Y-%m-%d %H")
 CVOW25_202402_OL$month = month(CVOW25_202402_OL$UTC)
 
 #SPL OL_125Hz
@@ -306,6 +306,28 @@ CVOW_temps_plot = ggplot(CVOW_temps, aes(x = Datetime_UTC, y = Internal_temp_C, 
   ))
 plot(CVOW_temps_plot)
 ggsave(here("_figs", "CVOW_temps.png"), CVOW_temps_plot, width= 12, height= 8, units= "in")
+
+
+```
+
+#integrating temp and sound levels
+
+```{r}
+#testing- doesn't show much /if any correlation for full deployment so probs not worth using
+CVOW25_timeseries = ggplot(CVOW25_202402_OL, aes(x = UTC, y = OL_1000 ))+
+  geom_line()+
+  theme_bw()+
+  labs(x= "Date-time (UTC)", y= "1000 Hz octave band SPL")
+plot(CVOW25_timeseries)
+
+CVOW25_temps_plot = ggplot(CVOW25_temps, aes(x= Datetime_UTC, y= Internal_temp_C, color= platform))+
+  geom_line(color= "red", size = 0.75)+
+  theme_bw()+
+  labs(x= "Date-time (UTC)", y= "Temperature (°C)")
+plot(CVOW25_temps_plot)
+
+CVOW25_timeseries+CVOW25_temps_plot
+
 
 
 ```
