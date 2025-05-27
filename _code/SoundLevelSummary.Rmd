@@ -266,35 +266,45 @@ CVOW25_temps = read.csv(here("_data/TNC_VA_202402_CVOW25_Filtered_ST_Temp_data.c
 #not filtered
 CVOW01_temps = read.csv(here("_data/TNC_VA_202402_CVOW01_ST_Internal_temp.csv "), header = TRUE)
 
+
 #format date-time
 CVOW11_temps$Datetime_UTC <- as.POSIXct(CVOW11_temps$Datetime_UTC, format = "%d-%m-%Y_%H:%M:%S")
 CVOW24_temps$Datetime_UTC <- as.POSIXct(CVOW24_temps$Datetime_UTC, format = "%d-%m-%Y_%H:%M:%S")
 CVOW25_temps$Datetime_UTC <- as.POSIXct(CVOW25_temps$Datetime_UTC, format = "%d-%m-%Y_%H:%M:%S")
+CVOW01_temps$Datetime_UTC <- as.POSIXct(CVOW01_temps$Datetime_UTC, format = "%d-%m-%Y_%H:%M:%S")
 CVOW11_temps$Date <- as.POSIXct(CVOW11_temps$Date, format = "%Y-%m-%d")
 CVOW24_temps$Date <- as.POSIXct(CVOW24_temps$Date, format = "%Y-%m-%d")
 CVOW25_temps$Date <- as.POSIXct(CVOW25_temps$Date, format = "%Y-%m-%d")
+
+#filter CVOW01
+CVOW01_temps <- CVOW01_temps %>%
+  filter(Datetime_UTC > "2024-02-06")
+
 
 #label platform
 CVOW11_temps$platform <- "CVOW11"
 CVOW24_temps$platform <- "CVOW24"
 CVOW25_temps$platform <- "CVOW25"
+CVOW01_temps$platform <- "CVOW01"
 
 #combine data
 CVOW_temps <- CVOW11_temps %>%
   full_join(CVOW24_temps)%>%
-  full_join(CVOW25_temps)
+  full_join(CVOW25_temps)%>%
+  full_join(CVOW01_temps)
 
-CVOW_temps_plot = ggplot(CVOW_temps, aes(x = Datetime_UTC, y = Internal_temp_C, group= platform, color= platform)) +
+CVOW_temps_plot = ggplot(CVOW_temps, aes(x = Datetime_UTC, y = Internal_temp_C, group= platform, color= platform))+
   geom_line()+
   theme_bw()+
   labs(x= "Date-time (UTC)", y= "Temperature (°C)")+
   guides(color=guide_legend(title="Site"))+
   scale_color_manual(values = c(
+    "CVOW01" = "#CC79A7",
     "CVOW11" = "#009e73",
     "CVOW24" = "#0072b2",
     "CVOW25" = "#d55300"
   ))
-
+plot(CVOW_temps_plot)
 ggsave(here("_figs", "CVOW_temps.png"), CVOW_temps_plot, width= 12, height= 8, units= "in")
 
 
