@@ -255,7 +255,7 @@ ggsave(here("_figs", "CVOW_all_202402_PSD.png"), CVOW_all_202402_PSD, width= 14,
 
 ```
 
-#temperatures
+# 202402 temperatures
 
 ```{r}
 #load csv files
@@ -293,10 +293,10 @@ CVOW_temps <- CVOW11_temps %>%
   full_join(CVOW25_temps)%>%
   full_join(CVOW01_temps)
 
-CVOW_temps_plot = ggplot(CVOW_temps, aes(x = Datetime_UTC, y = Internal_temp_C, group= platform, color= platform))+
+CVOW_202402_temps_plot = ggplot(CVOW_temps, aes(x = Datetime_UTC, y = Internal_temp_C, group= platform, color= platform))+
   geom_line()+
   theme_bw()+
-  labs(x= "Date-time (UTC)", y= "Temperature (°C)")+
+  labs(title= "202402", x= "Date-time (UTC)", y= "Temperature (°C)")+
   guides(color=guide_legend(title="Site"))+
   scale_color_manual(values = c(
     "CVOW01" = "#CC79A7",
@@ -304,30 +304,75 @@ CVOW_temps_plot = ggplot(CVOW_temps, aes(x = Datetime_UTC, y = Internal_temp_C, 
     "CVOW24" = "#0072b2",
     "CVOW25" = "#d55300"
   ))
-plot(CVOW_temps_plot)
-ggsave(here("_figs", "CVOW_temps.png"), CVOW_temps_plot, width= 12, height= 8, units= "in")
+plot(CVOW_202402_temps_plot)
+ggsave(here("_figs", "CVOW_202402_temps.png"), CVOW_202402_temps_plot, width= 12, height= 8, units= "in")
 
 
 ```
 
-#integrating temp and sound levels
+# 202406 temperatures
 
 ```{r}
-#testing- doesn't show much /if any correlation for full deployment so probs not worth using
-CVOW25_timeseries = ggplot(CVOW25_202402_OL, aes(x = UTC, y = OL_1000 ))+
+#202406 temp data
+CVOW01_202406_temps = read.csv(here("_data/TNC_VA_202406_CVOW01_8323_ST_Internal_temp.csv "), header = TRUE)
+CVOW11_202406_temps = read.csv(here("_data/TNC_VA_202406_CVOW11_8324_ST_Internal_temp.csv "), header = TRUE)
+CVOW24_202406_temps = read.csv(here("_data/TNC_VA_202406_CVOW24_8325_ST_Internal_temp.csv "), header = TRUE)
+CVOW25_202406_temps = read.csv(here("_data/TNC_VA_202406_CVOW25_8327_ST_Internal_temp.csv "), header = TRUE)
+
+CVOW01_202406_temps$Datetime_UTC <- as.POSIXct(CVOW01_202406_temps$Datetime_UTC, format = "%m-%d-%Y_%H:%M:%S")
+CVOW11_202406_temps$Datetime_UTC <- as.POSIXct(CVOW11_202406_temps$Datetime_UTC, format = "%m-%d-%Y_%H:%M:%S")
+CVOW24_202406_temps$Datetime_UTC <- as.POSIXct(CVOW24_202406_temps$Datetime_UTC, format = "%m-%d-%Y_%H:%M:%S")
+CVOW25_202406_temps$Datetime_UTC <- as.POSIXct(CVOW25_202406_temps$Datetime_UTC, format = "%m-%d-%Y_%H:%M:%S")
+
+CVOW01_202406_temps$platform <- "CVOW01"
+CVOW11_202406_temps$platform <- "CVOW11"
+CVOW24_202406_temps$platform <- "CVOW24"
+CVOW25_202406_temps$platform <- "CVOW25"
+
+CVOW_202406_temps <- CVOW11_202406_temps %>%
+  full_join(CVOW24_202406_temps)%>%
+  full_join(CVOW25_202406_temps)%>%
+  full_join(CVOW01_202406_temps)
+
+CVOW_202406_temps_plot = ggplot(CVOW_202406_temps, aes(x = Datetime_UTC, y = Internal_temp_C, group= platform, color= platform))+
   geom_line()+
   theme_bw()+
-  labs(x= "Date-time (UTC)", y= "1000 Hz octave band SPL")
-plot(CVOW25_timeseries)
+  labs(title = "202406", x= "Date-time (UTC)", y= "Temperature (°C)")+
+  guides(color=guide_legend(title="Site"))+
+  scale_color_manual(values = c(
+    "CVOW01" = "#CC79A7",
+    "CVOW11" = "#009e73",
+    "CVOW24" = "#0072b2",
+    "CVOW25" = "#d55300"
+  ))
+plot(CVOW_202406_temps_plot)
+ggsave(here("_figs", "CVOW_202406_temps.png"), CVOW_202406_temps_plot, width= 12, height= 8, units= "in")
 
-CVOW25_temps_plot = ggplot(CVOW25_temps, aes(x= Datetime_UTC, y= Internal_temp_C, color= platform))+
-  geom_line(color= "red", size = 0.75)+
+```
+
+#full CVOW01 temp data (01/2024 - 03/2025) & joining with 202402 temps
+
+```{r}
+
+#joining with 202402 data
+subsetgap <- seq(ymd("2024-04-18"), ymd("2024-06-03"), by = "1 day")
+subsetgap <- data.frame(Datetime_UTC=subsetgap)
+subsetgap$Internal_temp_C <- NA
+
+CVOW11_both_temps <- CVOW11_temps%>%
+  full_join(subsetgap)%>%
+  full_join(CVOW11_202406_temps)
+
+
+ggplot(CVOW11_both_temps, aes(x= Datetime_UTC, y= Internal_temp_C))+
+  geom_line()
+
+#full CVOW01 deployment- in F
+CVOW01_F_temps = read.csv(here("_data/TNC_VA_202502_CVOW01.csv "), header = TRUE)
+CVOW01_F_temps$Datetime_UTC <- as.POSIXct(CVOW01_F_temps$Datetime_UTC, format = "%m/%d/%Y %H:%M")
+ggplot(CVOW01_F_temps, aes(x= Datetime_UTC, y= Internal_temp))+
+  geom_line()+
   theme_bw()+
-  labs(x= "Date-time (UTC)", y= "Temperature (°C)")
-plot(CVOW25_temps_plot)
-
-CVOW25_timeseries+CVOW25_temps_plot
-
-
+  labs(title = "CVOW01- Full Deployment", x= "Date-time (UTC)", y= "Temperature (°F)")
 
 ```
