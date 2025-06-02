@@ -22,6 +22,7 @@ library(car)
 library(patchwork)
 library(ggpubr)
 library(rstatix)
+library(PAMmisc)
 ```
 
 ##CVOW01_202402
@@ -34,7 +35,7 @@ CVOW01_202402 = loadSoundscapeData(CVOW01_202402Files)
 
 #write.csv(CVOW01_202402[,C(1:282)], here("_data", "CVOW01_202402_HMD_1hour.csv"))
 
-runSoundscapeExplorer(CVOW01_202402)
+
 
 CVOW01_202402_PSD_byHour = plotPSD(CVOW01_202402, style="quantile", by="hour", q=0)+
   ggtitle("CVOW01_202402")
@@ -49,6 +50,28 @@ plot(CVOW01_202402_LTSA)
 ggsave(here("_figs", "CVOW01_202402_PSD.png"), CVOW01_202402_PSD, width= 12, height= 8, units= "in")
 ggsave(here("_figs", "CVOW01_202402_PSDByHour.png"), CVOW01_202402_PSD_byHour, width= 12, height= 8, units= "in")
 ggsave(here("_figs", "CVOW01_202402_LTSA.png"), CVOW01_202402_LTSA, width= 12, height= 8, units= "in")
+
+runSoundscapeExplorer(CVOW01_202402)
+
+
+
+#testing weather data
+CVOW01_202402 <- matchGFS(CVOW01_202402)
+CVOW01_202402 <- matchEnvData(CVOW01_202402, nc='ww3_global', var=c('Thgt'))
+
+CVOW01_select_202402 = CVOW01_202402 %>%
+  rowwise() %>% 
+  summarize(UTC = UTC, med_SPL_20_200Hz = median(c_across(HMD_20:HMD_200)))
+
+CVOW01_select_202402= CVOW01_select_202402 %>%
+  select(UTC, med_SPL_20_200Hz) %>%
+  mutate(matchTime = CVOW01_202402$matchTime, windMag = CVOW01_202402$windMag, Thgt_mean = CVOW01_202402$Thgt_mean)
+
+write.csv(CVOW01_select_202402, here("_data", "CVOW01_select_202402.csv"))
+
+plotScaledTimeseries(CVOW01_select_202402, columns=c("med_SPL_20_200Hz", "windMag"), lwd=c(1, .5))
+
+subsetCVOW01_march <- seq(ymd_hms("2024-03-01 00:00:00"), ymd_hms("2024-03-31 23:59:00"), by = "1 minute")
 
 ```
 
