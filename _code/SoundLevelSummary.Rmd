@@ -23,6 +23,9 @@ library(patchwork)
 library(ggpubr)
 library(rstatix)
 library(PAMmisc)
+library(dunn.test)
+library(smplot2)
+
 ```
 
 ##CVOW01_202402
@@ -34,8 +37,6 @@ CVOW01_202402 = loadSoundscapeData(CVOW01_202402Files)
 
 
 #write.csv(CVOW01_202402[,C(1:282)], here("_data", "CVOW01_202402_HMD_1hour.csv"))
-
-
 
 CVOW01_202402_PSD_byHour = plotPSD(CVOW01_202402, style="quantile", by="hour", q=0)+
   ggtitle("CVOW01_202402")
@@ -53,25 +54,53 @@ ggsave(here("_figs", "CVOW01_202402_LTSA.png"), CVOW01_202402_LTSA, width= 12, h
 
 runSoundscapeExplorer(CVOW01_202402)
 
+plotTimeseries(CVOW01_202402, column="HMD_77", "HMD_25", "HMD_51", q=0, style="line")
+```
 
+#CVOW01 weather data
 
+```{r}
 #testing weather data
 CVOW01_202402 <- matchGFS(CVOW01_202402)
 CVOW01_202402 <- matchEnvData(CVOW01_202402, nc='ww3_global', var=c('Thgt'))
 
-CVOW01_select_202402 = CVOW01_202402 %>%
-  rowwise() %>% 
-  summarize(UTC = UTC, med_SPL_20_200Hz = median(c_across(HMD_20:HMD_200)))
+#CVOW01_select_202402 = CVOW01_202402 %>%
+  #rowwise() %>% 
+  #summarize(UTC = UTC, med_SPL_20_200Hz = median(c_across(HMD_20:HMD_200)))
+#CVOW01_select_202402= CVOW01_select_202402 %>%
+  #select(UTC, med_SPL_20_200Hz) %>%
+  #mutate(matchTime = CVOW01_202402$matchTime, windMag = CVOW01_202402$windMag, Thgt_mean = CVOW01_202402$Thgt_mean)
+#write.csv(CVOW01_select_202402, here("_data", "CVOW01_select_202402.csv"))
 
-CVOW01_select_202402= CVOW01_select_202402 %>%
-  select(UTC, med_SPL_20_200Hz) %>%
-  mutate(matchTime = CVOW01_202402$matchTime, windMag = CVOW01_202402$windMag, Thgt_mean = CVOW01_202402$Thgt_mean)
+CVOW01_select_202402 = read.csv(here("_data/CVOW01_select_202402.csv "), header = TRUE)
+CVOW01_select_202402$UTC <- as.POSIXct(CVOW01_select_202402$UTC, format = "%m/%d/%Y %H:%M:%S")
 
-write.csv(CVOW01_select_202402, here("_data", "CVOW01_select_202402.csv"))
+subsetCVOW01_march <- seq(ymd_hms("2024-03-01 05:00:00"), ymd_hms("2024-04-01 03:00:00"), by = "1 hour")
+subsetCVOW01_march <- data.frame(UTC=subsetCVOW01_march)
+joinCVOW01_march <- CVOW01_select_202402 %>%
+  semi_join(subsetCVOW01_march, by = join_by(UTC))
 
-plotScaledTimeseries(CVOW01_select_202402, columns=c("med_SPL_20_200Hz", "windMag"), lwd=c(1, .5))
+subsetCVOW01_feb <- seq(ymd_hms("2024-02-01 05:00:00"), ymd_hms("2024-03-01 03:00:00"), by = "1 hour")
+subsetCVOW01_feb <- data.frame(UTC=subsetCVOW01_feb)
+joinCVOW01_feb <- CVOW01_select_202402 %>%
+  semi_join(subsetCVOW01_feb, by = join_by(UTC))
 
-subsetCVOW01_march <- seq(ymd_hms("2024-03-01 00:00:00"), ymd_hms("2024-03-31 23:59:00"), by = "1 minute")
+plotScaledTimeseries(CVOW01_select_202402, columns=c("med_SPL_20_200Hz", "windMag"), lwd=c(1, 0.5))+
+  scale_colour_manual(values = c("black","blue"))+
+  theme_bw()
+
+#boxplot(med_SPL_20_200Hz ~ month, data = CVOW01_select_202402, xlab= "Month", ylab="Med SPL 20-200Hz")
+#boxplot(windMag ~ month, data = CVOW01_select_202402, xlab= "Month", ylab = "Wind magnitude")
+
+
+#kruskal.test(med_SPL_20_200Hz ~ windMag, data = CVOW01_select_202402)
+#dunn.test(CVOW01_select_202402$med_SPL_20_200Hz, g= CVOW01_select_202402$windMag, method= "bonferroni")
+
+ggplot(data= CVOW01_select_202402, mapping= aes(x= med_SPL_20_200Hz, y= windMag))+
+  geom_point(shape= 19, alpha= 1/10)+
+  theme_bw()+
+  sm_statCorr()
+
 
 ```
 
