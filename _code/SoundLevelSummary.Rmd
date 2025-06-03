@@ -71,33 +71,19 @@ CVOW01_202402 <- matchEnvData(CVOW01_202402, nc='ww3_global', var=c('Thgt'))
   #select(UTC, med_SPL_20_200Hz) %>%
   #mutate(matchTime = CVOW01_202402$matchTime, windMag = CVOW01_202402$windMag, Thgt_mean = CVOW01_202402$Thgt_mean)
 #write.csv(CVOW01_select_202402, here("_data", "CVOW01_select_202402.csv"))
+#CVOW01_windMag <- aggregate(CVOW01_select_202402["windMag"],
+                            #list(hour = cut(CVOW01_select_202402$UTC, breaks = "hour")),
+                            #mean, na.rm = TRUE)
+#write.csv(CVOW01_windMag, here("_data", "CVOW01_windMag.csv"))
 
-CVOW01_select_202402 = read.csv(here("_data/CVOW01_select_202402.csv "), header = TRUE)
-CVOW01_select_202402$UTC <- as.POSIXct(CVOW01_select_202402$UTC, format = "%m/%d/%Y %H:%M:%S")
-
-subsetCVOW01_march <- seq(ymd_hms("2024-03-01 05:00:00"), ymd_hms("2024-04-01 03:00:00"), by = "1 hour")
-subsetCVOW01_march <- data.frame(UTC=subsetCVOW01_march)
-joinCVOW01_march <- CVOW01_select_202402 %>%
-  semi_join(subsetCVOW01_march, by = join_by(UTC))
-
-subsetCVOW01_feb <- seq(ymd_hms("2024-02-01 05:00:00"), ymd_hms("2024-03-01 03:00:00"), by = "1 hour")
-subsetCVOW01_feb <- data.frame(UTC=subsetCVOW01_feb)
-joinCVOW01_feb <- CVOW01_select_202402 %>%
-  semi_join(subsetCVOW01_feb, by = join_by(UTC))
-
-plotScaledTimeseries(CVOW01_select_202402, columns=c("med_SPL_20_200Hz", "windMag"), lwd=c(1, 0.5))+
-  scale_colour_manual(values = c("black","blue"))+
-  theme_bw()
-
-#boxplot(med_SPL_20_200Hz ~ month, data = CVOW01_select_202402, xlab= "Month", ylab="Med SPL 20-200Hz")
-#boxplot(windMag ~ month, data = CVOW01_select_202402, xlab= "Month", ylab = "Wind magnitude")
+CVOW01_windMag = read.csv(here("_data/CVOW01_windMag.csv"), header = TRUE)
+CVOW01_202402_TOL = read.csv(here("_data/CVOW01_202402_TOL.csv"))
+CVOW01_202402_OL = read.csv(here("_data/CVOW01_202402_OL.csv"))
 
 
-#kruskal.test(med_SPL_20_200Hz ~ windMag, data = CVOW01_select_202402)
-#dunn.test(CVOW01_select_202402$med_SPL_20_200Hz, g= CVOW01_select_202402$windMag, method= "bonferroni")
 
-ggplot(data= CVOW01_select_202402, mapping= aes(x= med_SPL_20_200Hz, y= windMag))+
-  geom_point(shape= 19, alpha= 1/10)+
+ggplot(data= CVOW01_SPL_wind, mapping= aes(x= med_SPL_20_200Hz, y= windMag))+
+  geom_point()+
   theme_bw()+
   sm_statCorr()
 
