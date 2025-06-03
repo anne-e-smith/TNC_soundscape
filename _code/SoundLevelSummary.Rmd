@@ -80,9 +80,10 @@ CVOW01_windMag = read.csv(here("_data/CVOW01_windMag.csv"), header = TRUE)
 CVOW01_202402_TOL = read.csv(here("_data/CVOW01_202402_TOL.csv"))
 CVOW01_202402_OL = read.csv(here("_data/CVOW01_202402_OL.csv"))
 
+CVOW01_OL_wind <- CVOW01_202402_OL%>%
+  full_join(CVOW01_windMag)
 
-
-ggplot(data= CVOW01_SPL_wind, mapping= aes(x= med_SPL_20_200Hz, y= windMag))+
+ggplot(data= CVOW01_OL_wind, mapping= aes(x= OL_500, y= windMag))+
   geom_point()+
   theme_bw()+
   sm_statCorr()
