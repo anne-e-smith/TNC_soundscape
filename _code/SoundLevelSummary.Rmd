@@ -82,8 +82,10 @@ CVOW01_202402_OL = read.csv(here("_data/CVOW01_202402_OL.csv"))
 
 CVOW01_OL_wind <- CVOW01_202402_OL%>%
   full_join(CVOW01_windMag)
+CVOW01_TOL_wind <- CVOW01_202402_TOL%>%
+  full_join(CVOW01_windMag)
 
-ggplot(data= CVOW01_OL_wind, mapping= aes(x= OL_500, y= windMag))+
+ggplot(data= CVOW01_TOL_wind, mapping= aes(x= TOL_25, y= windMag))+
   geom_point()+
   theme_bw()+
   sm_statCorr()
@@ -294,7 +296,7 @@ ggsave(here("_figs", "CVOW_all_202402_PSD.png"), CVOW_all_202402_PSD, width= 14,
 
 ```
 
-# 202402 temperatures
+#202402 temperatures
 
 ```{r}
 #load csv files
@@ -349,7 +351,7 @@ ggsave(here("_figs", "CVOW_202402_temps.png"), CVOW_202402_temps_plot, width= 12
 
 ```
 
-# 202406 temperatures
+#202406 temperatures
 
 ```{r}
 #202406 temp data
