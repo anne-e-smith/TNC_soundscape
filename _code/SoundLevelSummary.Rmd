@@ -80,8 +80,24 @@ CVOW01_windMag = read.csv(here("_data/CVOW01_windMag.csv"), header = TRUE)
 CVOW01_202402_TOL = read.csv(here("_data/CVOW01_202402_TOL.csv"))
 CVOW01_202402_OL = read.csv(here("_data/CVOW01_202402_OL.csv"))
 
+#octave and 1/3 octave plots- low freq noise from wind turbine
 runSoundscapeExplorer(CVOW01_202402_OL)
 
+CVOW01_OL_wind$UTC <- as.POSIXct(CVOW01_OL_wind$UTC, format = "%m/%d/%Y %H:%M:%S")
+CVOW01_OL63 <- plotTimeseries(CVOW01_202402_OL, column="OL_63", q=0, style="line")+
+  scale_x_datetime(date_breaks = "5 days", date_labels= "%m/%d")+
+  theme_bw()
+ggsave(here("_figs", "CVOW01_OL63.png"), CVOW01_OL63, width= 12, height= 8, units= "in")
+
+
+CVOW01_TOL_wind$UTC <- as.POSIXct(CVOW01_TOL_wind$UTC, format = "%m/%d/%Y %H:%M:%S")
+CVOW01_TOL25 <- plotTimeseries(CVOW01_202402_TOL, column="TOL_25", q=0, style="line")+
+  scale_x_datetime(date_breaks = "5 days", date_labels= "%m/%d")+
+  theme_bw()
+ggsave(here("_figs", "CVOW01_TOL25.png"), CVOW01_TOL25, width= 12, height= 8, units= "in")
+
+
+#correlation plots- wind and SPL bands
 CVOW01_OL_wind <- CVOW01_202402_OL%>%
   full_join(CVOW01_windMag)
 CVOW01_TOL_wind <- CVOW01_202402_TOL%>%
