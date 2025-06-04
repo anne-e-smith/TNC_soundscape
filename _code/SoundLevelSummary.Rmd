@@ -80,6 +80,8 @@ CVOW01_windMag = read.csv(here("_data/CVOW01_windMag.csv"), header = TRUE)
 CVOW01_202402_TOL = read.csv(here("_data/CVOW01_202402_TOL.csv"))
 CVOW01_202402_OL = read.csv(here("_data/CVOW01_202402_OL.csv"))
 
+runSoundscapeExplorer(CVOW01_202402_OL)
+
 CVOW01_OL_wind <- CVOW01_202402_OL%>%
   full_join(CVOW01_windMag)
 CVOW01_TOL_wind <- CVOW01_202402_TOL%>%
