@@ -321,6 +321,7 @@ ggsave(here("_figs", "CVOW_all_202402_PSD.png"), CVOW_all_202402_PSD, width= 14,
 CVOW11_temps = read.csv(here("_data/TNC_VA_202402_CVOW11_Filtered_ST_Temp_data.csv "), header = TRUE)
 CVOW24_temps = read.csv(here("_data/TNC_VA_202402_CVOW24_Filtered_ST_Temp_data.csv "), header = TRUE)
 CVOW25_temps = read.csv(here("_data/TNC_VA_202402_CVOW25_Filtered_ST_Temp_data.csv "), header = TRUE)
+HOBO_Tidbit = read.csv(here("_data/CVOW_TidbitTemps.csv"), header = TRUE)
 
 #not filtered
 CVOW01_temps = read.csv(here("_data/TNC_VA_202402_CVOW01_ST_Internal_temp.csv "), header = TRUE)
@@ -331,6 +332,7 @@ CVOW11_temps$Datetime_UTC <- as.POSIXct(CVOW11_temps$Datetime_UTC, format = "%d-
 CVOW24_temps$Datetime_UTC <- as.POSIXct(CVOW24_temps$Datetime_UTC, format = "%d-%m-%Y_%H:%M:%S")
 CVOW25_temps$Datetime_UTC <- as.POSIXct(CVOW25_temps$Datetime_UTC, format = "%d-%m-%Y_%H:%M:%S")
 CVOW01_temps$Datetime_UTC <- as.POSIXct(CVOW01_temps$Datetime_UTC, format = "%d-%m-%Y_%H:%M:%S")
+HOBO_Tidbit$Datetime_UTC <- as.POSIXct(HOBO_Tidbit$Datetime_UTC, format = "%m/%d/%Y %H:%M")
 CVOW11_temps$Date <- as.POSIXct(CVOW11_temps$Date, format = "%Y-%m-%d")
 CVOW24_temps$Date <- as.POSIXct(CVOW24_temps$Date, format = "%Y-%m-%d")
 CVOW25_temps$Date <- as.POSIXct(CVOW25_temps$Date, format = "%Y-%m-%d")
@@ -338,13 +340,15 @@ CVOW25_temps$Date <- as.POSIXct(CVOW25_temps$Date, format = "%Y-%m-%d")
 #filter CVOW01
 CVOW01_temps <- CVOW01_temps %>%
   filter(Datetime_UTC > "2024-02-06")
-
+HOBO_Tidbit <- HOBO_Tidbit %>%
+  filter(Datetime_UTC > "2024-02-04")
 
 #label platform
 CVOW11_temps$platform <- "CVOW11"
 CVOW24_temps$platform <- "CVOW24"
 CVOW25_temps$platform <- "CVOW25"
 CVOW01_temps$platform <- "CVOW01"
+HOBO_Tidbit$platform <- "HOBO Tidbit"
 
 #combine data
 CVOW_temps <- CVOW11_temps %>%
@@ -409,29 +413,35 @@ ggsave(here("_figs", "CVOW_202406_temps.png"), CVOW_202406_temps_plot, width= 12
 
 ```
 
-#full CVOW01 temp data (01/2024 - 03/2025) & joining with 202402 temps
+#full CVOW01 temp data (01/2024 - 03/2025) with HOBO logger
 
 ```{r}
 
-#joining with 202402 data
-subsetgap <- seq(ymd("2024-04-18"), ymd("2024-06-03"), by = "1 day")
-subsetgap <- data.frame(Datetime_UTC=subsetgap)
-subsetgap$Internal_temp_C <- NA
+#full CVOW01 deployment- change from F to C
+CVOW01_full_temps = read.csv(here("_data/TNC_VA_202502_CVOW01.csv "), header = TRUE)
+CVOW01_full_temps <- CVOW01_full_temps%>%
+  mutate(Internal_temp_C = (Internal_temp-32)* 5/9)
 
-CVOW11_both_temps <- CVOW11_temps%>%
-  full_join(subsetgap)%>%
-  full_join(CVOW11_202406_temps)
+CVOW01_full_temps$Datetime_UTC <- as.POSIXct(CVOW01_F_temps$Datetime_UTC, format = "%m/%d/%Y %H:%M")
+CVOW01_full_temps <- CVOW01_full_temps %>%
+  filter(Datetime_UTC > "2024-02-06")
+HOBO_Tidbit <- HOBO_Tidbit %>%
+  filter(Datetime_UTC > "2024-02-04")
+CVOW01_full_temps$platform <- "CVOW01 SoundTrap"
 
+CVOW01_andHOBO <- CVOW01_full_temps%>%
+  full_join(HOBO_Tidbit)
 
-ggplot(CVOW11_both_temps, aes(x= Datetime_UTC, y= Internal_temp_C))+
-  geom_line()
-
-#full CVOW01 deployment- in F
-CVOW01_F_temps = read.csv(here("_data/TNC_VA_202502_CVOW01.csv "), header = TRUE)
-CVOW01_F_temps$Datetime_UTC <- as.POSIXct(CVOW01_F_temps$Datetime_UTC, format = "%m/%d/%Y %H:%M")
-ggplot(CVOW01_F_temps, aes(x= Datetime_UTC, y= Internal_temp))+
-  geom_line()+
+CVOW_and_HOBO_temps <- ggplot(CVOW01_andHOBO, aes(x= Datetime_UTC, y= Internal_temp_C, shape= platform, color= platform))+
+  geom_point(position = "dodge", stat= "identity")+
   theme_bw()+
-  labs(title = "CVOW01- Full Deployment", x= "Date-time (UTC)", y= "Temperature (°F)")
-
+  labs(title = "SoundTrap and HOBO Temps", x= "Date-time (UTC)", y= "Temperature (°C)")+
+  scale_color_manual(values = c(
+    "CVOW01 SoundTrap" = "black",
+    "HOBO Tidbit" = "#009e73"
+  ))+
+  scale_shape_manual(values= c(19,21))+
+  scale_x_datetime(date_breaks = "15 days", date_labels= "%m/%d")
+plot(CVOW_and_HOBO_temps)
+ggsave(here("_figs", "CVOW_and_HOBO_temps.png"), CVOW_and_HOBO_temps, width= 20, height= 8, units= "in")
 ```
