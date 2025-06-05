@@ -9,11 +9,21 @@ output: html_document
 knitr::opts_chunk$set(echo = TRUE)
 ```
 
-#Changing output of pile driving detector to one selection table
+# Libraries needed
 
 ```{r}
+library(dplyr)
+library(tidyverse)
+library(lubridate)
+library(here)
 
 
+```
+
+# Changing output of pile driving detector to one selection table
+
+```{r}
+dir.exists('Z:\nefsc-1-detector-output')
 
 
 
