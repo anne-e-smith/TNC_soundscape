@@ -23,7 +23,7 @@ library(here)
 # Changing output of pile driving detector to one selection table
 
 ```{r}
-dir.exists('Z:\nefsc-1-detector-output')
+dir.exists('Z:\PYTHON_PILEDRIVING_KURTOSIS')
 
 
 
