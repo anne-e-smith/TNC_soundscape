@@ -48,8 +48,8 @@ PDTable<- rename(PDTable,EndDetTime_s = 'End Time (s)')
 #getting rid of file extension and SN prefix
 x <- c(".wav")
 PDTable$BeginFile <- removeExt(PDTable$BeginFile, x)
-PDT[,11] <- sub("8323.", "", PDTest[,11])
-PDTest$BeginFile <- as.POSIXct(PDTest$BeginFile, format = "%y%m%d%H%M%S")
+PDTable[,11] <- sub("8323.", "", PDTable[,11]) #need to change the serial number to match each deployment
+PDTable$BeginFile <- as.POSIXct(PDTable$BeginFile, format = "%y%m%d%H%M%S")
 
 ```
 
