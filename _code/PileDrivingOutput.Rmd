@@ -16,18 +16,66 @@ library(dplyr)
 library(tidyverse)
 library(lubridate)
 library(here)
+library(data.table)
+library(BiocManager)
+library(limma)
+library(statmod)
+library(stringr)
 
+```
+
+# open files
+
+set directory to folder with selection tables & load in txt files
+
+```{r}
+dir.exists('Z:/PYTHON_PILEDRIVING_KURTOSIS/Raw/TNC_VA/TNC_VA_202406_CVOW01')
+PDDir <- 'Z:/PYTHON_PILEDRIVING_KURTOSIS/Raw/TNC_VA/TNC_VA_202406_CVOW01'
+PDFiles <- list.files(PDDir, pattern='selections.txt$', full.names=TRUE)
+
+#double check how many selection tables it's recognizing
+length(PDFiles)
+
+#may take a minute to load
+PDTable <- rbindlist(sapply(PDFiles, fread, simplify = FALSE),
+                     use.names = TRUE, idcol = "FileName")
+#rename columns- easier to work with
+PDTable<- rename(PDTable,BeginFile = 'Begin File')
+PDTable<- rename(PDTable,BeginDetTime_s = 'Begin Time (s)')
+PDTable<- rename(PDTable,EndDetTime_s = 'End Time (s)')
+
+
+#getting rid of file extension and SN prefix
+x <- c(".wav")
+PDTable$BeginFile <- removeExt(PDTable$BeginFile, x)
+PDT[,11] <- sub("8323.", "", PDTest[,11])
+PDTest$BeginFile <- as.POSIXct(PDTest$BeginFile, format = "%y%m%d%H%M%S")
 
 ```
 
 # Changing output of pile driving detector to one selection table
 
 ```{r}
-dir.exists('Z:\nefsc-1-detector-output')
 
+#testing with one file first
 
+PDTest <- rbindlist(sapply(PDFiles[1], fread, simplify = FALSE),
+                     use.names = TRUE, idcol = "FileName")
 
+PDTest<- rename(PDTest,BeginFile = 'Begin File')
+PDTest<- rename(PDTest,BeginDetTime_s = 'Begin Time (s)')
+PDTest<- rename(PDTest,EndDetTime_s = 'End Time (s)')
 
+#getting rid of file extension and SN prefix
+x <- c(".wav")
+PDTest$BeginFile <- removeExt(PDTest$BeginFile, x)
+PDTest[,11] <- sub("8323.", "", PDTest[,11])
+PDTest$BeginFile <- as.POSIXct(PDTest$BeginFile, format = "%y%m%d%H%M%S")
+
+#adding detetion time to file start time
+PDTest$BeginRealTime <- PDTest$BeginFile+ PDTest$BeginDetTime_s
+PDTest$EndRealTime <- PDTest$BeginFile+ PDTest$EndDetTime_s
+#double check that the time is correct!
 
 
 ```
