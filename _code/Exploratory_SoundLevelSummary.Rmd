@@ -322,10 +322,7 @@ plot(CVOW01_202406_LTSA)
 
 #wind data
 CVOW01_202406 <- matchGFS(CVOW01_202406)
-
-CVOW01_202402 <- matchEnvDCVOW01_202406CVOW01_202402 <- matchEnvData(CVOW01_202402, nc='ww3_global', var=c('Thgt'))
-
-CVOW01_202402$windCategory <- cut(CVOW01_202402$windMag, breaks=c(0, 10, 20, 100),
+CVOW01_202406$windCategory <- cut(CVOW01_202406$windMag, breaks=c(0, 8, 20, 100),
                                   labels=c('Low Wind', 'Medium Wind', 'High Wind'))
 
 #CVOW25
@@ -343,10 +340,17 @@ plot(CVOW25_202406_LTSA)
 
 #wind data
 CVOW25_202406 <- matchGFS(CVOW25_202406)
-CVOW25_202406 <- matchEnvData(CVOW25_202406, nc='ww3_global', var=c('Thgt'))
 CVOW25_202406$windCategory <- cut(CVOW25_202406$windMag, breaks=c(0, 8, 20, 100),
                                   labels=c('Low Wind', 'Medium Wind', 'High Wind'))
 
+
+CVOW_202406 <- CVOW01_202406%>%
+  full_join(CVOW25_202406)
+runSoundscapeExplorer(CVOW_202406)
+
+
+CVOW_202406_PSD= plotPSD(CVOW_202406, style="quantile", by="windCategory", facet="platform", q=0)
+plot(CVOW_202406_PSD)
 ```
 
 #combo psd with wind mags- NOTE: windMag is total wind magnitude in m/s, windU is eastward wind m/s, windV is northward wind veolicty m/s
