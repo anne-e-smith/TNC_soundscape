@@ -64,6 +64,9 @@ plotTimeseries(CVOW01_202402, column="HMD_77", "HMD_25", "HMD_51", q=0, style="l
 CVOW01_202402 <- matchGFS(CVOW01_202402)
 CVOW01_202402 <- matchEnvData(CVOW01_202402, nc='ww3_global', var=c('Thgt'))
 
+CVOW01_202402$windCategory <- cut(CVOW01_202402$windMag, breaks=c(0, 10, 20, 100),
+                                  labels=c('Low Wind', 'Medium Wind', 'High Wind'))
+runSoundscapeExplorer(CVOW01_202402)
 #CVOW01_select_202402 = CVOW01_202402 %>%
   #rowwise() %>% 
   #summarize(UTC = UTC, med_SPL_20_200Hz = median(c_across(HMD_20:HMD_200)))
@@ -76,34 +79,34 @@ CVOW01_202402 <- matchEnvData(CVOW01_202402, nc='ww3_global', var=c('Thgt'))
                             #mean, na.rm = TRUE)
 #write.csv(CVOW01_windMag, here("_data", "CVOW01_windMag.csv"))
 
-CVOW01_windMag = read.csv(here("_data/CVOW01_windMag.csv"), header = TRUE)
-CVOW01_202402_TOL = read.csv(here("_data/CVOW01_202402_TOL.csv"))
-CVOW01_202402_OL = read.csv(here("_data/CVOW01_202402_OL.csv"))
+#CVOW01_windMag = read.csv(here("_data/CVOW01_windMag.csv"), header = TRUE)
+#CVOW01_202402_TOL = read.csv(here("_data/CVOW01_202402_TOL.csv"))
+#CVOW01_202402_OL = read.csv(here("_data/CVOW01_202402_OL.csv"))
 
 #octave and 1/3 octave plots- low freq noise from wind turbine
 runSoundscapeExplorer(CVOW01_202402_OL)
 
-CVOW01_OL_wind$UTC <- as.POSIXct(CVOW01_OL_wind$UTC, format = "%m/%d/%Y %H:%M:%S")
-CVOW01_OL63 <- plotTimeseries(CVOW01_202402_OL, column="OL_63", q=0, style="line")+
+#CVOW01_OL_wind$UTC <- as.POSIXct(CVOW01_OL_wind$UTC, format = "%m/%d/%Y %H:%M:%S")
+#CVOW01_OL63 <- plotTimeseries(CVOW01_202402_OL, column="OL_63", q=0, style="line")+
   scale_x_datetime(date_breaks = "5 days", date_labels= "%m/%d")+
   theme_bw()
-ggsave(here("_figs", "CVOW01_OL63.png"), CVOW01_OL63, width= 22, height= 6, units= "in")
+#ggsave(here("_figs", "CVOW01_OL63.png"), CVOW01_OL63, width= 22, height= 6, units= "in")
 
 
-CVOW01_TOL_wind$UTC <- as.POSIXct(CVOW01_TOL_wind$UTC, format = "%m/%d/%Y %H:%M:%S")
-CVOW01_TOL25 <- plotTimeseries(CVOW01_202402_TOL, column="TOL_25", q=0, style="line")+
+#CVOW01_TOL_wind$UTC <- as.POSIXct(CVOW01_TOL_wind$UTC, format = "%m/%d/%Y %H:%M:%S")
+#CVOW01_TOL25 <- plotTimeseries(CVOW01_202402_TOL, column="TOL_25", q=0, style="line")+
   scale_x_datetime(date_breaks = "5 days", date_labels= "%m/%d")+
   theme_bw()
-ggsave(here("_figs", "CVOW01_TOL25.png"), CVOW01_TOL25, width= 22, height= 6, units= "in")
+#ggsave(here("_figs", "CVOW01_TOL25.png"), CVOW01_TOL25, width= 22, height= 6, units= "in")
 
 
-#correlation plots- wind and SPL bands
-CVOW01_OL_wind <- CVOW01_202402_OL%>%
+#correlation plots- wind and SPL bands- in powerpoint
+#CVOW01_OL_wind <- CVOW01_202402_OL%>%
   full_join(CVOW01_windMag)
 CVOW01_TOL_wind <- CVOW01_202402_TOL%>%
   full_join(CVOW01_windMag)
 
-ggplot(data= CVOW01_TOL_wind, mapping= aes(x= TOL_25, y= windMag))+
+#ggplot(data= CVOW01_TOL_wind, mapping= aes(x= TOL_25, y= windMag))+
   geom_point()+
   theme_bw()+
   sm_statCorr()
@@ -245,6 +248,8 @@ ggplot(data = CVOW24_202402_OL, aes(x = UTC, y = OL_125)) +
 CVOW25_202402Folder <- (here("//nefscdata/PassiveAcoustics/DETECTOR_OUTPUT/PYTHON_SOUNDSCAPE_PYPAM/Raw/TNC_VA/TNC_VA_202402_CVOW25/NC/"))
 CVOW25_202402Files <- list.files(CVOW25_202402Folder, pattern='nc$', full.names=TRUE)
 CVOW25_202402 = loadSoundscapeData(CVOW25_202402Files)
+CVOW25_202402$windCategory <- cut(CVOW25_202402$windMag, breaks=c(0, 8, 20, 100),
+                                  labels=c('Low Wind', 'Medium Wind', 'High Wind'))
 
 runSoundscapeExplorer(CVOW25_202402)
 
@@ -258,9 +263,9 @@ CVOW25_202402_LTSA = plotLTSA(CVOW25_202402)+
   ggtitle("CVOW25_202402")
 plot(CVOW25_202402_LTSA)
 
-ggsave(here("_figs", "CVOW25_202402_PSD.png"), CVOW25_202402_PSD, width= 12, height= 8, units= "in")
-ggsave(here("_figs", "CVOW25_202402_PSDByHour.png"), CVOW25_202402_PSD_byHour, width= 12, height= 8, units= "in")
-ggsave(here("_figs", "CVOW25_202402_LTSA.png"), CVOW25_202402_LTSA, width= 12, height= 8, units= "in")
+#ggsave(here("_figs", "CVOW25_202402_PSD.png"), CVOW25_202402_PSD, width= 12, height= 8, units= "in")
+#ggsave(here("_figs", "CVOW25_202402_PSDByHour.png"), CVOW25_202402_PSD_byHour, width= 12, height= 8, units= "in")
+#ggsave(here("_figs", "CVOW25_202402_LTSA.png"), CVOW25_202402_LTSA, width= 12, height= 8, units= "in")
 
 
 CVOW25_202402_hr = loadSoundscapeData(CVOW25_202402Files, timeBin = '1hour')
@@ -285,32 +290,56 @@ ggplot(data = CVOW25_202402_OL, aes(x = UTC, y = OL_63)) +
 
 ```
 
-#CVOW01_202406
+#CVOW25_ENVS 
 
 ```{r}
-CVOW01_202406Folder <- (here())
-CVOW25_202406Files <- list.files(CVOW25_202406Folder, pattern='nc$', full.names=TRUE)
-CVOW25_202406 = loadSoundscapeData(CVOW25_202406Files)
 
-runSoundscapeExplorer(CVOW01_202406)
+CVOW25_202402 <- matchGFS(CVOW25_202402)
+CVOW25_202402 <- matchEnvData(CVOW25_202402, nc='ww3_global', var=c('Thgt'))
+CVOW25_202402$windCategory <- cut(CVOW25_202402$windMag, breaks=c(0, 8, 20, 100),
+                                  labels=c('Low Wind', 'Medium Wind', 'High Wind'))
 
+runSoundscapeExplorer(CVOW25_202402)
 
 ```
 
-#combo psd
+#CVOW 202406
+
+```{r}
+CVOW01_202406Folder <- (here("//nefscdata/PassiveAcoustics/DETECTOR_OUTPUT/PYTHON_SOUNDSCAPE_PYPAM/Raw/TNC_VA/TNC_VA_202406_CVOW01/NC"))
+CVOW01_202406Files <- list.files(CVOW01_202406Folder, pattern='nc$', full.names=TRUE)
+CVOW01_202406 = loadSoundscapeData(CVOW01_202406Files)
+
+runSoundscapeExplorer(CVOW01_202406)
+
+CVOW25_202406Folder <- (here("//nefscdata/PassiveAcoustics/DETECTOR_OUTPUT/PYTHON_SOUNDSCAPE_PYPAM/Raw/TNC_VA/TNC_VA_202406_CVOW25/NC"))
+CVOW25_202406Files <- list.files(CVOW25_202406Folder, pattern='nc$', full.names=TRUE)
+CVOW25_202406 = loadSoundscapeData(CVOW25_202406Files)
+
+runSoundscapeExplorer(CVOW25_202406)
+
+```
+
+#combo psd with wind mags- NOTE: windMag is total wind magnitude in m/s, windU is eastward wind m/s, windV is northward wind veolicty m/s
 
 ```{r}
 CVOW_202402 <- CVOW01_202402%>%
+  full_join(CVOW25_202402)
+runSoundscapeExplorer(CVOW_202402)
+
+plotPSD(CVOW_202402, style="quantile", by="windCategory", facet="platform", q=0)
+
+```
+```{r}
+#CVOW_202402 <- CVOW01_202402%>%
   full_join(CVOW11_202402)%>%
   full_join(CVOW24_202402)%>%
   full_join(CVOW25_202402)
 
-runSoundscapeExplorer(CVOW_202402)
-
-CVOW_all_202402_PSD= plotPSD(CVOW_202402, style="quantile", by="platform", q=0)+
+#CVOW_all_202402_PSD= plotPSD(CVOW_202402, style="quantile", by="platform", q=0)+
   ggtitle("CVOW_202402 Deployments")
 
-ggsave(here("_figs", "CVOW_all_202402_PSD.png"), CVOW_all_202402_PSD, width= 14, height= 8, units= "in")
+#ggsave(here("_figs", "CVOW_all_202402_PSD.png"), CVOW_all_202402_PSD, width= 14, height= 8, units= "in")
 
 ```
 
