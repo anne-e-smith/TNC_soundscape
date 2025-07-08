@@ -507,3 +507,43 @@ CVOW_and_HOBO_temps <- ggplot(CVOW01_andHOBO, aes(x= Datetime_UTC, y= Internal_t
 plot(CVOW_and_HOBO_temps)
 ggsave(here("_figs", "CVOW_and_HOBO_temps.png"), CVOW_and_HOBO_temps, width= 20, height= 8, units= "in")
 ```
+
+#pile driving & 202406 by hour
+
+```{r}
+pileDriving <- read.csv(here("_data/202406_pile-driving_hourly.csv"))
+pileDriving <- pileDriving %>%
+  rename(UTC = Datetime_UTC)
+pileDriving$UTC <- as.POSIXct(pileDriving$UTC, format = "%Y-%m-%d %H")
+pileDriving$pile_drivingActive = case_when(pileDriving$ManualAnalysis_25 == 1 ~ "yes",
+                         pileDriving$ManualAnalysis_01 == 1 ~ "yes",
+                         pileDriving$Dominion_report == 1 ~ "yes",
+                         pileDriving$ManualAnalysis_25 == 0 ~ "no",
+                         pileDriving$ManualAnalysis_01 == 0 ~ "no",
+                         pileDriving$Dominion_report == 0 ~ "no")
+pileDrivingFiltered = pileDriving%>%
+  select(UTC, pile_drivingActive, Monopile, Distance_CVOW01, Distance_CVOW25)
+
+
+CVOW01_202406Folder <- (here("//nefscdata/PassiveAcoustics/DETECTOR_OUTPUT/PYTHON_SOUNDSCAPE_PYPAM/Raw/TNC_VA/TNC_VA_202406_CVOW01/NC"))
+CVOW01_202406Files <- list.files(CVOW01_202406Folder, pattern='nc$', full.names=TRUE)
+CVOW01_202406 = loadSoundscapeData(CVOW01_202406Files, timeBin= '1hour')
+
+CVOW25_202406Folder <- (here("//nefscdata/PassiveAcoustics/DETECTOR_OUTPUT/PYTHON_SOUNDSCAPE_PYPAM/Raw/TNC_VA/TNC_VA_202406_CVOW25/NC"))
+CVOW25_202406Files <- list.files(CVOW25_202406Folder, pattern='nc$', full.names=TRUE)
+CVOW25_202406 = loadSoundscapeData(CVOW25_202406Files, timeBin = '1hour')
+
+CVOW_202406 <- CVOW01_202406%>%
+  full_join(CVOW25_202406)
+
+CVOW_pileDriving <- CVOW_202406 %>%
+  full_join(pileDrivingFiltered)
+
+
+runSoundscapeExplorer(CVOW_pileDriving)
+
+CVOW_pileDriving_PSD <- plotPSD(CVOW_pileDriving, style="quantile", by="pile_drivingActive", facet="platform", q=0)
+plot(CVOW_pileDriving_PSD)
+
+
+```
