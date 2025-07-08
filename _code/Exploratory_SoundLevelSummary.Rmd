@@ -565,7 +565,9 @@ ggplot(CVOW_hr_med, aes(x = Distance, y = med_SPL, group= platform, color= platf
 
   #OL
 CVOW01_hr_OL = loadSoundscapeData(CVOW01_202406Files, timeBin= '1hour', octave = "ol")
+#write.csv(CVOW01_hr_OL,file = here("_data", "CVOW01_202406_hr_OL.csv"))
 CVOW25_hr_OL = loadSoundscapeData(CVOW25_202406Files, timeBin= '1hour', octave = "ol")
+#write.csv(CVOW25_hr_OL,file = here("_data", "CVOW25_202406_hr_OL.csv"))
 
 CVOW01_hr_OL <- CVOW01_hr_OL%>%
   full_join(pileDrivingFiltered)
@@ -601,7 +603,7 @@ CVOW_combo_hr <- CVOW01_202402_hr %>%
   full_join(CVOW25_202402_hr)%>%
   full_join(CVOW01_202406)%>%
   full_join(CVOW25_202406)
-write.csv(CVOW_combo_hr,file = here("_data", "CVOW_combo_hr.csv"))
+#write.csv(CVOW_combo_hr,file = here("_data", "CVOW_combo_hr.csv"))
 runSoundscapeExplorer(CVOW_combo_hr)
 
 ```
