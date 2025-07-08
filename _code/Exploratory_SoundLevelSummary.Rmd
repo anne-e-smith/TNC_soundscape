@@ -545,7 +545,8 @@ CVOW25_202406 <- CVOW25_202406 %>%
 
 CVOW_202406 <- CVOW01_202406%>%
   full_join(CVOW25_202406)
-
+runSoundscapeExplorer(CVOW_202406)
+plotPSD(CVOW_202406, style="quantile", by="platform", q=0)
 
 #plots
 runSoundscapeExplorer(CVOW_pileDriving)
@@ -553,15 +554,16 @@ CVOW_pileDriving_PSD <- plotPSD(CVOW_pileDriving, style="quantile", by="pile_dri
 plot(CVOW_pileDriving_PSD)
 
 
-#hourly median sound level
+#hourly sound levels
   #median of ENTIRE sampling rate
 CVOW_hr_med = CVOW_202406 %>%
   rowwise() %>% 
   summarize(UTC = UTC, med_SPL = median(c_across(HMD_20:HMD_23961)), Latitude= Latitude, Longitude=Longitude, platform= platform, pile_drivingActive= pile_drivingActive, Monopile= Monopile, Distance= Distance) 
 ggplot(CVOW_hr_med, aes(x = Distance, y = med_SPL, group= platform, color= platform))+
-  geom_point()
+  geom_point()+
+  sm_statCorr()
 
-  #OLs & TOLs
+  #OL
 CVOW01_hr_OL = loadSoundscapeData(CVOW01_202406Files, timeBin= '1hour', octave = "ol")
 CVOW25_hr_OL = loadSoundscapeData(CVOW25_202406Files, timeBin= '1hour', octave = "ol")
 
@@ -579,7 +581,27 @@ CVOW25_hr_OL <- CVOW25_hr_OL %>%
 
 CVOW_hr_OL <- CVOW01_hr_OL%>%
   full_join(CVOW25_hr_OL)
-
 #write.csv(CVOW_hr_OL,file = here("_data", "CVOW_hr_OL.csv"))
+
+ggplot(CVOW_hr_OL, aes(x = Distance, y = OL_31.5, group= platform, color= platform))+
+  geom_point()+
+  sm_statCorr()
+
+```
+
+#combo plots for full year PSD
+
+```{r}
+CVOW01_202402_hr = loadSoundscapeData(CVOW01_202402Files, timeBin = '1hour')
+CVOW25_202402_hr = loadSoundscapeData(CVOW25_202402Files, timeBin = '1hour')
+CVOW01_202406_hr = loadSoundscapeData(CVOW01_202406Files, timeBin = '1hour')
+CVOW25_202406_hr = loadSoundscapeData(CVOW25_202406Files, timeBin = '1hour')
+
+CVOW_combo_hr <- CVOW01_202402_hr %>%
+  full_join(CVOW25_202402_hr)%>%
+  full_join(CVOW01_202406)%>%
+  full_join(CVOW25_202406)
+write.csv(CVOW_combo_hr,file = here("_data", "CVOW_combo_hr.csv"))
+runSoundscapeExplorer(CVOW_combo_hr)
 
 ```
