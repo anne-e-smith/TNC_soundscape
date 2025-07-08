@@ -9,7 +9,7 @@ output: html_document
 knitr::opts_chunk$set(echo = TRUE)
 ```
 
-##testing PAMscapes on TNC_VA_202402_CVOW01
+## load in libraries
 
 ```{r}
 library(PAMscapes)
