@@ -564,10 +564,9 @@ ggplot(CVOW_hr_med, aes(x = Distance, y = med_SPL, group= platform, color= platf
   sm_statCorr()
 
   #OL
-CVOW01_hr_OL = loadSoundscapeData(CVOW01_202406Files, timeBin= '1hour', octave = "ol")
-#write.csv(CVOW01_hr_OL,file = here("_data", "CVOW01_202406_hr_OL.csv"))
-CVOW25_hr_OL = loadSoundscapeData(CVOW25_202406Files, timeBin= '1hour', octave = "ol")
-#write.csv(CVOW25_hr_OL,file = here("_data", "CVOW25_202406_hr_OL.csv"))
+#CVOW01_hr_OL = loadSoundscapeData(CVOW01_202406Files, timeBin= '1hour', octave = "ol")
+#CVOW25_hr_OL = loadSoundscapeData(CVOW25_202406Files, timeBin= '1hour', octave = "ol")
+
 
 CVOW01_hr_OL <- CVOW01_hr_OL%>%
   full_join(pileDrivingFiltered)
@@ -581,29 +580,141 @@ CVOW25_hr_OL <- CVOW25_hr_OL[-c(19)]
 CVOW25_hr_OL <- CVOW25_hr_OL %>%
   rename(Distance = Distance_CVOW25)
 
-CVOW_hr_OL <- CVOW01_hr_OL%>%
-  full_join(CVOW25_hr_OL)
+#CVOW_hr_OL <- CVOW01_hr_OL%>%
+#  full_join(CVOW25_hr_OL)
 #write.csv(CVOW_hr_OL,file = here("_data", "CVOW_hr_OL.csv"))
 
 ggplot(CVOW_hr_OL, aes(x = Distance, y = OL_31.5, group= platform, color= platform))+
   geom_point()+
   sm_statCorr()
 
+
+CVOW01_02_hr_OL <- read.csv(here("_data/CVOW01_202402_OL.csv"), header= TRUE)
+CVOW25_02_hr_OL <- read.csv(here("_data/CVOW25_202402_OL.csv"), header= TRUE)
+CVOW01_06_hr_OL <- read.csv(here("_data/CVOW01_202406_hr_OL.csv"), header= TRUE)
+CVOW25_06_hr_OL <- read.csv(here("_data/CVOW25_202406_hr_OL.csv"), header= TRUE)
+
+CVOW01_02_hr_OL <- CVOW01_02_hr_OL[-c(1)]
+CVOW25_02_hr_OL <- CVOW25_02_hr_OL[-c(1, 2, 19)]
+CVOW01_06_hr_OL <- CVOW01_06_hr_OL[-c(1)]
+CVOW25_06_hr_OL <- CVOW25_06_hr_OL[-c(1)]
+CVOW01_02_hr_OL$UTC <- as.POSIXct(CVOW01_02_hr_OL$UTC, format = "%m/%d/%Y %H")
+CVOW01_06_hr_OL$UTC <- as.POSIXct(CVOW01_06_hr_OL$UTC, format = "%m/%d/%Y %H")
+CVOW25_02_hr_OL$UTC <- as.POSIXct(CVOW25_02_hr_OL$UTC, format = "%m/%d/%Y %H")
+CVOW25_06_hr_OL$UTC <- as.POSIXct(CVOW25_06_hr_OL$UTC, format = "%m/%d/%Y %H")
+
+CVOW_full_OL <- CVOW01_02_hr_OL%>%
+  full_join(CVOW25_02_hr_OL)%>%
+  full_join(CVOW01_06_hr_OL)%>%
+  full_join(CVOW25_06_hr_OL)
+
+
+runSoundscapeExplorer(CVOW_full_OL)
+
+
+#TOLs
+CVOW01_02_hr_TOL = loadSoundscapeData(CVOW01_202402Files, timeBin= '1hour', octave = "tol")
+CVOW25_02_hr_TOL = loadSoundscapeData(CVOW25_202402Files, timeBin= '1hour', octave = "tol")
+CVOW01_06_hr_TOL = loadSoundscapeData(CVOW01_202406Files, timeBin= '1hour', octave = "tol")
+CVOW25_06_hr_TOL = loadSoundscapeData(CVOW25_202406Files, timeBin= '1hour', octave = "tol")
+runSoundscapeExplorer(CVOW25_06_hr_TOL)
+
+
+CVOW_full_TOL <- CVOW01_02_hr_TOL%>%
+  full_join(CVOW25_02_hr_TOL)%>%
+  full_join(CVOW01_06_hr_TOL)%>%
+  full_join(CVOW25_06_hr_TOL)
+runSoundscapeExplorer(CVOW25_06_hr_TOL)
+
+
+
+
 ```
 
 #combo plots for full year PSD
 
 ```{r}
-CVOW01_202402_hr = loadSoundscapeData(CVOW01_202402Files, timeBin = '1hour')
-CVOW25_202402_hr = loadSoundscapeData(CVOW25_202402Files, timeBin = '1hour')
-CVOW01_202406_hr = loadSoundscapeData(CVOW01_202406Files, timeBin = '1hour')
-CVOW25_202406_hr = loadSoundscapeData(CVOW25_202406Files, timeBin = '1hour')
+#CVOW01_202402_hr = loadSoundscapeData(CVOW01_202402Files, timeBin = '1hour')
+#CVOW25_202402_hr = loadSoundscapeData(CVOW25_202402Files, timeBin = '1hour')
+#CVOW01_202406_hr = loadSoundscapeData(CVOW01_202406Files, timeBin = '1hour')
+#CVOW25_202406_hr = loadSoundscapeData(CVOW25_202406Files, timeBin = '1hour')
 
-CVOW_combo_hr <- CVOW01_202402_hr %>%
-  full_join(CVOW25_202402_hr)%>%
-  full_join(CVOW01_202406)%>%
-  full_join(CVOW25_202406)
+#CVOW_combo_hr <- CVOW01_202402_hr %>%
+  #full_join(CVOW25_202402_hr)%>%
+#  full_join(CVOW01_202406)%>%
+#  full_join(CVOW25_202406)
 #write.csv(CVOW_combo_hr,file = here("_data", "CVOW_combo_hr.csv"))
+CVOW_combo_hr <- read.csv(here("_data/CVOW_combo_hr.csv"), header= TRUE)
+CVOW_combo_hr$UTC <- as.POSIXct(CVOW_combo_hr$UTC, format = "%m/%d/%Y %H")
+
 runSoundscapeExplorer(CVOW_combo_hr)
+plotPSD(CVOW_combo_hr, style="quantile", by="hour", q=0)
+
+
+CVOW_full_OL$hour = hour(CVOW_full_OL$UTC)
+CVOW_full_TOL$hour = hour(CVOW_full_TOL$UTC)
+
+CVOW_full_OL$timeOfDay = case_when(CVOW_full_OL$hour == 0 ~ "night",
+                                   CVOW_full_OL$hour == 1 ~ "night",
+                            CVOW_full_OL$hour == 2 ~ "night",
+                            CVOW_full_OL$hour == 3 ~ "night",
+                            CVOW_full_OL$hour == 4 ~ "night",
+                            CVOW_full_OL$hour == 5 ~ "day",
+                            CVOW_full_OL$hour == 6 ~ "day",
+                            CVOW_full_OL$hour == 7 ~ "day",
+                            CVOW_full_OL$hour == 8 ~ "day",
+                            CVOW_full_OL$hour == 9 ~ "day",
+                            CVOW_full_OL$hour == 10 ~ "day",
+                            CVOW_full_OL$hour == 11 ~ "day",
+                            CVOW_full_OL$hour == 12 ~ "day",
+                            CVOW_full_OL$hour == 13 ~ "day",
+                            CVOW_full_OL$hour == 14 ~ "day",
+                            CVOW_full_OL$hour == 15 ~ "day",
+                            CVOW_full_OL$hour == 16 ~ "day",
+                            CVOW_full_OL$hour == 17 ~ "day",
+                            CVOW_full_OL$hour == 18 ~ "day",
+                            CVOW_full_OL$hour == 19 ~ "day",
+                            CVOW_full_OL$hour == 20 ~ "night",
+                            CVOW_full_OL$hour == 21 ~ "night",
+                            CVOW_full_OL$hour == 22 ~ "night",
+                            CVOW_full_OL$hour == 23 ~ "night")
+
+runSoundscapeExplorer(CVOW25_06_hr_OL)
+plotPSD(CVOW25_06_hr_OL, style="quantile", by="hour", facet="month", q=0)
+
+#CVOW25_06 diel patterns
+CVOW25_06_hr_OL$hour = hour(CVOW25_06_hr_OL$UTC)
+CVOW25_06_hr_OL$month = month(CVOW25_06_hr_OL$UTC)
+
+CVOW25_06_med_OL250 = CVOW25_06_hr_OL %>%
+  group_by(hour, month)%>%
+  summarise(median_OL250= median(OL_250))
+CVOW25_06_med_OL500 = CVOW25_06_hr_OL %>%
+  group_by(hour, month)%>%
+  summarise(median_OL500= median(OL_500))
+CVOW25_06_med_OL1000 = CVOW25_06_hr_OL %>%
+  group_by(hour, month)%>%
+  summarise(median_OL1000= median(OL_1000))
+
+ggplot(CVOW25_06_med_OL1000, aes(x= hour, y= median_OL1000, group= month, color= month))+
+  geom_point(size= 2)
+
+#CVOW01_06 diel patterns
+CVOW01_06_hr_OL$hour = hour(CVOW01_06_hr_OL$UTC)
+CVOW01_06_hr_OL$month = month(CVOW01_06_hr_OL$UTC)
+
+CVOW01_06_med_OL250 = CVOW01_06_hr_OL %>%
+  group_by(hour, month)%>%
+  summarise(median_OL250= median(OL_250))
+CVOW01_06_med_OL500 = CVOW01_06_hr_OL %>%
+  group_by(hour, month)%>%
+  summarise(median_OL500= median(OL_500))
+CVOW01_06_med_OL1000 = CVOW01_06_hr_OL %>%
+  group_by(hour, month)%>%
+  summarise(median_OL1000= median(OL_1000))
+
+ggplot(CVOW01_06_med_OL1000, aes(x= hour, y= median_OL1000, group= month, color= month))+
+  geom_point(size= 2)
+
 
 ```
