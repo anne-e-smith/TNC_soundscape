@@ -517,7 +517,7 @@ ggsave(here("_figs", "CVOW_and_HOBO_temps.png"), CVOW_and_HOBO_temps, width= 20,
 #pile driving stuff
 pileDriving <- read.csv(here("_data/202406_pile-driving_hourly.csv"))
 pileDriving <- pileDriving %>%
-  rename(UTC = Datetime_Local) ##NEED TO USE LOCAL TIME- IF USING DATETIME_UTC COLUMN IT WILL STILL SHIFT IT +4 HOURS
+  rename(UTC = Datetime_UTC) 
 pileDriving$UTC <- as.POSIXct(pileDriving$UTC, format = "%Y-%m-%d %H")
 pileDriving$pile_drivingActive = case_when(pileDriving$ManualAnalysis_25 == 1 ~ "yes",
                          pileDriving$ManualAnalysis_01 == 1 ~ "yes",
@@ -531,50 +531,85 @@ pileDrivingFiltered = pileDriving%>%
 #hourly
 #CVOW01_202406 = loadSoundscapeData(CVOW01_202406Files, timeBin= '1hour')
 #CVOW25_202406 = loadSoundscapeData(CVOW25_202406Files, timeBin = '1hour')
+
+CVOW01_06_HMD <- read.csv(here("_data/CVOW01_06_HMD.csv"))
+CVOW25_06_HMD <- read.csv(here("_data/CVOW25_06_HMD.csv"))
+CVOW01_06_HMD <- CVOW01_06_HMD[-c(1)]
+CVOW25_06_HMD <- CVOW25_06_HMD[-c(1)]
+CVOW01_06_HMD$UTC <- as.POSIXct(CVOW01_06_HMD$UTC, format= "%m/%d/%Y %H")
+CVOW25_06_HMD$UTC <- as.POSIXct(CVOW25_06_HMD$UTC, format= "%m/%d/%Y %H")
+
 #joins
-CVOW01_202406_HMD_PD <- CVOW01_202406_hr%>%
+CVOW01_06_HMD_PD <- CVOW01_06_HMD%>%
   full_join(pileDrivingFiltered)
-CVOW01_202406_HMD_PD <- CVOW01_202406_HMD_PD[-c(2165)]
-CVOW01_202406_HMD_PD <- CVOW01_202406_HMD_PD %>%
+CVOW01_06_HMD_PD <- CVOW01_06_HMD_PD[-c(2165)]
+CVOW01_06_HMD_PD <- CVOW01_06_HMD_PD %>%
   rename(Distance = Distance_CVOW01)
 
-CVOW25_202406_HMD_PD <- CVOW25_202406%>%
+CVOW25_06_HMD_PD <- CVOW25_06_HMD%>%
   full_join(pileDrivingFiltered)
-CVOW25_202406_HMD_PD <- CVOW25_202406_HMD_PD[-c(2164)]
-CVOW25_202406_HMD_PD <- CVOW25_202406_HMD_PD %>%
+CVOW25_06_HMD_PD <- CVOW25_06_HMD_PD[-c(2164)]
+CVOW25_06_HMD_PD <- CVOW25_06_HMD_PD %>%
   rename(Distance = Distance_CVOW25)
 
-CVOW_202406_HMD_PD <- CVOW01_202406_HMD_PD%>%
-  full_join(CVOW25_202406_HMD_PD)
+CVOW_06_HMD_PD <- CVOW01_06_HMD_PD%>%
+  full_join(CVOW25_06_HMD_PD)
 
-###NEED TO REPLACE NAs#### come back to this
-CVOW_202406_HMD_PD %>%
-  mutate(pile_drivingActive = ifelse(is.na(x), 'no', x))
+CVOW_06_HMD_PD <- CVOW_06_HMD_PD %>%
+  replace_na(list(pile_drivingActive = "no"))
 
-runSoundscapeExplorer(CVOW_202406_HMD_PD)
+runSoundscapeExplorer(CVOW_06_HMD_PD)
 plotPSD(CVOW_202406_HMD_PD, style="quantile", by="pile_drivingActive", facet="platform", q=0)
 
 
 #box plot why not
 
-get_box_stats <- function(y, upper_limit = max(CVOW_202406_HMD_PD$HMD_60) * 1.15) {
+get_box_stats_HMD <- function(y, upper_limit = max(CVOW_06_HMD_PD$HMD_60) * 1.15) {
   return(data.frame(
     y = 0.95 * upper_limit,
     label = paste(
-      "Count =", length(y), "\n")))
+      "Count =", length(y), "\n"
+    )
+  ))
 }
 
-ggplot(data = CVOW_202406_HMD_PD,
+ggplot(data = CVOW_06_HMD_PD,
        aes(x= pile_drivingActive, y= HMD_60))+
   stat_boxplot(geom = "errorbar", width = 0.6)+
   geom_boxplot(width = 0.9, fill = "lightgrey")+
-  stat_summary(fun.data = get_box_stats, geom = "text", hjust = 0.5, vjust = 0.9)+
+  stat_summary(fun.data = get_box_stats_HMD, geom = "text", hjust = 0.5, vjust = 0.5)+
   xlab("Pile Driving")+
-  ylab(expression(paste("60 Hz Octave Band SPL (dB re \u00b5Pa" ^ "2", "/Hz)")))+
-  scale_x_discrete(labels = c("No", "Yes"))
+  ylab(expression(paste("60 Hz Hybrid Millidecade Band (dB re \u00b5Pa" ^ "2", "/Hz)")))+
+  scale_x_discrete(labels = c("No", "Yes"))+
+  theme_bw()+
+  facet_wrap(~platform)
 
-write.csv(CVOW_full_OL, file = here("_data", "CVOW_full_OL_testing.csv"))
-sum(is.na(CVOW_full_OL$hour))
+#pile driving box plot using OL
+CVOW_06_OL_PD <- CVOW01_06_hr_OL %>%
+  full_join(CVOW25_06_hr_OL)
+CVOW_06_OL_PD <- CVOW_06_OL_PD %>%
+  replace_na(list(pile_drivingActive = "no"))
+runSoundscapeExplorer(CVOW_06_OL_PD)
+get_box_stats_OL <- function(y, upper_limit = max(CVOW_06_OL_PD$OL_31.5) * 1.15) {
+  return(data.frame(
+    y = 0.95 * upper_limit,
+    label = paste(
+      "Count =", length(y), "\n"
+    )
+  ))
+}
+
+ggplot(data = CVOW_06_OL_PD,
+       aes(x= pile_drivingActive, y= OL_31.5))+
+  stat_boxplot(geom = "errorbar", width = 0.6)+
+  geom_boxplot(width = 0.9, fill = "lightgrey")+
+  stat_summary(fun.data = get_box_stats_HMD, geom = "text", hjust = 0.5, vjust = 0.5)+
+  xlab("Pile Driving")+
+  ylab(expression(paste("31.5 Hz Octave Band SPL (dB re \u00b5Pa" ^ "2", "/Hz)")))+
+  scale_x_discrete(labels = c("No", "Yes"))+
+  theme_bw()+
+  facet_wrap(~platform)
+
 ```
 #idek
 ```{r}
@@ -598,23 +633,23 @@ plot(CVOW_pileDriving_PSD)
 #CVOW25_hr_OL = loadSoundscapeData(CVOW25_202406Files, timeBin= '1hour', octave = "ol")
 
 
-CVOW01_hr_OL <- CVOW01_hr_OL%>%
+#CVOW01_06_OL <- CVOW01_06_OL%>%
   full_join(pileDrivingFiltered)
-CVOW01_hr_OL <- CVOW01_hr_OL[-c(20)]
-CVOW01_hr_OL <- CVOW01_hr_OL %>%
+#CVOW01_hr_OL <- CVOW01_hr_OL[-c(20)]
+#CVOW01_hr_OL <- CVOW01_hr_OL %>%
   rename(Distance = Distance_CVOW01)
 
-CVOW25_hr_OL <- CVOW25_hr_OL%>%
+#CVOW25_hr_OL <- CVOW25_hr_OL%>%
   full_join(pileDrivingFiltered)
-CVOW25_hr_OL <- CVOW25_hr_OL[-c(19)]
-CVOW25_hr_OL <- CVOW25_hr_OL %>%
+#CVOW25_hr_OL <- CVOW25_hr_OL[-c(19)]
+#CVOW25_hr_OL <- CVOW25_hr_OL %>%
   rename(Distance = Distance_CVOW25)
 
 #CVOW_hr_OL <- CVOW01_hr_OL%>%
 #  full_join(CVOW25_hr_OL)
 #write.csv(CVOW_hr_OL,file = here("_data", "CVOW_hr_OL.csv"))
 
-ggplot(CVOW_hr_OL, aes(x = Distance, y = OL_31.5, group= platform, color= platform))+
+ggplot(CVOW_06_OL, aes(x = Distance, y = OL_63, group= platform, color= platform))+
   geom_point()+
   sm_statCorr()
 ```
@@ -1006,5 +1041,22 @@ PWNVA01_OL250_plot/PWNVA01_OL500_plot/PWNVA01_OL1000_plot + plot_layout(axes = "
 
 
 
+
+```
+
+#full timeseries
+
+```{r}
+CVOW01_OL <- CVOW01_02_hr_OL%>%
+  full_join(CVOW01_06_hr_OL)
+
+runSoundscapeExplorer(CVOW01_OL)
+plotTimeseries(CVOW01_OL, column="OL_31.5", q=0.01, style="line", by="pile_drivingActive")
+
+CVOW25_OL <- CVOW25_02_hr_OL%>%
+  full_join(CVOW25_06_hr_OL)
+
+runSoundscapeExplorer(CVOW25_OL)
+plotTimeseries(CVOW25_OL, column="OL_31.5", q=0, style="line", by="pile_drivingActive")
 
 ```
