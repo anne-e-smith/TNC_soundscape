@@ -27,6 +27,54 @@ library(rstatix)
 library(PAMmisc)
 library(dunn.test)
 library(smplot2)
+library(tsibble)
+library(scales)
+
+```
+
+#load in csv files
+
+```{r}
+#HMD FORMAT
+CVOW01_02_HMD <- read.csv(here("_data/CVOW01_02_HMD.csv"))
+CVOW25_02_HMD <- read.csv(here("_data/CVOW25_02_HMD.csv"))
+CVOW01_06_HMD <- read.csv(here("_data/CVOW01_06_HMD.csv"))
+CVOW25_06_HMD <- read.csv(here("_data/CVOW25_06_HMD.csv"))
+
+CVOW01_02_HMD <- CVOW01_02_HMD[-c(1)]
+CVOW25_02_HMD <- CVOW25_02_HMD[-c(1)]
+CVOW01_06_HMD <- CVOW01_06_HMD[-c(1)]
+CVOW25_06_HMD <- CVOW25_06_HMD[-c(1)]
+CVOW01_02_HMD$UTC <- as.POSIXct(CVOW01_02_HMD$UTC, format= "%m/%d/%Y %H")
+CVOW25_02_HMD$UTC <- as.POSIXct(CVOW25_02_HMD$UTC, format= "%m/%d/%Y %H")
+CVOW01_06_HMD$UTC <- as.POSIXct(CVOW01_06_HMD$UTC, format= "%m/%d/%Y %H")
+CVOW25_06_HMD$UTC <- as.POSIXct(CVOW25_06_HMD$UTC, format= "%m/%d/%Y %H")
+
+#OL FORMAT
+CVOW01_02_hr_OL <- read.csv(here("_data/CVOW01_202402_OL.csv"), header= TRUE)
+CVOW25_02_hr_OL <- read.csv(here("_data/CVOW25_202402_OL.csv"), header= TRUE)
+CVOW01_06_hr_OL <- read.csv(here("_data/CVOW01_202406_hr_OL.csv"), header= TRUE)
+CVOW25_06_hr_OL <- read.csv(here("_data/CVOW25_202406_hr_OL.csv"), header= TRUE)
+
+CVOW01_02_hr_OL <- CVOW01_02_hr_OL[-c(1)]
+CVOW25_02_hr_OL <- CVOW25_02_hr_OL[-c(1, 2, 19)]
+CVOW01_06_hr_OL <- CVOW01_06_hr_OL[-c(1)]
+CVOW25_06_hr_OL <- CVOW25_06_hr_OL[-c(1)]
+CVOW01_02_hr_OL$UTC <- as.POSIXct(CVOW01_02_hr_OL$UTC, format = "%m/%d/%Y %H", tz = "GMT")
+CVOW01_06_hr_OL$UTC <- as.POSIXct(CVOW01_06_hr_OL$UTC, format = "%m/%d/%Y %H", tz= "GMT")
+CVOW25_02_hr_OL$UTC <- as.POSIXct(CVOW25_02_hr_OL$UTC, format = "%m/%d/%Y %H", tz= "GMT")
+CVOW25_06_hr_OL$UTC <- as.POSIXct(CVOW25_06_hr_OL$UTC, format = "%m/%d/%Y %H", tz= "GMT")
+
+CVOW01_OL <- CVOW01_02_hr_OL%>%
+  full_join(CVOW01_06_hr_OL)
+CVOW25_OL <- CVOW25_02_hr_OL%>%
+  full_join(CVOW25_06_hr_OL)
+
+#COMBO HMD FILE
+CVOW_FULL_HMD <- read.csv(here("_data/CVOW_combo_hr.csv"), header= TRUE)
+CVOW_FULL_HMD$UTC <- as.POSIXct(CVOW_FULL_HMD$UTC, format = "%m/%d/%Y %H")
+CVOW_FULL_HMD <- CVOW_FULL_HMD[-c(1)]
+
 
 ```
 
@@ -109,10 +157,7 @@ runSoundscapeExplorer(CVOW01_202402_OL)
 CVOW01_TOL_wind <- CVOW01_202402_TOL%>%
   full_join(CVOW01_windMag)
 
-#ggplot(data= CVOW01_TOL_wind, mapping= aes(x= TOL_25, y= windMag))+
-  geom_point()+
-  theme_bw()+
-  sm_statCorr()
+
 
 
 ```
@@ -383,98 +428,190 @@ plotPSD(CVOW_202402, style="quantile", by="windCategory", facet="platform", q=0)
 
 ```{r}
 #load csv files
-CVOW11_temps = read.csv(here("_data/TNC_VA_202402_CVOW11_Filtered_ST_Temp_data.csv "), header = TRUE)
-CVOW24_temps = read.csv(here("_data/TNC_VA_202402_CVOW24_Filtered_ST_Temp_data.csv "), header = TRUE)
-CVOW25_temps = read.csv(here("_data/TNC_VA_202402_CVOW25_Filtered_ST_Temp_data.csv "), header = TRUE)
-HOBO_Tidbit = read.csv(here("_data/CVOW_TidbitTemps.csv"), header = TRUE)
+#CVOW11_temps = read.csv(here("_data/TNC_VA_202402_CVOW11_Filtered_ST_Temp_data.csv "), header = TRUE)
+#CVOW24_temps = read.csv(here("_data/TNC_VA_202402_CVOW24_Filtered_ST_Temp_data.csv "), header = TRUE)
+CVOW25_02_temps = read.csv(here("_data/TNC_VA_202402_CVOW25_Filtered_ST_Temp_data.csv "), header = TRUE)
+#HOBO_Tidbit = read.csv(here("_data/CVOW_TidbitTemps.csv"), header = TRUE)
 
 #not filtered
-CVOW01_temps = read.csv(here("_data/TNC_VA_202402_CVOW01_ST_Internal_temp.csv "), header = TRUE)
+CVOW01_02_temps = read.csv(here("_data/TNC_VA_202402_CVOW01_ST_Internal_temp.csv "), header = TRUE)
 
 
 #format date-time
-CVOW11_temps$Datetime_UTC <- as.POSIXct(CVOW11_temps$Datetime_UTC, format = "%d-%m-%Y_%H:%M:%S")
-CVOW24_temps$Datetime_UTC <- as.POSIXct(CVOW24_temps$Datetime_UTC, format = "%d-%m-%Y_%H:%M:%S")
-CVOW25_temps$Datetime_UTC <- as.POSIXct(CVOW25_temps$Datetime_UTC, format = "%d-%m-%Y_%H:%M:%S")
-CVOW01_temps$Datetime_UTC <- as.POSIXct(CVOW01_temps$Datetime_UTC, format = "%d-%m-%Y_%H:%M:%S")
-HOBO_Tidbit$Datetime_UTC <- as.POSIXct(HOBO_Tidbit$Datetime_UTC, format = "%m/%d/%Y %H:%M")
-CVOW11_temps$Date <- as.POSIXct(CVOW11_temps$Date, format = "%Y-%m-%d")
-CVOW24_temps$Date <- as.POSIXct(CVOW24_temps$Date, format = "%Y-%m-%d")
-CVOW25_temps$Date <- as.POSIXct(CVOW25_temps$Date, format = "%Y-%m-%d")
+#CVOW11_temps$Datetime_UTC <- as.POSIXct(CVOW11_temps$Datetime_UTC, format = "%d-%m-%Y_%H:%M:%S")
+#CVOW24_temps$Datetime_UTC <- as.POSIXct(CVOW24_temps$Datetime_UTC, format = "%d-%m-%Y_%H:%M:%S")
+CVOW25_02_temps$Datetime_UTC <- as.POSIXct(CVOW25_02_temps$Datetime_UTC, format = "%d-%m-%Y_%H:%M:%S")
+CVOW01_02_temps$Datetime_UTC <- as.POSIXct(CVOW01_02_temps$Datetime_UTC, format = "%d-%m-%Y_%H:%M:%S")
+#HOBO_Tidbit$Datetime_UTC <- as.POSIXct(HOBO_Tidbit$Datetime_UTC, format = "%m/%d/%Y %H:%M")
+#CVOW11_temps$Date <- as.POSIXct(CVOW11_temps$Date, format = "%Y-%m-%d")
+#CVOW24_temps$Date <- as.POSIXct(CVOW24_temps$Date, format = "%Y-%m-%d")
+CVOW25_02_temps <- CVOW25_02_temps[-c(1,4)]
 
 #filter CVOW01
-CVOW01_temps <- CVOW01_temps %>%
+CVOW01_02_temps <- CVOW01_02_temps %>%
   filter(Datetime_UTC > "2024-02-06")
-HOBO_Tidbit <- HOBO_Tidbit %>%
+#HOBO_Tidbit <- HOBO_Tidbit %>%
   filter(Datetime_UTC > "2024-02-04")
 
 #label platform
-CVOW11_temps$platform <- "CVOW11"
-CVOW24_temps$platform <- "CVOW24"
-CVOW25_temps$platform <- "CVOW25"
-CVOW01_temps$platform <- "CVOW01"
-HOBO_Tidbit$platform <- "HOBO Tidbit"
+#CVOW11_temps$platform <- "CVOW11"
+#CVOW24_temps$platform <- "CVOW24"
+CVOW25_02_temps$platform <- "CVOW25"
+CVOW01_02_temps$platform <- "CVOW01"
+#HOBO_Tidbit$platform <- "HOBO Tidbit"
 
 #combine data
-CVOW_temps <- CVOW11_temps %>%
-  full_join(CVOW24_temps)%>%
-  full_join(CVOW25_temps)%>%
-  full_join(CVOW01_temps)
+CVOW_02_temps <- CVOW01_02_temps %>%
+  full_join(CVOW25_02_temps)
 
-CVOW_202402_temps_plot = ggplot(CVOW_temps, aes(x = Datetime_UTC, y = Internal_temp_C, group= platform, color= platform))+
+CVOW_02_temps_plot = ggplot(CVOW_02_temps, aes(x = Datetime_UTC, y = Internal_temp_C, group= platform, color= platform))+
   geom_line()+
   theme_bw()+
   labs(title= "202402", x= "Date-time (UTC)", y= "Temperature (°C)")+
   guides(color=guide_legend(title="Site"))+
   scale_color_manual(values = c(
-    "CVOW01" = "#CC79A7",
-    "CVOW11" = "#009e73",
-    "CVOW24" = "#0072b2",
+    "CVOW01" = "#0072b2",
     "CVOW25" = "#d55300"
   ))
-plot(CVOW_202402_temps_plot)
+plot(CVOW_02_temps_plot)
 ggsave(here("_figs", "CVOW_202402_temps.png"), CVOW_202402_temps_plot, width= 12, height= 8, units= "in")
 
 
 ```
 
-#202406 temperatures
+#202406 temperature
 
 ```{r}
 #202406 temp data
-CVOW01_202406_temps = read.csv(here("_data/TNC_VA_202406_CVOW01_8323_ST_Internal_temp.csv "), header = TRUE)
-CVOW11_202406_temps = read.csv(here("_data/TNC_VA_202406_CVOW11_8324_ST_Internal_temp.csv "), header = TRUE)
-CVOW24_202406_temps = read.csv(here("_data/TNC_VA_202406_CVOW24_8325_ST_Internal_temp.csv "), header = TRUE)
-CVOW25_202406_temps = read.csv(here("_data/TNC_VA_202406_CVOW25_8327_ST_Internal_temp.csv "), header = TRUE)
+CVOW01_06_temps = read.csv(here("_data/TNC_VA_202406_CVOW01_8323_ST_Internal_temp.csv "), header = TRUE)
+#CVOW11_202406_temps = read.csv(here("_data/TNC_VA_202406_CVOW11_8324_ST_Internal_temp.csv "), header = TRUE)
+#CVOW24_202406_temps = read.csv(here("_data/TNC_VA_202406_CVOW24_8325_ST_Internal_temp.csv "), header = TRUE)
+CVOW25_06_temps = read.csv(here("_data/TNC_VA_202406_CVOW25_8327_ST_Internal_temp.csv "), header = TRUE)
 
-CVOW01_202406_temps$Datetime_UTC <- as.POSIXct(CVOW01_202406_temps$Datetime_UTC, format = "%m-%d-%Y_%H:%M:%S")
-CVOW11_202406_temps$Datetime_UTC <- as.POSIXct(CVOW11_202406_temps$Datetime_UTC, format = "%m-%d-%Y_%H:%M:%S")
-CVOW24_202406_temps$Datetime_UTC <- as.POSIXct(CVOW24_202406_temps$Datetime_UTC, format = "%m-%d-%Y_%H:%M:%S")
-CVOW25_202406_temps$Datetime_UTC <- as.POSIXct(CVOW25_202406_temps$Datetime_UTC, format = "%m-%d-%Y_%H:%M:%S")
+CVOW01_06_temps$Datetime_UTC <- as.POSIXct(CVOW01_06_temps$Datetime_UTC, format = "%m-%d-%Y_%H:%M:%S")
+#CVOW11_202406_temps$Datetime_UTC <- as.POSIXct(CVOW11_202406_temps$Datetime_UTC, format = "%m-%d-%Y_%H:%M:%S")
+#CVOW24_202406_temps$Datetime_UTC <- as.POSIXct(CVOW24_202406_temps$Datetime_UTC, format = "%m-%d-%Y_%H:%M:%S")
+CVOW25_06_temps$Datetime_UTC <- as.POSIXct(CVOW25_06_temps$Datetime_UTC, format = "%m-%d-%Y_%H:%M:%S")
 
-CVOW01_202406_temps$platform <- "CVOW01"
-CVOW11_202406_temps$platform <- "CVOW11"
-CVOW24_202406_temps$platform <- "CVOW24"
-CVOW25_202406_temps$platform <- "CVOW25"
+CVOW01_06_temps$platform <- "CVOW01"
+#CVOW11_202406_temps$platform <- "CVOW11"
+#CVOW24_202406_temps$platform <- "CVOW24"
+CVOW25_06_temps$platform <- "CVOW25"
 
-CVOW_202406_temps <- CVOW11_202406_temps %>%
-  full_join(CVOW24_202406_temps)%>%
-  full_join(CVOW25_202406_temps)%>%
-  full_join(CVOW01_202406_temps)
+CVOW_06_temps <- CVOW01_06_temps %>%
+  full_join(CVOW25_06_temps)
+```
 
-CVOW_202406_temps_plot = ggplot(CVOW_202406_temps, aes(x = Datetime_UTC, y = Internal_temp_C, group= platform, color= platform))+
+#full temps with SPLs
+
+```{r}
+
+  #full year of temps for both sites
+CVOW01_temps <- CVOW01_02_temps%>%
+  full_join(CVOW01_06_temps)
+CVOW25_temps <- CVOW25_02_temps%>%
+  full_join(CVOW25_06_temps)
+#CVOW_temps <- CVOW01_temps%>%
+  full_join(CVOW25_temps)
+
+ggplot(CVOW25_temps, aes(x= Datetime_UTC, y = Internal_temp_C))+
   geom_line()+
   theme_bw()+
-  labs(title = "202406", x= "Date-time (UTC)", y= "Temperature (°C)")+
-  guides(color=guide_legend(title="Site"))+
-  scale_color_manual(values = c(
-    "CVOW01" = "#CC79A7",
-    "CVOW11" = "#009e73",
-    "CVOW24" = "#0072b2",
-    "CVOW25" = "#d55300"
-  ))
-plot(CVOW_202406_temps_plot)
-ggsave(here("_figs", "CVOW_202406_temps.png"), CVOW_202406_temps_plot, width= 12, height= 8, units= "in")
+  labs(title= "CVOW25", x= "Date-time (UTC)", y= "Temperature (°C)")+
+  scale_x_datetime(breaks= date_breaks("15 days"),
+               labels = date_format("%m/%d"))
+
+ggplot(CVOW01_temps, aes(x= Datetime_UTC, y = Internal_temp_C))+
+  geom_line()+
+  theme_bw()+
+  labs(title= "CVOW01", x= "Date-time (UTC)", y= "Temperature (°C)")+
+  scale_x_datetime(breaks= date_breaks("15 days"),
+               labels = date_format("%m/%d"))
+
+
+CVOW01_temps$UTC <- droplevels(cut(CVOW01_temps$Datetime_UTC, breaks= "hour"))
+CVOW01_temps$UTC <- as.POSIXct(CVOW01_temps$UTC, format = "%Y-%m-%d %H")
+
+#CVOW01_temps <- CVOW01_temps %>%
+#  rename(UTC = Datetime_UTC)
+CVOW25_temps <- CVOW25_temps %>%
+  rename(UTC = Datetime_UTC) 
+
+
+ggplot(CVOW01_temps, aes(x= Datetime_UTC, y= Internal_temp_C))+
+  geom_line()+
+  theme_bw()+
+  labs(title= "CVOW01")
+
+ggplot(CVOW01_OL, aes(x= UTC, y=OL_500))+
+  geom_line()+
+  theme_bw()
+
+
+```
+
+#daily summary testing
+
+```{r}
+CVOW01_OL$UTC2 <- droplevels(cut(CVOW01_OL$UTC, breaks= "day"))
+
+CVOW01_250OL <- CVOW01_OL %>% 
+  group_by(UTC2) %>% 
+  dplyr::summarize(Med_OL = median(OL_250, na.rm=TRUE))
+CVOW01_250OL$OL <- "OL_250"
+CVOW01_500OL <- CVOW01_OL %>% 
+  group_by(UTC2) %>% 
+  dplyr::summarize(Med_OL = median(OL_500, na.rm=TRUE))
+CVOW01_500OL$OL <- "OL_500"
+CVOW01_1000OL <- CVOW01_OL %>% 
+  group_by(UTC2) %>% 
+  dplyr::summarize(Med_OL = median(OL_1000, na.rm=TRUE))
+CVOW01_1000OL$OL <- "OL_1000"
+CVOW01_select_OL <- CVOW01_250OL%>%
+  full_join(CVOW01_500OL)%>%
+  full_join(CVOW01_1000OL)
+
+CVOW01_select_OL$UTC2 <- as.Date(CVOW01_select_OL$UTC2, format= "%Y-%m-%d")
+CVOW01_select_OL <- CVOW01_select_OL%>%
+  rename(UTC = UTC2)
+
+ggplot(CVOW01_select_OL, aes(x= UTC, y= Med_OL, group= OL, color= OL))+
+         geom_point()+
+  theme_bw()+
+  scale_x_date(breaks= date_breaks("15 days"),
+               labels= date_format("%m/%d"))
+  
+CVOW01_temps$UTC <- droplevels(cut(CVOW01_temps$Datetime_UTC, breaks= "day"))
+CVOW01_temps <- CVOW01_temps %>% 
+  group_by(UTC) %>% 
+  dplyr::summarize(mean_temp = mean(Internal_temp_C, na.rm=TRUE))
+CVOW01_temps$UTC <- as.Date(CVOW01_temps$UTC, format= "%Y-%m-%d")
+
+CVOW01_OL_temps <- CVOW01_temps%>%
+  full_join(CVOW01_select_OL)
+
+NAData04_06 <- data.frame(
+  xmin= as_date(c("2024-04-20")),
+  xmax= as_date(c("2024-06-03")),
+  ymin= -Inf,
+  ymax= Inf,
+  fill = c("grey"))
+
+
+ggplot(data = CVOW01_OL_temps, mapping = aes(x = UTC, group= OL, color= OL)) + 
+  geom_line(mapping= aes(y=Med_OL)) + 
+  geom_line(mapping = aes(y = mean_temp+90), color="black", size=1) + 
+  scale_y_continuous("Med OL band Hz db...", 
+                     sec.axis = sec_axis(~ . -90, name = "Temperature (°C)") # Reverse transformation to match data
+  )+
+  theme_bw()+
+  geom_rect(data= NAData04_06, aes(xmin= xmin, xmax= xmax,
+                                   ymin= ymin, ymax= ymax, fill= "Data NA"),
+            inherit.aes= FALSE)+
+  scale_fill_manual( values = c("snow2"))+
+  theme(legend.title= element_blank())
+
+
 
 ```
 
@@ -532,12 +669,6 @@ pileDrivingFiltered = pileDriving%>%
 #CVOW01_202406 = loadSoundscapeData(CVOW01_202406Files, timeBin= '1hour')
 #CVOW25_202406 = loadSoundscapeData(CVOW25_202406Files, timeBin = '1hour')
 
-CVOW01_06_HMD <- read.csv(here("_data/CVOW01_06_HMD.csv"))
-CVOW25_06_HMD <- read.csv(here("_data/CVOW25_06_HMD.csv"))
-CVOW01_06_HMD <- CVOW01_06_HMD[-c(1)]
-CVOW25_06_HMD <- CVOW25_06_HMD[-c(1)]
-CVOW01_06_HMD$UTC <- as.POSIXct(CVOW01_06_HMD$UTC, format= "%m/%d/%Y %H")
-CVOW25_06_HMD$UTC <- as.POSIXct(CVOW25_06_HMD$UTC, format= "%m/%d/%Y %H")
 
 #joins
 CVOW01_06_HMD_PD <- CVOW01_06_HMD%>%
@@ -559,7 +690,7 @@ CVOW_06_HMD_PD <- CVOW_06_HMD_PD %>%
   replace_na(list(pile_drivingActive = "no"))
 
 runSoundscapeExplorer(CVOW_06_HMD_PD)
-plotPSD(CVOW_202406_HMD_PD, style="quantile", by="pile_drivingActive", facet="platform", q=0)
+plotPSD(CVOW_06_HMD_PD, style="quantile", by="pile_drivingActive", facet="platform", q=0)
 
 
 #box plot why not
@@ -611,7 +742,7 @@ ggplot(data = CVOW_06_OL_PD,
   facet_wrap(~platform)
 
 ```
-#idek
+#pile driving and distance
 ```{r}
 #plots
 runSoundscapeExplorer(CVOW_pileDriving)
@@ -645,11 +776,11 @@ plot(CVOW_pileDriving_PSD)
 #CVOW25_hr_OL <- CVOW25_hr_OL %>%
   rename(Distance = Distance_CVOW25)
 
-#CVOW_hr_OL <- CVOW01_hr_OL%>%
-#  full_join(CVOW25_hr_OL)
-#write.csv(CVOW_hr_OL,file = here("_data", "CVOW_hr_OL.csv"))
+CVOW_06_hr_OL <- CVOW01_06_hr_OL%>%
+ full_join(CVOW25_06_hr_OL)
 
-ggplot(CVOW_06_OL, aes(x = Distance, y = OL_63, group= platform, color= platform))+
+
+ggplot(CVOW_06_HMD_PD, aes(x = Distance, y = HMD_60, group= platform, color= platform))+
   geom_point()+
   sm_statCorr()
 ```
@@ -713,9 +844,7 @@ runSoundscapeExplorer(CVOW25_06_hr_TOL)
   #full_join(CVOW25_202402_hr)%>%
 #  full_join(CVOW01_202406)%>%
 #  full_join(CVOW25_202406)
-#write.csv(CVOW_combo_hr,file = here("_data", "CVOW_combo_hr.csv"))
-CVOW_combo_hr <- read.csv(here("_data/CVOW_combo_hr.csv"), header= TRUE)
-CVOW_combo_hr$UTC <- as.POSIXct(CVOW_combo_hr$UTC, format = "%m/%d/%Y %H")
+#write.csv(CVOW_combo_hr,file = here("_data", "CVOW_combo_hr.csv")))
 
 runSoundscapeExplorer(CVOW_combo_hr)
 plotPSD(CVOW_combo_hr, style="quantile", by="hour", q=0)
@@ -939,12 +1068,12 @@ ggplot(CVOW25_med_OL1000, aes(x= hour, y= median_OL1000, group= month, color= mo
 
 ```{r}
 
-CVOW01_HMD = CVOW01_202402%>%
-  full_join(CVOW01_202406_hr)
+CVOW01_HMD = CVOW01_02_HMD%>%
+  full_join(CVOW01_06_HMD)
 plotPSD(CVOW01_HMD, style="quantile", by="month", q=0)
 
-CVOW25_HMD = CVOW25_202402 %>%
-  full_join(CVOW25_202406)
+CVOW25_HMD = CVOW25_02_HMD %>%
+  full_join(CVOW25_06_HMD)
 plotPSD(CVOW25_HMD, style="quantile", by="month", q=0)
         
 runSoundscapeExplorer(CVOW25_HMD)
@@ -978,8 +1107,10 @@ ggplot(CVOW25_06_OL_PD, aes(x= Distance, y= OL_16, group= month, color= month))+
 
 ```{r}
 
-CVOW01_LTSA<- plotLTSA(CVOW01_HMD)
-CVOW25_LTSA<- plotLTSA(CVOW25_HMD)
+CVOW01_LTSA <- plotLTSA(CVOW01_HMD,
+                        title= "CVOW01")
+CVOW25_LTSA <-  plotLTSA(CVOW25_HMD,
+                        title= "CVOW25")
 
 CVOW01_LTSA/CVOW25_LTSA+ plot_layout(axes = "collect", guides= "collect")
 ```
@@ -1044,7 +1175,7 @@ PWNVA01_OL250_plot/PWNVA01_OL500_plot/PWNVA01_OL1000_plot + plot_layout(axes = "
 
 ```
 
-#full timeseries
+#full timeseries W/ pile driving
 
 ```{r}
 CVOW01_OL <- CVOW01_02_hr_OL%>%
