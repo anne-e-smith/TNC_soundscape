@@ -50,6 +50,10 @@ CVOW25_02_HMD$UTC <- as.POSIXct(CVOW25_02_HMD$UTC, format= "%m/%d/%Y %H")
 CVOW01_06_HMD$UTC <- as.POSIXct(CVOW01_06_HMD$UTC, format= "%m/%d/%Y %H")
 CVOW25_06_HMD$UTC <- as.POSIXct(CVOW25_06_HMD$UTC, format= "%m/%d/%Y %H")
 
+CVOW01_HMD <- CVOW01_02_HMD %>%
+  full_join(CVOW01_06_HMD)
+CVOW25_HMD <- CVOW25_02_HMD%>%
+  full_join(CVOW25_06_HMD)
 #OL FORMAT
 CVOW01_02_hr_OL <- read.csv(here("_data/CVOW01_202402_OL.csv"), header= TRUE)
 CVOW25_02_hr_OL <- read.csv(here("_data/CVOW25_202402_OL.csv"), header= TRUE)
@@ -72,8 +76,35 @@ CVOW25_OL <- CVOW25_02_hr_OL%>%
 
 #COMBO HMD FILE
 CVOW_FULL_HMD <- read.csv(here("_data/CVOW_combo_hr.csv"), header= TRUE)
-CVOW_FULL_HMD$UTC <- as.POSIXct(CVOW_FULL_HMD$UTC, format = "%m/%d/%Y %H")
+CVOW_FULL_HMD$UTC <- as.POSIXct(CVOW_FULL_HMD$UTC, format = "%m/%d/%Y %H", tz = "GMT")
 CVOW_FULL_HMD <- CVOW_FULL_HMD[-c(1)]
+
+#temp data
+CVOW25_02_temps = read.csv(here("_data/TNC_VA_202402_CVOW25_Filtered_ST_Temp_data.csv "), header = TRUE)
+CVOW01_02_temps = read.csv(here("_data/TNC_VA_202402_CVOW01_ST_Internal_temp.csv "), header = TRUE)
+CVOW25_02_temps$Datetime_UTC <- as.POSIXct(CVOW25_02_temps$Datetime_UTC, format = "%d-%m-%Y_%H:%M:%S")
+CVOW01_02_temps$Datetime_UTC <- as.POSIXct(CVOW01_02_temps$Datetime_UTC, format = "%d-%m-%Y_%H:%M:%S")
+CVOW01_02_temps <- CVOW01_02_temps %>% # need to filter to actual start date
+  filter(Datetime_UTC > "2024-02-06")
+#CVOW25_02_temps$platform <- "CVOW25" #make these if need to join for JUST feb deployments 
+#CVOW01_02_temps$platform <- "CVOW01" 
+
+CVOW01_06_temps = read.csv(here("_data/TNC_VA_202406_CVOW01_8323_ST_Internal_temp.csv "), header = TRUE)
+CVOW25_06_temps = read.csv(here("_data/TNC_VA_202406_CVOW25_8327_ST_Internal_temp.csv "), header = TRUE)
+CVOW01_06_temps$Datetime_UTC <- as.POSIXct(CVOW01_06_temps$Datetime_UTC, format = "%m-%d-%Y_%H:%M:%S")
+CVOW25_06_temps$Datetime_UTC <- as.POSIXct(CVOW25_06_temps$Datetime_UTC, format = "%m-%d-%Y_%H:%M:%S")
+#CVOW01_06_temps$platform <- "CVOW01" #make these if need to join for just june deployments
+#CVOW25_06_temps$platform <- "CVOW25"
+
+
+#2024 moon phases
+new_moon <- read.csv(here("_data/moon_phases.csv"))
+new_moon <- new_moon[-c(2:4)]
+new_moon$New_moon <- as.POSIXct(new_moon$New_moon, format = "%Y %b %d %H:%M")
+
+full_moon <- read.csv(here("_data/moon_phases.csv"))
+full_moon <- full_moon[-c(1,2,4)]
+full_moon$Full_moon <- as.POSIXct(full_moon$Full_moon, format = "%Y %b %d %H:%M")
 
 
 ```
@@ -83,7 +114,7 @@ CVOW_FULL_HMD <- CVOW_FULL_HMD[-c(1)]
 ```{r}
 CVOW01_202402Folder <- (here("//nefscdata/PassiveAcoustics/DETECTOR_OUTPUT/PYTHON_SOUNDSCAPE_PYPAM/Raw/TNC_VA/TNC_VA_202402_CVOW01/NC/"))
 CVOW01_202402Files <- list.files(CVOW01_202402Folder, pattern='nc$', full.names=TRUE)
-CVOW01_202402 = loadSoundscapeData(CVOW01_202402Files, timeBin= '1hour')
+CVOW01_202402_HMD = loadSoundscapeData(CVOW01_202402Files, timeBin= '1hour')
 
 write.csv(CVOW01_202402, here("_data", "CVOW01_02_HMD.csv"))
 
@@ -162,10 +193,9 @@ CVOW01_TOL_wind <- CVOW01_202402_TOL%>%
 
 ```
 
-#CVOW01_202402 playing around with figs by month
+#CVOW PSD by month
 
 ```{r}
-
 #by hour
 #CVOW01_202402_hr = loadSoundscapeData(CVOW01_202402Files, timeBin = '1hour')
 #runSoundscapeExplorer(CVOW01_202402_hr)
@@ -183,10 +213,20 @@ CVOW01_TOL_wind <- CVOW01_202402_TOL%>%
 
 CVOW01_202402_OL = read.csv(here("_data", "CVOW01_202402_OL.csv"))
 CVOW01_202402_OL$UTC <- as.POSIXct(CVOW01_202402_OL$UTC, format = "%m/%d/%Y %H")
-CVOW01_202402_OL$month = month(CVOW01_202402_OL$UTC)
 
-#runSoundscapeExplorer(CVOW01_202402_OL)
+CVOW_FULL_HMD$month = month(CVOW_FULL_HMD$UTC)
+CVOW_FULL_HMD$site = case_when(CVOW_FULL_HMD$platform == "TNC_VA_202402_CVOW01" ~ "CVOW01",
+                              CVOW_FULL_HMD$platform == "TNC_VA_202406_CVOW01" ~ "CVOW01",
+                              CVOW_FULL_HMD$platform == "TNC_VA_202402_CVOW25" ~ "CVOW25",
+                              CVOW_FULL_HMD$platform == "TNC_VA_202406_CVOW25" ~ "CVOW25"
+                               )
+runSoundscapeExplorer(CVOW_FULL_HMD)
+plotPSD(CVOW_FULL_HMD, style="quantile", by="site", facet="month", q=0.01)
+```
 
+#random
+
+```{r}
 #SPL OL_125Hz
 ggplot(data = CVOW01_202402_OL,
        aes(x=UTC, y=OL_63))+
@@ -352,26 +392,27 @@ runSoundscapeExplorer(CVOW25_202402)
 ```
 
 
-#CVOW 202406
+#CVOW & wind
 
 ```{r}
 #CVOW01
-CVOW01_202406Folder <- (here("//nefscdata/PassiveAcoustics/DETECTOR_OUTPUT/PYTHON_SOUNDSCAPE_PYPAM/Raw/TNC_VA/TNC_VA_202406_CVOW01/NC"))
-CVOW01_202406Files <- list.files(CVOW01_202406Folder, pattern='nc$', full.names=TRUE)
-CVOW01_202406 = loadSoundscapeData(CVOW01_202406Files)
+#CVOW01_202406Folder <- (here("//nefscdata/PassiveAcoustics/DETECTOR_OUTPUT/PYTHON_SOUNDSCAPE_PYPAM/Raw/TNC_VA/TNC_VA_202406_CVOW01/NC"))
+#CVOW01_202406Files <- list.files(CVOW01_202406Folder, pattern='nc$', full.names=TRUE)
+#CVOW01_202406 = loadSoundscapeData(CVOW01_202406Files)
 
-runSoundscapeExplorer(CVOW01_202406)
-CVOW01_202406_PSD_byHour = plotPSD(CVOW01_202406, style="quantile", by="hour", q=0)+
-  ggtitle("CVOW01_202406")
-plot(CVOW01_202406_PSD_byHour)
-CVOW01_202406_LTSA = plotLTSA(CVOW01_202406)+
-  ggtitle("CVOW01_202406")
-plot(CVOW01_202406_LTSA)
+#runSoundscapeExplorer(CVOW01_202406)
+#CVOW01_202406_PSD_byHour = plotPSD(CVOW01_202406, style="quantile", by="hour", q=0)+
+#  ggtitle("CVOW01_202406")
+#plot(CVOW01_202406_PSD_byHour)
+#CVOW01_202406_LTSA = plotLTSA(CVOW01_202406)+
+#  ggtitle("CVOW01_202406")
+#plot(CVOW01_202406_LTSA)
 
 #wind data
-CVOW01_202406 <- matchGFS(CVOW01_202406)
-CVOW01_202406$windCategory <- cut(CVOW01_202406$windMag, breaks=c(0, 8, 20, 100),
+CVOW01_202402_HMD <- matchGFS(CVOW01_202402_HMD)
+CVOW01_02_HMD$windCategory <- cut(CVOW01_02_HMD$windMag, breaks=c(0, 8, 20, 100),
                                   labels=c('Low Wind', 'Medium Wind', 'High Wind'))
+example(matchGFS)
 
 #CVOW25
 CVOW25_202406Folder <- (here("//nefscdata/PassiveAcoustics/DETECTOR_OUTPUT/PYTHON_SOUNDSCAPE_PYPAM/Raw/TNC_VA/TNC_VA_202406_CVOW25/NC"))
@@ -512,7 +553,7 @@ CVOW01_temps <- CVOW01_02_temps%>%
 CVOW25_temps <- CVOW25_02_temps%>%
   full_join(CVOW25_06_temps)
 #CVOW_temps <- CVOW01_temps%>%
-  full_join(CVOW25_temps)
+#  full_join(CVOW25_temps)
 
 ggplot(CVOW25_temps, aes(x= Datetime_UTC, y = Internal_temp_C))+
   geom_line()+
@@ -550,7 +591,7 @@ ggplot(CVOW01_OL, aes(x= UTC, y=OL_500))+
 
 ```
 
-#daily summary testing
+#daily summary testing- daily medians with temp and moon phase data
 
 ```{r}
 CVOW01_OL$UTC2 <- droplevels(cut(CVOW01_OL$UTC, breaks= "day"))
@@ -588,7 +629,8 @@ CVOW01_temps <- CVOW01_temps %>%
 CVOW01_temps$UTC <- as.Date(CVOW01_temps$UTC, format= "%Y-%m-%d")
 
 CVOW01_OL_temps <- CVOW01_temps%>%
-  full_join(CVOW01_select_OL)
+  full_join(CVOW01_select_OL)%>%
+  full_join(moon_phases)
 
 NAData04_06 <- data.frame(
   xmin= as_date(c("2024-04-20")),
@@ -601,18 +643,132 @@ NAData04_06 <- data.frame(
 ggplot(data = CVOW01_OL_temps, mapping = aes(x = UTC, group= OL, color= OL)) + 
   geom_line(mapping= aes(y=Med_OL)) + 
   geom_line(mapping = aes(y = mean_temp+90), color="black", size=1) + 
+  geom_rect(data= (CVOW01_OL_temps%>% filter(new_moon==1)), aes(xmin=UTC-1, xmax=UTC+1, ymin=129, ymax= 130, fill ="New Moon"), linetype= "blank", alpha= 0.5)+
+  geom_rect(data= (CVOW01_OL_temps%>% filter(full_moon==1)), aes(xmin=UTC-1, xmax=UTC+1, ymin=129, ymax= 130, fill ="Full Moon"), linetype= "blank", alpha= 0.5)+
   scale_y_continuous("Med OL band Hz db...", 
-                     sec.axis = sec_axis(~ . -90, name = "Temperature (°C)") # Reverse transformation to match data
+                     sec.axis = sec_axis(~ . -90, name = "Temperature (°C)")
+  )+
+  theme_bw()+
+  geom_rect(data= NAData04_06, aes(xmin= xmin, xmax= xmax,
+                                   ymin= ymin, ymax= ymax, fill= "Data NA"),
+            inherit.aes= FALSE)+
+  scale_fill_manual( values = c("snow2", "lightgrey", "black"))+
+  theme(legend.title= element_blank())+
+  labs(title = "CVOW01")+
+  scale_x_date(date_breaks= "1 month",
+               labels= date_format("%m/%d"),
+               limits= as.Date(c("2024-02-01", "2024-10-06")))
+
+#just OL_500
+CVOW01_500OL$UTC2 <- as.Date(CVOW01_500OL$UTC2, format= "%Y-%m-%d")
+CVOW01_500OL <- CVOW01_500OL%>%
+  rename(UTC = UTC2)
+CVOW01_500OL <- CVOW01_500OL %>%
+  full_join(CVOW01_temps)
+ggplot(data = CVOW01_500OL, mapping = aes(x = UTC, group= OL, color= OL)) + 
+  geom_line(mapping= aes(y=Med_OL)) + 
+  geom_line(mapping = aes(y = mean_temp+90), color="black", size=1) + 
+  scale_y_continuous("Med OL band Hz db...", 
+                     sec.axis = sec_axis(~ . -90, name = "Temperature (°C)")
   )+
   theme_bw()+
   geom_rect(data= NAData04_06, aes(xmin= xmin, xmax= xmax,
                                    ymin= ymin, ymax= ymax, fill= "Data NA"),
             inherit.aes= FALSE)+
   scale_fill_manual( values = c("snow2"))+
-  theme(legend.title= element_blank())
+  theme(legend.title= element_blank())+
+  labs(title = "CVOW01")
+
+#limiting dates with nighttime shading - still working through
+CVOW01_OL$hour = hour(CVOW01_OL$UTC)
+CVOW01_OL$timeOfDay = case_when(CVOW01_OL$hour == 0 ~ "night",
+                                   CVOW01_OL$hour == 1 ~ "night",
+                            CVOW01_OL$hour == 2 ~ "night",
+                            CVOW01_OL$hour == 3 ~ "night",
+                            CVOW01_OL$hour == 4 ~ "night",
+                            CVOW01_OL$hour == 5 ~ "night",
+                            CVOW01_OL$hour == 6 ~ "night",
+                            CVOW01_OL$hour == 7 ~ "night",
+                            CVOW01_OL$hour == 8 ~ "night",
+                            CVOW01_OL$hour == 9 ~ "night",
+                            CVOW01_OL$hour == 10 ~ "day",
+                            CVOW01_OL$hour == 11 ~ "day",
+                            CVOW01_OL$hour == 12 ~ "day",
+                            CVOW01_OL$hour == 13 ~ "day",
+                            CVOW01_OL$hour == 14 ~ "day",
+                            CVOW01_OL$hour == 15 ~ "day",
+                            CVOW01_OL$hour == 16 ~ "day",
+                            CVOW01_OL$hour == 17 ~ "day",
+                            CVOW01_OL$hour == 18 ~ "day",
+                            CVOW01_OL$hour == 19 ~ "day",
+                            CVOW01_OL$hour == 20 ~ "day",
+                            CVOW01_OL$hour == 21 ~ "day",
+                            CVOW01_OL$hour == 22 ~ "day",
+                            CVOW01_OL$hour == 23 ~ "day")
+
+ggplot(data = CVOW01_500OL, mapping = aes(x = UTC, group= OL, color= OL)) + 
+  geom_line(mapping= aes(y=Med_OL)) + 
+  geom_line(mapping = aes(y = mean_temp+95), color="black", size=1) + 
+  scale_y_continuous("Med OL band Hz db...", 
+                     sec.axis = sec_axis(~ . -95, name = "Temperature (°C)")
+  )+
+  theme_bw()+
+  theme(legend.title= element_blank())+
+  labs(title = "CVOW01")+
+  scale_x_date(date_breaks= "1 month",
+               labels= date_format("%m/%d"),
+               limits= as.Date(c("2024-08-01", "2024-10-06")))
 
 
+#moon phase stuff
+  #new moon first
+new_moon$UTC <- droplevels(cut(new_moon$New_moon, breaks= "day"))
+new_moon$UTC <- as.Date(new_moon$UTC, format= "%Y-%m-%d")
+new_moon$new_moon = case_when(new_moon$UTC == NA ~ NA,
+                                 new_moon$UTC == "2024-02-09" ~ "1",
+                                 new_moon$UTC == "2024-03-10" ~ "1",
+                                 new_moon$UTC == "2024-04-08" ~ "1",
+                                 new_moon$UTC == "2024-05-08" ~ "1",
+                                 new_moon$UTC == "2024-06-06" ~ "1",
+                                 new_moon$UTC == "2024-07-05" ~ "1",
+                                 new_moon$UTC == "2024-08-04" ~ "1",
+                                 new_moon$UTC == "2024-09-03" ~ "1",
+                                 new_moon$UTC == "2024-10-02" ~ "1",
+                                 new_moon$UTC == "2024-11-01" ~ "1",
+                                 new_moon$UTC == "2024-12-01" ~ "1",
+                                 new_moon$UTC == "2024-12-30" ~ "1"
+                                 )
+  #full moon
+full_moon$UTC <- droplevels(cut(full_moon$Full_moon, breaks= "day"))
+full_moon$UTC <- as.Date(full_moon$UTC, format= "%Y-%m-%d")
+full_moon$full_moon <- "1"
 
+  #full join
+moon_phases <- new_moon%>%
+  full_join(full_moon)
+moon_phases <- moon_phases[-c(1,4)]
+
+CVOW01_500OL <- CVOW01_500OL %>%
+  full_join(moon_phases)
+
+ggplot(data = CVOW01_500OL, mapping = aes(x = UTC, group= OL, color= OL)) + 
+  geom_line(mapping= aes(y=Med_OL)) + 
+  geom_line(mapping = aes(y = mean_temp+95), color="black", size=1) + 
+  geom_rect(data= (CVOW01_500OL%>% filter(new_moon==1)), aes(xmin=UTC-1, xmax=UTC+1, ymin=129, ymax= 130, fill ="New Moon"), linetype= "blank", alpha= 0.5)+
+  geom_rect(data= (CVOW01_500OL%>% filter(full_moon==1)), aes(xmin=UTC-1, xmax=UTC+1, ymin=129, ymax= 130, fill ="Full Moon"), linetype= "blank", alpha= 0.5)+
+  scale_y_continuous("Med OL band Hz db...", 
+                     sec.axis = sec_axis(~ . -95, name = "Temperature (°C)")
+  )+
+  theme_bw()+
+  geom_rect(data= NAData04_06, aes(xmin= xmin, xmax= xmax,
+                                   ymin= ymin, ymax= ymax, fill= "Data NA"),
+            inherit.aes= FALSE)+
+  scale_fill_manual( values = c("snow2", "grey", "black"))+
+  theme(legend.title= element_blank())+
+  labs(title = "CVOW01")+
+  scale_x_date(date_breaks= "1 month",
+               labels= date_format("%m/%d"),
+               limits= as.Date(c("2024-02-01", "2024-10-06")))
 ```
 
 #full CVOW01 temp data (01/2024 - 03/2025) with HOBO logger
@@ -690,8 +846,17 @@ CVOW_06_HMD_PD <- CVOW_06_HMD_PD %>%
   replace_na(list(pile_drivingActive = "no"))
 
 runSoundscapeExplorer(CVOW_06_HMD_PD)
-plotPSD(CVOW_06_HMD_PD, style="quantile", by="pile_drivingActive", facet="platform", q=0)
+plotPSD(CVOW_06_HMD_PD, style="quantile", by="pile_drivingActive", facet="platform", q=0.01)
 
+
+#OL pile driving
+CVOW_06_OL_PD <- CVOW01_06_hr_OL %>%
+  full_join(CVOW25_06_hr_OL)
+runSoundscapeExplorer(CVOW_06_OL_PD)
+plotTimeseries(CVOW_06_OL_PD, column="OL_31.5", q=0, style="line", by="pile_drivingActive", facet= "platform")
+ggplot(CVOW_06_OL_PD, aes(x= UTC, y= OL_31.5, group= pile_drivingActive, color= pile_drivingActive))+
+  geom_point()+
+  facet_wrap(vars(platform))
 
 #box plot why not
 
