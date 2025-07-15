@@ -36,7 +36,7 @@ library(scales)
 
 ```{r}
 #HMD FORMAT
-CVOW01_02_HMD <- read.csv(here("_data/CVOW01_02_HMD.csv"))
+CVOW01_02_HMD <- read.csv(here("_data/CVOW01_02_HMD.csv")) #includes wind data
 CVOW25_02_HMD <- read.csv(here("_data/CVOW25_02_HMD.csv"))
 CVOW01_06_HMD <- read.csv(here("_data/CVOW01_06_HMD.csv"))
 CVOW25_06_HMD <- read.csv(here("_data/CVOW25_06_HMD.csv"))
@@ -143,11 +143,14 @@ plotTimeseries(CVOW01_202402, column="HMD_77", "HMD_25", "HMD_51", q=0, style="l
 
 ```{r}
 #testing weather data
-CVOW01_202402 <- matchGFS(CVOW01_202402)
-CVOW01_202402 <- matchEnvData(CVOW01_202402, nc='ww3_global', var=c('Thgt'))
+CVOW01_02_HMD <- matchGFS(CVOW01_02_HMD)
+#CVOW01_202402 <- matchEnvData(CVOW01_202402, nc='ww3_global', var=c('Thgt'))
 
-CVOW01_202402$windCategory <- cut(CVOW01_202402$windMag, breaks=c(0, 10, 20, 100),
+CVOW01_02_HMD$windCategory <- cut(CVOW01_02_HMD$windMag, breaks=c(0, 10, 20, 100),
                                   labels=c('Low Wind', 'Medium Wind', 'High Wind'))
+
+#write.csv(CVOW01_02_HMD, here("_data", "CVOW01_02_HMD.csv"))
+
 runSoundscapeExplorer(CVOW01_202402)
 #CVOW01_select_202402 = CVOW01_202402 %>%
   #rowwise() %>% 
