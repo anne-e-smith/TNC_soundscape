@@ -37,13 +37,13 @@ library(scales)
 ```{r}
 #HMD FORMAT
 CVOW01_02_HMD <- read.csv(here("_data/CVOW01_02_HMD.csv")) #includes wind data
-CVOW25_02_HMD <- read.csv(here("_data/CVOW25_02_HMD.csv"))
-CVOW01_06_HMD <- read.csv(here("_data/CVOW01_06_HMD.csv"))
-CVOW25_06_HMD <- read.csv(here("_data/CVOW25_06_HMD.csv"))
+CVOW25_02_HMD <- read.csv(here("_data/CVOW25_02_HMD.csv")) #includes wind data
+CVOW01_06_HMD <- read.csv(here("_data/CVOW01_06_HMD.csv")) #includes wind data
+CVOW25_06_HMD <- read.csv(here("_data/CVOW25_06_HMD.csv")) #includes wind data
 
 CVOW01_02_HMD <- CVOW01_02_HMD[-c(1)]
 CVOW25_02_HMD <- CVOW25_02_HMD[-c(1)]
-CVOW01_06_HMD <- CVOW01_06_HMD[-c(1)]
+CVOW01_06_HMD <- CVOW01_06_HMD[-c(1,2)]
 CVOW25_06_HMD <- CVOW25_06_HMD[-c(1)]
 CVOW01_02_HMD$UTC <- as.POSIXct(CVOW01_02_HMD$UTC, format= "%m/%d/%Y %H")
 CVOW25_02_HMD$UTC <- as.POSIXct(CVOW25_02_HMD$UTC, format= "%m/%d/%Y %H")
@@ -143,15 +143,23 @@ plotTimeseries(CVOW01_202402, column="HMD_77", "HMD_25", "HMD_51", q=0, style="l
 
 ```{r}
 #testing weather data
-CVOW01_02_HMD <- matchGFS(CVOW01_02_HMD)
 #CVOW01_202402 <- matchEnvData(CVOW01_202402, nc='ww3_global', var=c('Thgt'))
 
-CVOW01_02_HMD$windCategory <- cut(CVOW01_02_HMD$windMag, breaks=c(0, 10, 20, 100),
-                                  labels=c('Low Wind', 'Medium Wind', 'High Wind'))
+#CVOW25_06_HMD <- matchGFS(CVOW25_06_HMD)
+#CVOW25_06_HMD$windCategory <- cut(CVOW25_06_HMD$windMag, breaks=c(0, 10, 20, 100),
+#                                  labels=c('Low Wind', 'Medium Wind', 'High Wind'))
 
-#write.csv(CVOW01_02_HMD, here("_data", "CVOW01_02_HMD.csv"))
+#write.csv(CVOW25_06_HMD, here("_data", "CVOW25_06_HMD.csv"))
 
-runSoundscapeExplorer(CVOW01_202402)
+runSoundscapeExplorer(CVOW25_HMD)
+hist(CVOW01_02_HMD$windMag)
+plotPSD(x=CVOW01_HMD, style='quantile', q=0.01, by='windCategory')+
+  labs(title= "CVOW01")+
+  scale_color_manual(values=c("#0072b2", "#009e73"))
+
+plotPSD(x=CVOW25_HMD, style='quantile', q=0.01, by='windCategory', facet= 'month')+
+  labs(title= "CVOW25")+
+  scale_color_manual(values=c("#CC6666", "#0072b2", "#009e73"))
 #CVOW01_select_202402 = CVOW01_202402 %>%
   #rowwise() %>% 
   #summarize(UTC = UTC, med_SPL_20_200Hz = median(c_across(HMD_20:HMD_200)))
