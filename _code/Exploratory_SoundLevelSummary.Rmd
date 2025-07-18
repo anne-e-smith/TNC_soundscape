@@ -54,6 +54,8 @@ CVOW01_HMD <- CVOW01_02_HMD %>%
   full_join(CVOW01_06_HMD)
 CVOW25_HMD <- CVOW25_02_HMD%>%
   full_join(CVOW25_06_HMD)
+CVOW_HMD <- CVOW01_HMD %>%
+  full_join(CVOW25_HMD)
 #OL FORMAT
 CVOW01_02_hr_OL <- read.csv(here("_data/CVOW01_202402_OL.csv"), header= TRUE)
 CVOW25_02_hr_OL <- read.csv(here("_data/CVOW25_202402_OL.csv"), header= TRUE)
@@ -151,8 +153,8 @@ plotTimeseries(CVOW01_202402, column="HMD_77", "HMD_25", "HMD_51", q=0, style="l
 
 #write.csv(CVOW25_06_HMD, here("_data", "CVOW25_06_HMD.csv"))
 
-runSoundscapeExplorer(CVOW25_HMD)
-hist(CVOW01_02_HMD$windMag)
+runSoundscapeExplorer(CVOW_HMD)
+hist(CVOW01_06_HMD$windMag)
 plotPSD(x=CVOW01_HMD, style='quantile', q=0.01, by='windCategory')+
   labs(title= "CVOW01")+
   scale_color_manual(values=c("#0072b2", "#009e73"))
@@ -160,6 +162,9 @@ plotPSD(x=CVOW01_HMD, style='quantile', q=0.01, by='windCategory')+
 plotPSD(x=CVOW25_HMD, style='quantile', q=0.01, by='windCategory', facet= 'month')+
   labs(title= "CVOW25")+
   scale_color_manual(values=c("#CC6666", "#0072b2", "#009e73"))
+
+plotPSD(x=CVOW_HMD, style='quantile', q=0.01, by='windCategory', facet='platform')
+
 #CVOW01_select_202402 = CVOW01_202402 %>%
   #rowwise() %>% 
   #summarize(UTC = UTC, med_SPL_20_200Hz = median(c_across(HMD_20:HMD_200)))
@@ -225,14 +230,15 @@ CVOW01_TOL_wind <- CVOW01_202402_TOL%>%
 CVOW01_202402_OL = read.csv(here("_data", "CVOW01_202402_OL.csv"))
 CVOW01_202402_OL$UTC <- as.POSIXct(CVOW01_202402_OL$UTC, format = "%m/%d/%Y %H")
 
-CVOW_FULL_HMD$month = month(CVOW_FULL_HMD$UTC)
-CVOW_FULL_HMD$site = case_when(CVOW_FULL_HMD$platform == "TNC_VA_202402_CVOW01" ~ "CVOW01",
-                              CVOW_FULL_HMD$platform == "TNC_VA_202406_CVOW01" ~ "CVOW01",
-                              CVOW_FULL_HMD$platform == "TNC_VA_202402_CVOW25" ~ "CVOW25",
-                              CVOW_FULL_HMD$platform == "TNC_VA_202406_CVOW25" ~ "CVOW25"
+CVOW_HMD$month = month(CVOW_HMD$UTC)
+CVOW_HMD$site = case_when(CVOW_HMD$platform == "TNC_VA_202402_CVOW01" ~ "CVOW01",
+                              CVOW_HMD$platform == "TNC_VA_202406_CVOW01" ~ "CVOW01",
+                              CVOW_HMD$platform == "TNC_VA_202402_CVOW25" ~ "CVOW25",
+                              CVOW_HMD$platform == "TNC_VA_202406_CVOW25" ~ "CVOW25"
                                )
-runSoundscapeExplorer(CVOW_FULL_HMD)
-plotPSD(CVOW_FULL_HMD, style="quantile", by="site", facet="month", q=0.01)
+runSoundscapeExplorer(CVOW_HMD)
+plotPSD(CVOW_HMD, style="quantile", by="site", facet="month", q=0.01)
+plotPSD(x=CVOW_HMD, style='quantile', q=0.01, by='windCategory', facet='site')
 ```
 
 #random
@@ -864,8 +870,8 @@ plotPSD(CVOW_06_HMD_PD, style="quantile", by="pile_drivingActive", facet="platfo
 CVOW_06_OL_PD <- CVOW01_06_hr_OL %>%
   full_join(CVOW25_06_hr_OL)
 runSoundscapeExplorer(CVOW_06_OL_PD)
-plotTimeseries(CVOW_06_OL_PD, column="OL_31.5", q=0, style="line", by="pile_drivingActive", facet= "platform")
-ggplot(CVOW_06_OL_PD, aes(x= UTC, y= OL_31.5, group= pile_drivingActive, color= pile_drivingActive))+
+plotTimeseries(CVOW_06_OL_PD, column="OL_125", q=0, style="line", by="pile_drivingActive", facet= "platform")
+ggplot(CVOW_06_OL_PD, aes(x= UTC, y= OL_125, group= pile_drivingActive, color= pile_drivingActive))+
   geom_point()+
   facet_wrap(vars(platform))
 
@@ -897,7 +903,7 @@ CVOW_06_OL_PD <- CVOW01_06_hr_OL %>%
 CVOW_06_OL_PD <- CVOW_06_OL_PD %>%
   replace_na(list(pile_drivingActive = "no"))
 runSoundscapeExplorer(CVOW_06_OL_PD)
-get_box_stats_OL <- function(y, upper_limit = max(CVOW_06_OL_PD$OL_31.5) * 1.15) {
+get_box_stats_OL <- function(y, upper_limit = max(CVOW_06_OL_PD$OL_125) * 1.15) {
   return(data.frame(
     y = 0.95 * upper_limit,
     label = paste(
@@ -907,12 +913,12 @@ get_box_stats_OL <- function(y, upper_limit = max(CVOW_06_OL_PD$OL_31.5) * 1.15)
 }
 
 ggplot(data = CVOW_06_OL_PD,
-       aes(x= pile_drivingActive, y= OL_31.5))+
+       aes(x= pile_drivingActive, y= OL_125))+
   stat_boxplot(geom = "errorbar", width = 0.6)+
   geom_boxplot(width = 0.9, fill = "lightgrey")+
-  stat_summary(fun.data = get_box_stats_HMD, geom = "text", hjust = 0.5, vjust = 0.5)+
+  stat_summary(fun.data = get_box_stats_OL, geom = "text", hjust = 0.5, vjust = 0.5)+
   xlab("Pile Driving")+
-  ylab(expression(paste("31.5 Hz Octave Band SPL (dB re \u00b5Pa" ^ "2", "/Hz)")))+
+  ylab(expression(paste("125 Hz Octave Band SPL (dB re \u00b5Pa" ^ "2", "/Hz)")))+
   scale_x_discrete(labels = c("No", "Yes"))+
   theme_bw()+
   facet_wrap(~platform)
@@ -956,9 +962,10 @@ CVOW_06_hr_OL <- CVOW01_06_hr_OL%>%
  full_join(CVOW25_06_hr_OL)
 
 
-ggplot(CVOW_06_HMD_PD, aes(x = Distance, y = HMD_60, group= platform, color= platform))+
+ggplot(CVOW_06_OL_PD, aes(x = Distance, y = OL_125, group= platform, color= platform))+
   geom_point()+
-  sm_statCorr()
+  sm_statCorr()+
+  guides(guide_legend= "bottom")
 ```
 
 #load in hourly OL and TOLs
@@ -1275,6 +1282,199 @@ ggplot(CVOW25_06_OL_PD, aes(x= Distance, y= OL_16, group= month, color= month))+
   geom_point(size= 2)+
   theme(legend.position="bottom")
 
+#week in june timeseries with PD shading -- DO NOT USE TOO MUCH NOISE ON LTSA
+
+june_16 <- data.frame(
+  xmin= as_datetime(c("2024-06-16 22:36:00")),
+  xmax= as_datetime(c("2024-06-16 23:30:00")),
+  ymin= -Inf,
+  ymax= Inf,
+  fill = c("#e69f0090")
+)
+june_17 <- data.frame(
+  xmin= as_datetime(c("2024-06-17 20:38:00")),
+  xmax= as_datetime(c("2024-06-17 21:22:00")),
+  ymin= -Inf,
+  ymax= Inf,
+  fill = c("#e69f0090")
+)
+june_18 <- data.frame(
+  xmin= as_datetime(c("2024-06-18 19:28:00")),
+  xmax= as_datetime(c("2024-06-18 20:12:00")),
+  ymin= -Inf,
+  ymax= Inf,
+  fill = c("#e69f0090")
+)
+june_19 <- data.frame(
+  xmin= as_datetime(c("2024-06-19 17:01:00")),
+  xmax= as_datetime(c("2024-06-19 17:31:00")),
+  ymin= -Inf,
+  ymax= Inf,
+  fill = c("#e69f0090")
+)
+june_20 <- data.frame(
+  xmin= as_datetime(c("2024-06-20 14:47:00")),
+  xmax= as_datetime(c("2024-06-20 15:26:00")),
+  ymin= -Inf,
+  ymax= Inf,
+  fill = c("#e69f0090")
+)
+june_22 <- data.frame(
+  xmin= as_datetime(c("2024-06-22 17:21:00")),
+  xmax= as_datetime(c("2024-06-22 18:17:00")),
+  ymin= -Inf,
+  ymax= Inf,
+  fill = c("#e69f0090")
+)
+june_23 <- data.frame(
+  xmin= as_datetime(c("2024-06-23 15:20:00")),
+  xmax= as_datetime(c("2024-06-23 16:30:00")),
+  ymin= -Inf,
+  ymax= Inf,
+  fill = c("#e69f0090")
+)
+
+subset_OL_PD_JUNE <- seq(ymd_hms("2024-06-15 00:00:00"), ymd_hms("2024-06-24 00:00:00"), by = "1 hour")
+subset_OL_PD_JUNE <- data.frame(UTC= subset_OL_PD_JUNE)
+join_OL_PD_JUNE <- CVOW_06_OL_PD %>%
+  semi_join(subset_OL_PD_JUNE, by= join_by(UTC))
+
+ggplot(join_OL_PD_JUNE, aes(x= UTC, y= OL_125, group= platform, color= platform))+
+  geom_line(aes(x= UTC, y= OL_125))+
+  geom_rect(data= june_16, aes(xmin= xmin, xmax= xmax, 
+                               ymin=ymin, ymax= ymax, fill= "Pile driving"),
+            alpha= 0.3, inherit.aes= FALSE)+
+  geom_rect(data= june_17, aes(xmin= xmin, xmax= xmax, 
+                               ymin=ymin, ymax= ymax, fill= "Pile driving"),
+            alpha= 0.3, inherit.aes= FALSE)+
+  geom_rect(data= june_18, aes(xmin= xmin, xmax= xmax, 
+                               ymin=ymin, ymax= ymax, fill= "Pile driving"),
+            alpha= 0.3, inherit.aes= FALSE)+
+  geom_rect(data= june_19, aes(xmin= xmin, xmax= xmax, 
+                               ymin=ymin, ymax= ymax, fill= "Pile driving"),
+            alpha= 0.3, inherit.aes= FALSE)+
+  geom_rect(data= june_20, aes(xmin= xmin, xmax= xmax, 
+                               ymin=ymin, ymax= ymax, fill= "Pile driving"),
+            alpha= 0.3, inherit.aes= FALSE)+
+  geom_rect(data= june_22, aes(xmin= xmin, xmax= xmax, 
+                               ymin=ymin, ymax= ymax, fill= "Pile driving"),
+            alpha= 0.3, inherit.aes= FALSE)+
+  geom_rect(data= june_23, aes(xmin= xmin, xmax= xmax, 
+                               ymin=ymin, ymax= ymax, fill= "Pile driving"),
+            alpha= 0.3, inherit.aes= FALSE)+
+  theme_bw()+
+  scale_fill_manual(values = c("#e69f0090"))+
+  annotate("text", x= as.POSIXct("2024-06-16 18:00"), y= 131, label= "2.54km", color= "red")+
+  annotate("text", x= as.POSIXct("2024-06-16 18:00"), y= 129, label= "13.43km", color= "turquoise")+
+  annotate("text", x= as.POSIXct("2024-06-17 20:00"), y= 131, label= "1.3km", color= "red")+
+  annotate("text", x= as.POSIXct("2024-06-17 20:00"), y= 129, label= "14.38km", color= "turquoise")+
+  annotate("text", x= as.POSIXct("2024-06-18 20:00"), y= 131, label= "4.88km", color= "red")+
+  annotate("text", x= as.POSIXct("2024-06-18 20:00"), y= 129, label= "15.3km", color= "turquoise")+
+  annotate("text", x= as.POSIXct("2024-06-19 19:00"), y= 131, label= "5.6km", color= "red")+
+  annotate("text", x= as.POSIXct("2024-06-19 19:00"), y= 129, label= "10.5km", color= "turquoise")+
+  annotate("text", x= as.POSIXct("2024-06-20 18:00"), y= 131, label= "4.4km", color= "red")+
+  annotate("text", x= as.POSIXct("2024-06-20 18:00"), y= 129, label= "11.3km", color= "turquoise")+
+  annotate("text", x= as.POSIXct("2024-06-22 16:00"), y= 131, label= "7.5km", color= "red")+
+  annotate("text", x= as.POSIXct("2024-06-22 16:00"), y= 129, label= "8.4km", color= "turquoise")+
+  annotate("text", x= as.POSIXct("2024-06-23 18:00"), y= 131, label= "8.5km", color= "red")+
+  annotate("text", x= as.POSIXct("2024-06-23 18:00"), y= 129, label= "7.2km", color= "turquoise")
+
+#week in JULY timeseries with PD shading
+
+july_10 <- data.frame(
+  xmin= as_datetime(c("2024-07-10 18:25:00")),
+  xmax= as_datetime(c("2024-07-10 19:29:00")),
+  ymin= -Inf,
+  ymax= Inf,
+  fill = c("#e69f0090")
+)
+july_13 <- data.frame(
+  xmin= as_datetime(c("2024-07-13 19:44:00")),
+  xmax= as_datetime(c("2024-07-13 20:56:00")),
+  ymin= -Inf,
+  ymax= Inf,
+  fill = c("#e69f0090")
+)
+july_14 <- data.frame(
+  xmin= as_datetime(c("2024-07-14 18:32:00")),
+  xmax= as_datetime(c("2024-07-14 19:34:00")),
+  ymin= -Inf,
+  ymax= Inf,
+  fill = c("#e69f0090")
+)
+july_15 <- data.frame(
+  xmin= as_datetime(c("2024-07-15 19:15:00")),
+  xmax= as_datetime(c("2024-07-15 20:51:00")),
+  ymin= -Inf,
+  ymax= Inf,
+  fill = c("#e69f0090")
+)
+july_16 <- data.frame(
+  xmin= as_datetime(c("2024-07-16 18:52:00")),
+  xmax= as_datetime(c("2024-07-16 20:20:00")),
+  ymin= -Inf,
+  ymax= Inf,
+  fill = c("#e69f0090")
+)
+july_17 <- data.frame(
+  xmin= as_datetime(c("2024-07-17 15:16:00")),
+  xmax= as_datetime(c("2024-07-17 16:36:00")),
+  ymin= -Inf,
+  ymax= Inf,
+  fill = c("#e69f0090")
+)
+july_19 <- data.frame(
+  xmin= as_datetime(c("2024-07-19 17:39:00")),
+  xmax= as_datetime(c("2024-07-19 18:31:00")),
+  ymin= -Inf,
+  ymax= Inf,
+  fill = c("#e69f0090")
+)
+
+subset_OL_PD_JULY <- seq(ymd_hms("2024-07-10 00:00:00"), ymd_hms("2024-07-20 00:00:00"), by = "1 hour")
+subset_OL_PD_JULY <- data.frame(UTC= subset_OL_PD_JULY)
+join_OL_PD_JULY <- CVOW_06_OL_PD %>%
+  semi_join(subset_OL_PD_JULY, by= join_by(UTC))
+
+ggplot(join_OL_PD_JULY, aes(x= UTC, y= OL_63, group= platform, color= platform))+
+  geom_line(aes(x= UTC, y= OL_63))+
+  geom_rect(data= july_10, aes(xmin= xmin, xmax= xmax, 
+                               ymin=ymin, ymax= ymax, fill= "Pile driving"),
+            alpha= 0.2, inherit.aes= FALSE)+
+  geom_rect(data= july_13, aes(xmin= xmin, xmax= xmax, 
+                               ymin=ymin, ymax= ymax, fill= "Pile driving"),
+            alpha= 0.2, inherit.aes= FALSE)+
+  geom_rect(data= july_14, aes(xmin= xmin, xmax= xmax, 
+                               ymin=ymin, ymax= ymax, fill= "Pile driving"),
+            alpha= 0.2, inherit.aes= FALSE)+
+  geom_rect(data= july_15, aes(xmin= xmin, xmax= xmax, 
+                               ymin=ymin, ymax= ymax, fill= "Pile driving"),
+            alpha= 0.2, inherit.aes= FALSE)+
+  geom_rect(data= july_16, aes(xmin= xmin, xmax= xmax, 
+                               ymin=ymin, ymax= ymax, fill= "Pile driving"),
+            alpha= 0.2, inherit.aes= FALSE)+
+  geom_rect(data= july_17, aes(xmin= xmin, xmax= xmax, 
+                               ymin=ymin, ymax= ymax, fill= "Pile driving"),
+            alpha= 0.2, inherit.aes= FALSE)+
+  geom_rect(data= july_19, aes(xmin= xmin, xmax= xmax, 
+                               ymin=ymin, ymax= ymax, fill= "Pile driving"),
+            alpha= 0.2, inherit.aes= FALSE)+
+  theme_bw()+
+  scale_fill_manual(values = c("#e69f0090"))+
+  annotate("text", x= as.POSIXct("2024-07-10 18:00"), y= 135, label= "8.3km", color= "red")+
+  annotate("text", x= as.POSIXct("2024-07-10 18:00"), y= 133, label= "8.8km", color= "turquoise")+
+  annotate("text", x= as.POSIXct("2024-07-13 18:00"), y= 135, label= "9.7m", color= "red")+
+  annotate("text", x= as.POSIXct("2024-07-13 18:00"), y= 133, label= "6.3km", color= "turquoise")+
+  annotate("text", x= as.POSIXct("2024-07-14 18:00"), y= 135, label= "10.6km", color= "red")+
+  annotate("text", x= as.POSIXct("2024-07-14 18:00"), y= 133, label= "5.1km", color= "turquoise")+
+  annotate("text", x= as.POSIXct("2024-07-15 18:00"), y= 135, label= "11.8m", color= "red")+
+  annotate("text", x= as.POSIXct("2024-07-15 18:00"), y= 133, label= "7.1km", color= "turquoise")+
+  annotate("text", x= as.POSIXct("2024-07-16 17:00"), y= 135, label= "11m", color= "red")+
+  annotate("text", x= as.POSIXct("2024-07-16 17:00"), y= 133, label= "5.7km", color= "turquoise")+
+  annotate("text", x= as.POSIXct("2024-07-17 18:00"), y= 135, label= "10.3km", color= "red")+
+  annotate("text", x= as.POSIXct("2024-07-17 18:00"), y= 133, label= "7.1m", color= "turquoise")+
+  annotate("text", x= as.POSIXct("2024-07-19 18:00"), y= 135, label= "9.5km", color= "red")+
+  annotate("text", x= as.POSIXct("2024-07-19 18:00"), y= 133, label= "6.3km", color= "turquoise")
 
 
 ```
@@ -1367,3 +1567,5 @@ runSoundscapeExplorer(CVOW25_OL)
 plotTimeseries(CVOW25_OL, column="OL_31.5", q=0, style="line", by="pile_drivingActive")
 
 ```
+
+
