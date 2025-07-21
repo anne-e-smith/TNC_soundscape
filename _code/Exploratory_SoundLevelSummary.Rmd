@@ -56,6 +56,7 @@ CVOW25_HMD <- CVOW25_02_HMD%>%
   full_join(CVOW25_06_HMD)
 CVOW_HMD <- CVOW01_HMD %>%
   full_join(CVOW25_HMD)
+
 #OL FORMAT
 CVOW01_02_hr_OL <- read.csv(here("_data/CVOW01_202402_OL.csv"), header= TRUE)
 CVOW25_02_hr_OL <- read.csv(here("_data/CVOW25_202402_OL.csv"), header= TRUE)
@@ -75,6 +76,14 @@ CVOW01_OL <- CVOW01_02_hr_OL%>%
   full_join(CVOW01_06_hr_OL)
 CVOW25_OL <- CVOW25_02_hr_OL%>%
   full_join(CVOW25_06_hr_OL)
+
+CVOW_06_OL <- CVOW01_06_hr_OL %>%
+  full_join(CVOW25_06_hr_OL)
+
+#export csv
+#CVOW_06_OL_select <- CVOW_06_OL %>%
+#  select(UTC, platform, OL_31.5, OL_63, OL_125, pile_drivingActive, Monopile, Distance)
+#write.csv(CVOW_06_OL_select, here("_data", "CVOW_06_OL_select.csv"))  
 
 #COMBO HMD FILE
 CVOW_FULL_HMD <- read.csv(here("_data/CVOW_combo_hr.csv"), header= TRUE)
