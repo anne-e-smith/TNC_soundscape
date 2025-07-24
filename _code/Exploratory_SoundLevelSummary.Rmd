@@ -969,12 +969,17 @@ plot(CVOW_pileDriving_PSD)
 
 CVOW_06_hr_OL <- CVOW01_06_hr_OL%>%
  full_join(CVOW25_06_hr_OL)
+CVOW_06_OL_PD = CVOW_06_OL_PD %>%
+  filter(pile_drivingActive== c("yes"))
+CVOW_PD_dist_filtered <- CVOW_06_OL_PD %>%
+  group_by(platform, Monopile, Distance) %>%
+  summarize(mean_OL125 = mean(OL_125))
 
-
-ggplot(CVOW_06_OL_PD, aes(x = Distance, y = OL_125, group= platform, color= platform))+
+ggplot(CVOW_PD_dist_filtered, aes(x = Distance, y = mean_OL125, group= platform, color= platform))+
   geom_point()+
   sm_statCorr()+
   guides(guide_legend= "bottom")
+
 ```
 
 #load in hourly OL and TOLs
