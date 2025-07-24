@@ -29,6 +29,7 @@ library(dunn.test)
 library(smplot2)
 library(tsibble)
 library(scales)
+library(ggpmisc)
 
 ```
 
@@ -975,9 +976,16 @@ CVOW_PD_dist_filtered <- CVOW_06_OL_PD %>%
   summarize(mean_OL125 = mean(OL_125))
 
 ggplot(CVOW_PD_dist_filtered, aes(x = Distance, y = mean_OL125, group= platform, color= platform))+
-  geom_point()+
-  sm_statCorr()+
-  guides(guide_legend= "bottom")
+  geom_point() +
+  geom_smooth(method='lm')+
+  stat_poly_eq(formula = y ~ x, 
+               aes(label = paste(..eq.label.., ..rr.label.., ..p.value.label.., sep = "*`,`~")), 
+               parse = TRUE,
+               label.x.npc = "right",
+               vstep = 0.05)+
+  theme_bw()+
+  labs(x= "Distance from monopile to recorder (km)",
+       y= (expression(paste("Average 125 Hz Octave Band SPL (dB re \u00b5Pa" ^ "2", "/Hz)"))))
 
 ```
 
