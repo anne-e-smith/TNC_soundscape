@@ -157,11 +157,11 @@ plotTimeseries(CVOW01_202402, column="HMD_77", "HMD_25", "HMD_51", q=0, style="l
 #testing weather data
 #CVOW01_202402 <- matchEnvData(CVOW01_202402, nc='ww3_global', var=c('Thgt'))
 
-#CVOW25_06_HMD <- matchGFS(CVOW25_06_HMD)
-#CVOW25_06_HMD$windCategory <- cut(CVOW25_06_HMD$windMag, breaks=c(0, 10, 20, 100),
-#                                  labels=c('Low Wind', 'Medium Wind', 'High Wind'))
+CVOW25_06_hr_OL <- matchGFS(CVOW25_06_hr_OL)
+CVOW25_06_hr_OL$windCategory <- cut(CVOW25_06_hr_OL$windMag, breaks=c(0, 10, 20, 100),
+                                  labels=c('Low Wind', 'Medium Wind', 'High Wind'))
 
-#write.csv(CVOW25_06_HMD, here("_data", "CVOW25_06_HMD.csv"))
+write.csv(CVOW25_06_hr_OL, here("_data", "CVOW25_06_hr_OL.csv"))
 
 runSoundscapeExplorer(CVOW_HMD)
 hist(CVOW01_06_HMD$windMag)
@@ -214,7 +214,10 @@ runSoundscapeExplorer(CVOW01_202402_OL)
 CVOW01_TOL_wind <- CVOW01_202402_TOL%>%
   full_join(CVOW01_windMag)
 
-
+ggplot(data= CVOW01_06_hr_OL, mapping= aes(x= OL_63, y= windMag))+
+  geom_point()+
+  theme_bw()+
+  sm_statCorr()
 
 
 ```
