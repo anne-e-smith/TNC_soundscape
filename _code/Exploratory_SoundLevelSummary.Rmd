@@ -920,7 +920,6 @@ get_box_stats_OL <- function(y, upper_limit = max(CVOW_06_OL_PD$OL_125) * 1.15) 
     )
   ))
 }
-
 ggplot(data = CVOW_06_OL_PD,
        aes(x= pile_drivingActive, y= OL_125))+
   stat_boxplot(geom = "errorbar", width = 0.6)+
