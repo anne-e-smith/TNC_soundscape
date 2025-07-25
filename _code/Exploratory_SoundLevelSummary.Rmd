@@ -59,13 +59,13 @@ CVOW_HMD <- CVOW01_HMD %>%
   full_join(CVOW25_HMD)
 
 #OL FORMAT
-CVOW01_02_hr_OL <- read.csv(here("_data/CVOW01_202402_OL.csv"), header= TRUE)
-CVOW25_02_hr_OL <- read.csv(here("_data/CVOW25_202402_OL.csv"), header= TRUE)
-CVOW01_06_hr_OL <- read.csv(here("_data/CVOW01_202406_hr_OL.csv"), header= TRUE)
-CVOW25_06_hr_OL <- read.csv(here("_data/CVOW25_202406_hr_OL.csv"), header= TRUE)
+CVOW01_02_hr_OL <- read.csv(here("_data/CVOW01_02_hr_OL.csv"), header= TRUE)
+CVOW25_02_hr_OL <- read.csv(here("_data/CVOW25_02_hr_OL.csv"), header= TRUE)
+CVOW01_06_hr_OL <- read.csv(here("_data/CVOW01_06_hr_OL.csv"), header= TRUE)
+CVOW25_06_hr_OL <- read.csv(here("_data/CVOW25_06_hr_OL.csv"), header= TRUE)
 
 CVOW01_02_hr_OL <- CVOW01_02_hr_OL[-c(1)]
-CVOW25_02_hr_OL <- CVOW25_02_hr_OL[-c(1, 2, 19)]
+CVOW25_02_hr_OL <- CVOW25_02_hr_OL[-c(1)]
 CVOW01_06_hr_OL <- CVOW01_06_hr_OL[-c(1)]
 CVOW25_06_hr_OL <- CVOW25_06_hr_OL[-c(1)]
 CVOW01_02_hr_OL$UTC <- as.POSIXct(CVOW01_02_hr_OL$UTC, format = "%m/%d/%Y %H", tz = "GMT")
@@ -157,11 +157,11 @@ plotTimeseries(CVOW01_202402, column="HMD_77", "HMD_25", "HMD_51", q=0, style="l
 #testing weather data
 #CVOW01_202402 <- matchEnvData(CVOW01_202402, nc='ww3_global', var=c('Thgt'))
 
-CVOW01_02_hr_OL <- matchGFS(CVOW01_02_hr_OL)
-CVOW01_02_hr_OL$windCategory <- cut(CVOW01_02_hr_OL$windMag, breaks=c(0, 10, 20, 100),
-                                  labels=c('Low Wind', 'Medium Wind', 'High Wind'))
+#CVOW01_02_hr_OL <- matchGFS(CVOW01_02_hr_OL)
+#CVOW01_02_hr_OL$windCategory <- cut(CVOW01_02_hr_OL$windMag, breaks=c(0, 10, 20, 100),
+#                                  labels=c('Low Wind', 'Medium Wind', 'High Wind'))
 
-write.csv(CVOW01_02_hr_OL, here("_data", "CVOW01_02_hr_OL.csv"))
+#write.csv(CVOW01_02_hr_OL, here("_data", "CVOW01_02_hr_OL.csv"))
 
 runSoundscapeExplorer(CVOW_HMD)
 hist(CVOW01_06_HMD$windMag)
@@ -214,10 +214,13 @@ runSoundscapeExplorer(CVOW01_202402_OL)
 CVOW01_TOL_wind <- CVOW01_202402_TOL%>%
   full_join(CVOW01_windMag)
 
-ggplot(data= CVOW25_02_hr_OL, mapping= aes(x= OL_63, y= windMag))+
+ggplot(data= CVOW25_02_hr_OL, mapping= aes(x= windMag, y= OL_63))+
   geom_point()+
   theme_bw()+
-  sm_statCorr()
+  sm_statCorr()+
+  xlab("Wind magnitude (m/s)")+
+  ylab(expression(paste("Hourly median OL 63 Hz SPL (dB re \u00b5Pa" ^ "2", "/Hz)")))+
+  ggtitle("CVOW25- February-April")
 
 
 ```
@@ -935,6 +938,49 @@ ggplot(data = CVOW_06_OL_PD,
   theme_bw()+
   facet_wrap(~platform)
 
+#stats test- diff in sites
+CVOW_06_OL_PD_noOnly <- CVOW_06_OL_PD %>%
+  filter(pile_drivingActive== "no")
+CVOW_06_OL_PD_yesOnly <- CVOW_06_OL_PD %>%
+  filter(pile_drivingActive == "yes")
+
+ggplot(CVOW_06_OL_PD_noOnly, aes(x= OL_125))+
+  geom_histogram(binwidth=1, fill="green4", color="black")+
+  facet_wrap(~platform, scales ="free")+
+  labs(x= "dB", y= "Frequency")
+shapirobyNoPD <- CVOW_06_OL_PD_noOnly %>%
+  group_by(platform) %>%
+  summarize(shapiro_wilk_p_value = shapiro.test(OL_125)$p.value)
+print(shapirobyNoPD)
+leveneTest(CVOW_06_OL_PD_noOnly$OL_125, CVOW_06_OL_PD_noOnly$platform)
+
+#failed to pass normality (p-values all < 0.05): kruskal wallis test
+kruskal.test(OL_125 ~ platform, data = CVOW_06_OL_PD_noOnly)
+boxplot(OL_125~ platform, data = CVOW_06_OL_PD_noOnly, xlab= "Platform", ylab="OL_125")
+
+#significant difference- now post hoc
+library(dunn.test)
+dunn.test(CVOW_06_OL_PD_noOnly$OL_125, g= CVOW_06_OL_PD_noOnly$platform, method= "bonferroni")
+
+
+
+ggplot(CVOW_06_OL_PD_yesOnly, aes(x= OL_125))+
+  geom_histogram(binwidth=1, fill="green4", color="black")+
+  facet_wrap(~platform, scales ="free")+
+  labs(x= "dB", y= "Frequency")
+shapirobyYesPD <- CVOW_06_OL_PD_yesOnly %>%
+  group_by(platform) %>%
+  summarize(shapiro_wilk_p_value = shapiro.test(OL_125)$p.value)
+print(shapirobyYesPD)
+leveneTest(CVOW_06_OL_PD_noOnly$OL_125, CVOW_06_OL_PD_noOnly$platform)
+
+#failed to pass normality (p-values all < 0.05): kruskal wallis test
+kruskal.test(OL_125 ~ platform, data = CVOW_06_OL_PD_yesOnly)
+boxplot(OL_125~ platform, data = CVOW_06_OL_PD_yesOnly, xlab= "Platform", ylab="OL_125")
+
+#significant difference- now post hoc
+library(dunn.test)
+dunn.test(CVOW_06_OL_PD_noOnly$OL_125, g= CVOW_06_OL_PD_noOnly$platform, method= "bonferroni")
 ```
 #pile driving and distance
 ```{r}
