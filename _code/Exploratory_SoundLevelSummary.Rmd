@@ -81,6 +81,17 @@ CVOW25_OL <- CVOW25_02_hr_OL%>%
 CVOW_06_OL <- CVOW01_06_hr_OL %>%
   full_join(CVOW25_06_hr_OL)
 
+#PWNVA01 OL file
+PWNVA01_OL <- read.csv(here("_data/pwnva01_hr_OL.csv"))
+PWNVA01_OL <- PWNVA01_OL[-c(1,3)]
+PWNVA01_OL$UTC <- as.POSIXct(PWNVA01_OL$UTC, format = "%m/%d/%Y %H", tz = "GMT")
+
+CVOW_PWNVA_OL <- PWNVA01_OL %>%
+  full_join(CVOW_06_OL)
+runSoundscapeExplorer(CVOW_PWNVA_OL)
+plotPSD(x=CVOW_PWNVA_OL, style='quantile', q=0, by='platform', facet='month')
+plotTimeseries(x=CVOW_PWNVA_OL, column='OL_125', style='line', by='platform', q=0)
+
 #export csv
 #CVOW_06_OL_select <- CVOW_06_OL %>%
 #  select(UTC, platform, OL_31.5, OL_63, OL_125, pile_drivingActive, Monopile, Distance)
@@ -118,6 +129,26 @@ full_moon <- read.csv(here("_data/moon_phases.csv"))
 full_moon <- full_moon[-c(1,2,4)]
 full_moon$Full_moon <- as.POSIXct(full_moon$Full_moon, format = "%Y %b %d %H:%M")
 
+
+```
+
+#PNWVA01 work
+
+```{r}
+CVOW_PWNVA_OL <- PWNVA01_OL %>%
+  full_join(CVOW_06_OL)
+runSoundscapeExplorer(CVOW_PWNVA_OL)
+plotPSD(x=CVOW_PWNVA_OL, style='quantile', q=0, by='platform', facet='month')
+plotTimeseries(x=CVOW_PWNVA_OL, column='OL_125', style='line', by='platform', q=0)
+
+subset_OL_PD_JULY <- seq(ymd_hms("2024-07-10 00:00:00"), ymd_hms("2024-07-20 00:00:00"), by = "1 hour")
+subset_OL_PD_JULY <- data.frame(UTC= subset_OL_PD_JULY)
+join_PWNVA_OL_PD_JULY <- CVOW_PWNVA_OL %>%
+  semi_join(subset_OL_PD_JULY, by= join_by(UTC))
+
+ggplot(join_PWNVA_OL_PD_JULY[join_PWNVA_OL_PD_JULY$platform == "NEFSC_VA_202404_PWNVA01",], aes(x= UTC, y= OL_125, group= platform, color= platform))+
+  geom_line(aes(x= UTC, y= OL_125))+
+  theme_bw()
 
 ```
 
@@ -879,7 +910,8 @@ CVOW_06_HMD_PD <- CVOW_06_HMD_PD %>%
   replace_na(list(pile_drivingActive = "no"))
 
 runSoundscapeExplorer(CVOW_06_HMD_PD)
-plotPSD(CVOW_06_HMD_PD, style="quantile", by="pile_drivingActive", facet="platform", q=0.01)
+plotPSD(CVOW_06_HMD_PD, style="quantile", by="pile_drivingActive", facet="platform", q=0.99)+
+   guides(group= guide_legend(title= "Pile Driving Active"))
 
 
 #OL pile driving
@@ -1026,13 +1058,14 @@ CVOW_PD_dist_filtered <- CVOW_06_OL_PD %>%
 
 ggplot(CVOW_PD_dist_filtered, aes(x = Distance, y = mean_OL125, group= platform, color= platform))+
   geom_point() +
-  geom_smooth(method='lm')+
+  geom_smooth(method='lm', level= 0.90)+
   stat_poly_eq(formula = y ~ x, 
                aes(label = paste(..eq.label.., ..rr.label.., ..p.value.label.., sep = "*`,`~")), 
                parse = TRUE,
-               label.x.npc = "right",
+               label.x = "right",
                vstep = 0.05)+
   theme_bw()+
+  ylim(90, 150)+
   labs(x= "Distance from monopile to recorder (km)",
        y= (expression(paste("Average 125 Hz Octave Band SPL (dB re \u00b5Pa" ^ "2", "/Hz)"))))
 
