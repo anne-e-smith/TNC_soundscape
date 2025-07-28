@@ -862,7 +862,7 @@ pileDrivingFiltered = pileDriving%>%
 #joins
 CVOW01_06_HMD_PD <- CVOW01_06_HMD%>%
   full_join(pileDrivingFiltered)
-CVOW01_06_HMD_PD <- CVOW01_06_HMD_PD[-c(2165)]
+CVOW01_06_HMD_PD <- CVOW01_06_HMD_PD[-c(2165)]  #incorrect columns- wind data changed number- need to go back and fix if using
 CVOW01_06_HMD_PD <- CVOW01_06_HMD_PD %>%
   rename(Distance = Distance_CVOW01)
 
@@ -1532,7 +1532,11 @@ ggplot(join_OL_PD_JULY, aes(x= UTC, y= OL_125, group= platform, color= platform)
                                ymin=ymin, ymax= ymax, fill= "Pile driving"),
             alpha= 0.2, inherit.aes= FALSE)+
   theme_bw()+
+  xlab("Date-time (UTC)")+
+  ylab(expression(paste("125 Hz Octave Band SPL (dB re \u00b5Pa" ^ "2", "/Hz)")))+
   scale_fill_manual(values = c("#e69f0090"))+
+  guides(fill= guide_legend(title= ""))+
+  guides(color= guide_legend(title = "Platform"))+
   annotate("text", x= as.POSIXct("2024-07-10 18:00"), y= 90, label= "8.3km", color= "red")+
   annotate("text", x= as.POSIXct("2024-07-10 18:00"), y= 88, label= "8.8km", color= "turquoise")+
   annotate("text", x= as.POSIXct("2024-07-13 18:00"), y= 90, label= "9.7m", color= "red")+
