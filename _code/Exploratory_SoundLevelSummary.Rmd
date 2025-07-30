@@ -58,6 +58,10 @@ CVOW25_HMD <- CVOW25_02_HMD%>%
   full_join(CVOW25_06_HMD)
 CVOW_HMD <- CVOW01_HMD %>%
   full_join(CVOW25_HMD)
+CVOW_SPL = CVOW_HMD %>%
+  rowwise() %>%
+  summarize(UTC= UTC, platform= platform, windMag= windMag, windCategory= windCategory, med_SPL_20_200Hz = median(c_across(HMD_20:HMD_200)), med_SPL_20_500Hz = median(c_across(HMD_20:HMD_501)))
+
 
 #OL FORMAT
 CVOW01_02_hr_OL <- read.csv(here("_data/CVOW01_02_hr_OL.csv"), header= TRUE)
