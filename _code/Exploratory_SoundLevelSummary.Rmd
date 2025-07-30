@@ -60,7 +60,7 @@ CVOW_HMD <- CVOW01_HMD %>%
   full_join(CVOW25_HMD)
 CVOW_SPL = CVOW_HMD %>%
   rowwise() %>%
-  summarize(UTC= UTC, platform= platform, windMag= windMag, windCategory= windCategory, med_SPL_20_200Hz = median(c_across(HMD_20:HMD_200)), med_SPL_20_500Hz = median(c_across(HMD_20:HMD_501)))
+  summarize(UTC= UTC, platform= platform, windMag= windMag, windCategory= windCategory, med_SPL_20_200Hz = median(c_across(HMD_20:HMD_200)), med_SPL = median(c_across(HMD_20:HMD_23961)))
 
 
 #OL FORMAT
