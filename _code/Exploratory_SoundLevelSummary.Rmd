@@ -30,6 +30,7 @@ library(smplot2)
 library(tsibble)
 library(scales)
 library(ggpmisc)
+library(paletteer)
 
 ```
 
@@ -893,13 +894,13 @@ pileDrivingFiltered = pileDriving%>%
 #joins
 CVOW01_06_HMD_PD <- CVOW01_06_HMD%>%
   full_join(pileDrivingFiltered)
-CVOW01_06_HMD_PD <- CVOW01_06_HMD_PD[-c(2165)]  #incorrect columns- wind data changed number- need to go back and fix if using
+CVOW01_06_HMD_PD <- CVOW01_06_HMD_PD[-c(2173)]  #incorrect columns- wind data changed number- need to go back and fix if using
 CVOW01_06_HMD_PD <- CVOW01_06_HMD_PD %>%
   rename(Distance = Distance_CVOW01)
 
 CVOW25_06_HMD_PD <- CVOW25_06_HMD%>%
   full_join(pileDrivingFiltered)
-CVOW25_06_HMD_PD <- CVOW25_06_HMD_PD[-c(2164)]
+CVOW25_06_HMD_PD <- CVOW25_06_HMD_PD[-c(2172)]
 CVOW25_06_HMD_PD <- CVOW25_06_HMD_PD %>%
   rename(Distance = Distance_CVOW25)
 
@@ -910,8 +911,14 @@ CVOW_06_HMD_PD <- CVOW_06_HMD_PD %>%
   replace_na(list(pile_drivingActive = "no"))
 
 runSoundscapeExplorer(CVOW_06_HMD_PD)
+
 plotPSD(CVOW_06_HMD_PD, style="quantile", by="pile_drivingActive", facet="platform", q=0.99)+
-   guides(group= guide_legend(title= "Pile Driving Active"))
+  scale_color_paletteer_d("nationalparkcolors::Badlands")+
+  scale_fill_paletteer_d("nationalparkcolors::Badlands")+
+  theme_bw()+
+  guides(color= guide_legend(title= "Pile Driving Active"))
+  
+
 
 
 #OL pile driving
@@ -1067,7 +1074,11 @@ ggplot(CVOW_PD_dist_filtered, aes(x = Distance, y = mean_OL125, group= platform,
   theme_bw()+
   ylim(90, 150)+
   labs(x= "Distance from monopile to recorder (km)",
-       y= (expression(paste("Average 125 Hz Octave Band SPL (dB re \u00b5Pa" ^ "2", "/Hz)"))))
+       y= (expression(paste("Average 125 Hz Octave Band SPL (dB re \u00b5Pa" ^ "2", "/Hz)"))))+
+  scale_color_manual(values= c(
+    "TNC_VA_202406_CVOW01" = "#DB4743",
+    "TNC_VA_202406_CVOW25" = "#5495CF")
+  )
 
 ```
 
@@ -1542,7 +1553,7 @@ join_OL_PD_JULY <- CVOW_06_OL_PD %>%
   semi_join(subset_OL_PD_JULY, by= join_by(UTC))
 
 ggplot(join_OL_PD_JULY, aes(x= UTC, y= OL_125, group= platform, color= platform))+
-  geom_line(aes(x= UTC, y= OL_125))+
+  geom_line(aes(x= UTC, y= OL_125), linewidth= .75)+
   geom_rect(data= july_10, aes(xmin= xmin, xmax= xmax, 
                                ymin=ymin, ymax= ymax, fill= "Pile driving"),
             alpha= 0.2, inherit.aes= FALSE)+
@@ -1565,25 +1576,29 @@ ggplot(join_OL_PD_JULY, aes(x= UTC, y= OL_125, group= platform, color= platform)
                                ymin=ymin, ymax= ymax, fill= "Pile driving"),
             alpha= 0.2, inherit.aes= FALSE)+
   theme_bw()+
-  xlab("Date-time (UTC)")+
+  xlab("Date")+
   ylab(expression(paste("125 Hz Octave Band SPL (dB re \u00b5Pa" ^ "2", "/Hz)")))+
-  scale_fill_manual(values = c("#e69f0090"))+
+  scale_color_manual(values= c(
+    "TNC_VA_202406_CVOW01" = "#DB4743",
+    "TNC_VA_202406_CVOW25" = "#5495CF")
+  )+
+  scale_fill_manual(values= c("#F5AF4d"))+
   guides(fill= guide_legend(title= ""))+
   guides(color= guide_legend(title = "Platform"))+
-  annotate("text", x= as.POSIXct("2024-07-10 18:00"), y= 90, label= "8.3km", color= "red")+
-  annotate("text", x= as.POSIXct("2024-07-10 18:00"), y= 88, label= "8.8km", color= "turquoise")+
-  annotate("text", x= as.POSIXct("2024-07-13 18:00"), y= 90, label= "9.7m", color= "red")+
-  annotate("text", x= as.POSIXct("2024-07-13 18:00"), y= 88, label= "6.3km", color= "turquoise")+
-  annotate("text", x= as.POSIXct("2024-07-14 18:00"), y= 90, label= "10.6km", color= "red")+
-  annotate("text", x= as.POSIXct("2024-07-14 18:00"), y= 88, label= "5.1km", color= "turquoise")+
-  annotate("text", x= as.POSIXct("2024-07-15 18:00"), y= 90, label= "11.8m", color= "red")+
-  annotate("text", x= as.POSIXct("2024-07-15 18:00"), y= 88, label= "7.1km", color= "turquoise")+
-  annotate("text", x= as.POSIXct("2024-07-16 17:00"), y= 90, label= "11m", color= "red")+
-  annotate("text", x= as.POSIXct("2024-07-16 17:00"), y= 88, label= "5.7km", color= "turquoise")+
-  annotate("text", x= as.POSIXct("2024-07-17 15:00"), y= 90, label= "10.3km", color= "red")+
-  annotate("text", x= as.POSIXct("2024-07-17 15:00"), y= 88, label= "7.1m", color= "turquoise")+
-  annotate("text", x= as.POSIXct("2024-07-19 16:00"), y= 90, label= "9.5km", color= "red")+
-  annotate("text", x= as.POSIXct("2024-07-19 16:00"), y= 88, label= "6.3km", color= "turquoise")
+  annotate("text", x= as.POSIXct("2024-07-10 18:00"), y= 90, label= "8.3km", color= "#DB4743")+
+  annotate("text", x= as.POSIXct("2024-07-10 18:00"), y= 88, label= "8.8km", color= "#5495CF")+
+  annotate("text", x= as.POSIXct("2024-07-13 18:00"), y= 90, label= "9.7m", color= "#DB4743")+
+  annotate("text", x= as.POSIXct("2024-07-13 18:00"), y= 88, label= "6.3km", color= "#5495CF")+
+  annotate("text", x= as.POSIXct("2024-07-14 18:00"), y= 90, label= "10.6km", color= "#DB4743")+
+  annotate("text", x= as.POSIXct("2024-07-14 18:00"), y= 88, label= "5.1km", color= "#5495CF")+
+  annotate("text", x= as.POSIXct("2024-07-15 18:00"), y= 90, label= "11.8m", color= "#DB4743")+
+  annotate("text", x= as.POSIXct("2024-07-15 18:00"), y= 88, label= "7.1km", color= "#5495CF")+
+  annotate("text", x= as.POSIXct("2024-07-16 17:00"), y= 90, label= "11m", color= "#DB4743")+
+  annotate("text", x= as.POSIXct("2024-07-16 17:00"), y= 88, label= "5.7km", color= "#5495CF")+
+  annotate("text", x= as.POSIXct("2024-07-17 15:00"), y= 90, label= "10.3km", color= "#DB4743")+
+  annotate("text", x= as.POSIXct("2024-07-17 15:00"), y= 88, label= "7.1m", color= "#5495CF")+
+  annotate("text", x= as.POSIXct("2024-07-19 16:00"), y= 90, label= "9.5km", color= "#DB4743")+
+  annotate("text", x= as.POSIXct("2024-07-19 16:00"), y= 88, label= "6.3km", color= "#5495CF")
 
 
 ```
