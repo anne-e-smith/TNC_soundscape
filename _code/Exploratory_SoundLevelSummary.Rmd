@@ -58,10 +58,6 @@ CVOW25_HMD <- CVOW25_02_HMD%>%
   full_join(CVOW25_06_HMD)
 CVOW_HMD <- CVOW01_HMD %>%
   full_join(CVOW25_HMD)
-CVOW_SPL = CVOW_HMD %>%
-  rowwise() %>%
-  summarize(UTC= UTC, platform= platform, windMag= windMag, windCategory= windCategory, med_SPL_20_200Hz = median(c_across(HMD_20:HMD_200)), med_SPL = median(c_across(HMD_20:HMD_23961)))
-
 
 #OL FORMAT
 CVOW01_02_hr_OL <- read.csv(here("_data/CVOW01_02_hr_OL.csv"), header= TRUE)
@@ -85,6 +81,11 @@ CVOW25_OL <- CVOW25_02_hr_OL%>%
 
 CVOW_06_OL <- CVOW01_06_hr_OL %>%
   full_join(CVOW25_06_hr_OL)
+
+#broadband- CVOW 202406
+CVOW_06_bb <- read.csv(here("_data/CVOW_06_bb.csv"))
+CVOW_06_bb <- CVOW_06_bb[-c(1)]
+CVOW_06_bb$UTC <- as.POSIXct(CVOW_06_bb$UTC, format= "%m/%d/%Y %H", tz = "GMT")
 
 #PWNVA01 OL file
 PWNVA01_OL <- read.csv(here("_data/pwnva01_hr_OL.csv"))
@@ -135,6 +136,42 @@ full_moon <- full_moon[-c(1,2,4)]
 full_moon$Full_moon <- as.POSIXct(full_moon$Full_moon, format = "%Y %b %d %H:%M")
 
 
+```
+
+#broadband summary
+
+```{r}
+
+CVOW01_02_BB = loadSoundscapeData(CVOW01_202402Files) #load in minute level
+CVOW01_06_BB = loadSoundscapeData(CVOW01_202406Files)
+CVOW25_02_BB = loadSoundscapeData(CVOW25_202402Files)
+CVOW25_06_BB = loadSoundscapeData(CVOW25_202406Files)
+
+
+CVOW01_06_bb <- createOctaveLevel(CVOW01_06_BB, type= "broadband", freqRange=c(20, 24000)) #create broadband range
+CVOW01_06_hourly_bb <- binSoundscapeData(CVOW01_06_bb, bin= '1hour', method = 'median') #change to hourly
+
+CVOW_06_bb <- CVOW01_06_hourly_bb%>%
+  full_join(CVOW25_06_hourly_bb)
+#write.csv(CVOW_06_bb, here("_data", "CVOW_06_bb.csv"))
+
+CVOW_06_OL125 <- CVOW_06_OL %>%
+  select(UTC=UTC, Latitude= Latitude, Longitude=Longitude, platform= platform, OL_125=OL_125, pile_drivingActive= pile_drivingActive, Monopile= Monopile, Distance= Distance)
+CVOW_06_OL125 <- CVOW_06_OL125 %>%
+  rename(band_level= OL_125)
+CVOW_06_OL125$OL <- "OL_125"
+CVOW_06_bb <- CVOW_06_bb %>%
+  rename(band_level= BB_20.24000)
+CVOW_06_bb$OL <- "broadband"
+
+CVOW_06_OL_bb <- CVOW_06_bb %>%
+  full_join(CVOW_06_OL125)
+runSoundscapeExplorer(CVOW_06_OL_bb)
+
+ggplot(CVOW_06_OL_bb, aes(x= UTC, y=band_level, group= OL, color= OL))+
+  geom_line()+
+  facet_wrap(~platform)+
+  theme_bw()
 ```
 
 #PNWVA01 work
