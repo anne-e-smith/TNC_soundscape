@@ -82,7 +82,11 @@ CVOW25_OL <- CVOW25_02_hr_OL%>%
 CVOW_06_OL <- CVOW01_06_hr_OL %>%
   full_join(CVOW25_06_hr_OL)
 
-#broadband- CVOW 202406
+#broadband- CVOW 202402 and 202406
+CVOW_02_bb <- read.csv(here("_data/CVOW_02_bb.csv"))
+CVOW_02_bb <- CVOW_02_bb[-c(1)]
+CVOW_02_bb$UTC <- as.POSIXct(CVOW_02_bb$UTC, format= "%m/%d/%Y %H", tz = "GMT")
+
 CVOW_06_bb <- read.csv(here("_data/CVOW_06_bb.csv"))
 CVOW_06_bb <- CVOW_06_bb[-c(1)]
 CVOW_06_bb$UTC <- as.POSIXct(CVOW_06_bb$UTC, format= "%m/%d/%Y %H", tz = "GMT")
@@ -141,20 +145,37 @@ full_moon$Full_moon <- as.POSIXct(full_moon$Full_moon, format = "%Y %b %d %H:%M"
 #broadband summary
 
 ```{r}
+#change to whatever platform is needed
+  CVOW25_202402Folder <- (here("//nefscdata/PassiveAcoustics/DETECTOR_OUTPUT/PYTHON_SOUNDSCAPE_PYPAM/Raw/TNC_VA/TNC_VA_202402_CVOW25/NC/"))
+  CVOW25_202402Files <- list.files(CVOW25_202402Folder, pattern='nc$', full.names=TRUE)
 
-CVOW01_02_BB = loadSoundscapeData(CVOW01_202402Files) #load in minute level
-CVOW01_06_BB = loadSoundscapeData(CVOW01_202406Files)
-CVOW25_02_BB = loadSoundscapeData(CVOW25_202402Files)
-CVOW25_06_BB = loadSoundscapeData(CVOW25_202406Files)
+#load in data at the minute level
+  CVOW01_02_BB = loadSoundscapeData(CVOW01_202402Files)
+  CVOW01_06_BB = loadSoundscapeData(CVOW01_202406Files)
+  CVOW25_02_BB = loadSoundscapeData(CVOW25_202402Files)
+  CVOW25_06_BB = loadSoundscapeData(CVOW25_202406Files)
 
+#create octave levels and change to hourly bins- change to match platforms/folder+files
+  CVOW25_02_bb <- createOctaveLevel(CVOW25_02_BB, type= "broadband", freqRange=c(20, 24000)) #create broadband range
+  CVOW25_02_hourly_bb <- binSoundscapeData(CVOW25_02_bb, bin= '1hour', method = 'median') #change to hourly
 
-CVOW01_06_bb <- createOctaveLevel(CVOW01_06_BB, type= "broadband", freqRange=c(20, 24000)) #create broadband range
-CVOW01_06_hourly_bb <- binSoundscapeData(CVOW01_06_bb, bin= '1hour', method = 'median') #change to hourly
+runSoundscapeExplorer(CVOW_02_bb)
+
+CVOW_02_bb <- CVOW01_02_hourly_bb %>%
+  full_join(CVOW25_02_hourly_bb)
+#write.csv(CVOW_02_bb, here("_data", "CVOW_02_bb.csv"))
+
+plotTimeseries(x=CVOW_02_bb, column='BB_20-24000', style='line', by='platform', q=0)
+plotTimeseries(x=CVOW01_02_bb, column='OL_125', style='line', q=0)
+plotTimeseries(x=CVOW01_02_bb, column='BB_20-24000', style='line', q=0)
+
 
 CVOW_06_bb <- CVOW01_06_hourly_bb%>%
   full_join(CVOW25_06_hourly_bb)
 #write.csv(CVOW_06_bb, here("_data", "CVOW_06_bb.csv"))
 
+
+#comparison to OL_125 to see pile driving
 CVOW_06_OL125 <- CVOW_06_OL %>%
   select(UTC=UTC, Latitude= Latitude, Longitude=Longitude, platform= platform, OL_125=OL_125, pile_drivingActive= pile_drivingActive, Monopile= Monopile, Distance= Distance)
 CVOW_06_OL125 <- CVOW_06_OL125 %>%
@@ -172,6 +193,7 @@ ggplot(CVOW_06_OL_bb, aes(x= UTC, y=band_level, group= OL, color= OL))+
   geom_line()+
   facet_wrap(~platform)+
   theme_bw()
+
 ```
 
 #PNWVA01 work
@@ -197,9 +219,9 @@ ggplot(join_PWNVA_OL_PD_JULY[join_PWNVA_OL_PD_JULY$platform == "NEFSC_VA_202404_
 ##CVOW01_202402
 
 ```{r}
-CVOW01_202402Folder <- (here("//nefscdata/PassiveAcoustics/DETECTOR_OUTPUT/PYTHON_SOUNDSCAPE_PYPAM/Raw/TNC_VA/TNC_VA_202402_CVOW01/NC/"))
-CVOW01_202402Files <- list.files(CVOW01_202402Folder, pattern='nc$', full.names=TRUE)
-CVOW01_202402_HMD = loadSoundscapeData(CVOW01_202402Files, timeBin= '1hour')
+CVOW25_202402Folder <- (here("//nefscdata/PassiveAcoustics/DETECTOR_OUTPUT/PYTHON_SOUNDSCAPE_PYPAM/Raw/TNC_VA/TNC_VA_202402_CVOW25/NC/"))
+CVOW25_202402Files <- list.files(CVOW25_202402Folder, pattern='nc$', full.names=TRUE)
+CVOW25_202402_HMD = loadSoundscapeData(CVOW25_202402Files, timeBin= '1hour')
 
 write.csv(CVOW01_202402, here("_data", "CVOW01_02_HMD.csv"))
 
