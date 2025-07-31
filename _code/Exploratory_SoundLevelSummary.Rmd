@@ -1143,6 +1143,43 @@ ggplot(CVOW_PD_dist_filtered, aes(x = Distance, y = mean_OL125, group= platform,
     "TNC_VA_202406_CVOW25" = "#5495CF")
   )
 
+
+#broadband and distance
+CVOW01_06_hourly_bb_PD <- CVOW01_06_hourly_bb%>%
+  full_join(pileDrivingFiltered)
+CVOW01_06_hourly_bb_PD <- CVOW01_06_hourly_bb_PD[-c(9)]
+CVOW01_06_hourly_bb_PD <- CVOW01_06_hourly_bb_PD %>%
+  rename(Distance = Distance_CVOW01)
+
+CVOW25_06_hourly_bb_PD <- CVOW25_06_hourly_bb%>%
+  full_join(pileDrivingFiltered)
+CVOW25_06_hourly_bb_PD <- CVOW25_06_hourly_bb_PD[-c(8)]
+CVOW25_06_hourly_bb_PD <- CVOW25_06_hourly_bb_PD %>%
+  rename(Distance = Distance_CVOW25)
+CVOW_06_hourly_bb_PD <- CVOW01_06_hourly_bb_PD%>%
+  full_join(CVOW25_06_hourly_bb_PD)
+CVOW_06_hourly_bb_PD = CVOW_06_hourly_bb_PD %>%
+  filter(pile_drivingActive== c("yes"))
+CVOW_06_bb_PD_filtered <- CVOW_06_hourly_bb_PD %>%
+  group_by(platform, Monopile, Distance) %>%
+  summarize(mean_BB = mean(`BB_20-24000`))
+ggplot(CVOW_06_bb_PD_filtered, aes(x = Distance, y = `mean_BB`, group= platform, color= platform))+
+  geom_point() +
+  geom_smooth(method='lm', level= 0.90)+
+  stat_poly_eq(formula = y ~ x, 
+               aes(label = paste(..eq.label.., ..rr.label.., ..p.value.label.., sep = "*`,`~")), 
+               parse = TRUE,
+               label.x = "right",
+               vstep = 0.05)+
+  theme_bw()+
+  ylim(90, 150)+
+  labs(x= "Distance from monopile to recorder (km)",
+       y= (expression(paste("Broadband SPL (dB re \u00b5Pa" ^ "2", "/Hz)"))))+
+  scale_color_manual(values= c(
+    "TNC_VA_202406_CVOW01" = "#DB4743",
+    "TNC_VA_202406_CVOW25" = "#5495CF")
+  )
+
 ```
 
 #load in hourly OL and TOLs
