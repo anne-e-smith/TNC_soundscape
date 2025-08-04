@@ -150,8 +150,8 @@ CVOW25_202406Files <- list.files(CVOW25_202406Folder, pattern='nc$', full.names=
 CVOW25_06 = loadSoundscapeData(CVOW25_202406Files, octave = "ol")
 
 
-write.csv(CVOW01_06, here("_data", "CVOW01_06_minute.csv"))
-write.csv(CVOW25_06, here("_data", "CVOW25_06_minute.csv"))
+write.csv(CVOW01_06, here("_data", "CVOW01_06_OL_minute.csv"))
+write.csv(CVOW25_06, here("_data", "CVOW25_06_OL_minute.csv"))
 
 
 ```
