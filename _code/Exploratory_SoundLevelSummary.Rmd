@@ -142,6 +142,20 @@ full_moon$Full_moon <- as.POSIXct(full_moon$Full_moon, format = "%Y %b %d %H:%M"
 
 ```
 
+# minute level data for pile driving
+
+```{r}
+CVOW25_202406Folder <- (here("//nefscdata/PassiveAcoustics/DETECTOR_OUTPUT/PYTHON_SOUNDSCAPE_PYPAM/Raw/TNC_VA/TNC_VA_202406_CVOW25/NC/"))
+CVOW25_202406Files <- list.files(CVOW25_202406Folder, pattern='nc$', full.names=TRUE)
+CVOW25_06 = loadSoundscapeData(CVOW25_202406Files, octave = "ol")
+
+
+write.csv(CVOW01_06, here("_data", "CVOW01_06_minute.csv"))
+write.csv(CVOW25_06, here("_data", "CVOW25_06_minute.csv"))
+
+
+```
+
 #broadband summary
 
 ```{r}
