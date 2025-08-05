@@ -148,10 +148,75 @@ full_moon$Full_moon <- as.POSIXct(full_moon$Full_moon, format = "%Y %b %d %H:%M"
 CVOW25_202406Folder <- (here("//nefscdata/PassiveAcoustics/DETECTOR_OUTPUT/PYTHON_SOUNDSCAPE_PYPAM/Raw/TNC_VA/TNC_VA_202406_CVOW25/NC/"))
 CVOW25_202406Files <- list.files(CVOW25_202406Folder, pattern='nc$', full.names=TRUE)
 CVOW25_06 = loadSoundscapeData(CVOW25_202406Files, octave = "ol")
+#write.csv(CVOW01_06, here("_data", "CVOW01_06_OL_minute.csv"))
+#write.csv(CVOW25_06, here("_data", "CVOW25_06_OL_minute.csv"))
 
+CVOW01_06_min = read.csv(here("_data/CVOW01_06_OL_minute.csv"), header= TRUE)
+CVOW25_06_min = read.csv(here("_data/CVOW25_06_OL_minute.csv"), header= TRUE)
+CVOW01_06_min <- CVOW01_06_min[-c(1)]
+CVOW25_06_min <- CVOW25_06_min[-c(1)]
+CVOW01_06_min$UTC <- as.POSIXct(CVOW01_06_min$UTC, format = "%m/%d/%Y %H:%M")
+CVOW25_06_min$UTC <- as.POSIXct(CVOW25_06_min$UTC, format = "%m/%d/%Y %H:%M")
 
-write.csv(CVOW01_06, here("_data", "CVOW01_06_OL_minute.csv"))
-write.csv(CVOW25_06, here("_data", "CVOW25_06_OL_minute.csv"))
+PD_minute = read.csv(here("_data/202406_pile-driving_minute.csv"), header= TRUE)
+PD_minute <- PD_minute %>%
+  rename(UTC = Datetime_UTC) 
+PD_minute$UTC <- as.POSIXct(PD_minute$UTC, format = "%m/%d/%Y %H:%M")
+
+CVOW01_06_minPD <- CVOW01_06_min%>%
+  full_join(PD_minute)
+CVOW01_06_minPD <- CVOW01_06_minPD[-c(19)]
+CVOW01_06_minPD <- CVOW01_06_minPD %>%
+  rename(Distance = Distance_CVOW01)
+CVOW01_06_minPD$platform = "CVOW01"
+
+CVOW25_06_minPD <- CVOW25_06_min%>%
+  full_join(PD_minute)
+CVOW25_06_minPD <- CVOW25_06_minPD[-c(18)]
+CVOW25_06_minPD <- CVOW25_06_minPD %>%
+  rename(Distance = Distance_CVOW25)
+CVOW25_06_minPD$platform = "CVOW25"
+
+CVOW_06_minPD <- CVOW01_06_minPD%>%
+  full_join(CVOW25_06_minPD)
+
+CVOW_06_minPD$pile_drivingActive = case_when(CVOW_06_minPD$pile_drivingActive == 1 ~ "yes")
+
+CVOW_06_minPD <- CVOW_06_minPD %>%
+  replace_na(list(pile_drivingActive = "no"))
+
+runSoundscapeExplorer(CVOW_06_minPD)
+
+#PSD looks quite different at the minute level- HOWEVER this is OL not the full HMD
+plotPSD(CVOW_06_minPD, style="quantile", by="pile_drivingActive", facet="platform", q=0.99)+
+  scale_color_paletteer_d("nationalparkcolors::Badlands")+
+  scale_fill_paletteer_d("nationalparkcolors::Badlands")+
+  theme_bw()+
+  guides(color= guide_legend(title= "Pile Driving Active"))
+
+CVOW_06_minPD = CVOW_06_minPD %>%
+  filter(pile_drivingActive== c("yes"))
+CVOW_minPD_dist_filtered <- CVOW_06_minPD %>%
+  group_by(platform, Monopile, Distance) %>%
+  summarize(med_OL125 = median(OL_125))
+
+#plot
+ggplot(CVOW_minPD_dist_filtered, aes(x = Distance, y = med_OL125, group= platform, color= platform))+
+  geom_point() +
+  geom_smooth(method='lm', level= 0.90)+
+  stat_poly_eq(formula = y ~ x, 
+               aes(label = paste(..eq.label.., ..rr.label.., ..p.value.label.., sep = "*`,`~")), 
+               parse = TRUE,
+               label.x = "right",
+               vstep = 0.05)+
+  theme_bw()+
+  ylim(100, 170)+
+  labs(x= "Distance from monopile to recorder (km)",
+       y= (expression(paste("Median 125 Hz Octave Band SPL (dB re \u00b5Pa" ^ "2", "/Hz)"))))+
+  scale_color_manual(values= c(
+    "CVOW01" = "#DB4743",
+    "CVOW25" = "#5495CF")
+  )
 
 
 ```
@@ -999,6 +1064,9 @@ plotPSD(CVOW_06_HMD_PD, style="quantile", by="pile_drivingActive", facet="platfo
 
 
 #OL pile driving
+CVOW01_06_hr_OL$platform = "CVOW01"
+CVOW25_06_hr_OL$platform = "CVOW25"
+
 CVOW_06_OL_PD <- CVOW01_06_hr_OL %>%
   full_join(CVOW25_06_hr_OL)
 runSoundscapeExplorer(CVOW_06_OL_PD)
@@ -1669,33 +1737,34 @@ join_OL_PD_JULY <- CVOW_06_OL_PD %>%
 ggplot(join_OL_PD_JULY, aes(x= UTC, y= OL_125, group= platform, color= platform))+
   geom_line(aes(x= UTC, y= OL_125), linewidth= .75)+
   geom_rect(data= july_10, aes(xmin= xmin, xmax= xmax, 
-                               ymin=ymin, ymax= ymax, fill= "Pile driving"),
+                               ymin=ymin, ymax= ymax, fill= "Impact pile driving"),
             alpha= 0.2, inherit.aes= FALSE)+
   geom_rect(data= july_13, aes(xmin= xmin, xmax= xmax, 
-                               ymin=ymin, ymax= ymax, fill= "Pile driving"),
+                               ymin=ymin, ymax= ymax, fill= "Impact pile driving"),
             alpha= 0.2, inherit.aes= FALSE)+
   geom_rect(data= july_14, aes(xmin= xmin, xmax= xmax, 
-                               ymin=ymin, ymax= ymax, fill= "Pile driving"),
+                               ymin=ymin, ymax= ymax, fill= "Impact pile driving"),
             alpha= 0.2, inherit.aes= FALSE)+
   geom_rect(data= july_15, aes(xmin= xmin, xmax= xmax, 
-                               ymin=ymin, ymax= ymax, fill= "Pile driving"),
+                               ymin=ymin, ymax= ymax, fill= "Impact pile driving"),
             alpha= 0.2, inherit.aes= FALSE)+
   geom_rect(data= july_16, aes(xmin= xmin, xmax= xmax, 
-                               ymin=ymin, ymax= ymax, fill= "Pile driving"),
+                               ymin=ymin, ymax= ymax, fill= "Impact pile driving"),
             alpha= 0.2, inherit.aes= FALSE)+
   geom_rect(data= july_17, aes(xmin= xmin, xmax= xmax, 
-                               ymin=ymin, ymax= ymax, fill= "Pile driving"),
+                               ymin=ymin, ymax= ymax, fill= "Impact pile driving"),
             alpha= 0.2, inherit.aes= FALSE)+
   geom_rect(data= july_19, aes(xmin= xmin, xmax= xmax, 
-                               ymin=ymin, ymax= ymax, fill= "Pile driving"),
+                               ymin=ymin, ymax= ymax, fill= "Impact pile driving"),
             alpha= 0.2, inherit.aes= FALSE)+
   theme_bw()+
   xlab("Date")+
   ylab(expression(paste("125 Hz Octave Band SPL (dB re \u00b5Pa" ^ "2", "/Hz)")))+
   scale_color_manual(values= c(
-    "TNC_VA_202406_CVOW01" = "#DB4743",
-    "TNC_VA_202406_CVOW25" = "#5495CF")
+    "CVOW01" = "#DB4743",
+    "CVOW25" = "#5495CF")
   )+
+  scale_x_datetime(date_breaks = "1 day", date_labels= "%b %d", minor_breaks = NULL)+
   scale_fill_manual(values= c("#F5AF4d"))+
   guides(fill= guide_legend(title= ""))+
   guides(color= guide_legend(title = "Platform"))+
