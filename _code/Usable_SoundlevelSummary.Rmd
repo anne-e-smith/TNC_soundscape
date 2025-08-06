@@ -1,0 +1,264 @@
+---
+title: "Usable_SoundlevelSummary"
+author: "Annie Smith"
+date: "2025-08-06"
+output: html_document
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+## load in libraries
+
+```{r}
+library(PAMscapes)
+library(ggplot2)
+library(tidyverse)
+library(lubridate)
+library(here) #workaround to allow Rmd file to read/write to the relative paths with function here()
+library(dplyr)
+library(car)
+library(patchwork)
+library(ggpubr)
+library(rstatix)
+library(PAMmisc)
+library(dunn.test)
+library(smplot2)
+library(tsibble)
+library(scales)
+library(ggpmisc)
+library(paletteer)
+
+```
+
+# load in csv files- lots of files here... choose only ones necessary to keep more organized (MINUTE LEVEL DATA IN NEXT SECTION)
+
+```{r}
+#HMD FORMAT
+CVOW01_02_HMD <- read.csv(here("_data/CVOW01_02_HMD.csv")) #includes wind data
+CVOW25_02_HMD <- read.csv(here("_data/CVOW25_02_HMD.csv")) #includes wind data
+CVOW01_06_HMD <- read.csv(here("_data/CVOW01_06_HMD.csv")) #includes wind data
+CVOW25_06_HMD <- read.csv(here("_data/CVOW25_06_HMD.csv")) #includes wind data
+
+CVOW01_02_HMD <- CVOW01_02_HMD[-c(1)]
+CVOW25_02_HMD <- CVOW25_02_HMD[-c(1)]
+CVOW01_06_HMD <- CVOW01_06_HMD[-c(1,2)]
+CVOW25_06_HMD <- CVOW25_06_HMD[-c(1)]
+CVOW01_02_HMD$UTC <- as.POSIXct(CVOW01_02_HMD$UTC, format= "%m/%d/%Y %H")
+CVOW25_02_HMD$UTC <- as.POSIXct(CVOW25_02_HMD$UTC, format= "%m/%d/%Y %H")
+CVOW01_06_HMD$UTC <- as.POSIXct(CVOW01_06_HMD$UTC, format= "%m/%d/%Y %H")
+CVOW25_06_HMD$UTC <- as.POSIXct(CVOW25_06_HMD$UTC, format= "%m/%d/%Y %H")
+
+CVOW01_HMD <- CVOW01_02_HMD %>%
+  full_join(CVOW01_06_HMD)
+CVOW25_HMD <- CVOW25_02_HMD%>%
+  full_join(CVOW25_06_HMD)
+CVOW_HMD <- CVOW01_HMD %>%
+  full_join(CVOW25_HMD)
+
+#OL FORMAT
+CVOW01_02_hr_OL <- read.csv(here("_data/CVOW01_02_hr_OL.csv"), header= TRUE)
+CVOW25_02_hr_OL <- read.csv(here("_data/CVOW25_02_hr_OL.csv"), header= TRUE)
+CVOW01_06_hr_OL <- read.csv(here("_data/CVOW01_06_hr_OL.csv"), header= TRUE) #includes wind data and pile driving
+CVOW25_06_hr_OL <- read.csv(here("_data/CVOW25_06_hr_OL.csv"), header= TRUE) #includes wind data and pile driving
+
+CVOW01_02_hr_OL <- CVOW01_02_hr_OL[-c(1)]
+CVOW25_02_hr_OL <- CVOW25_02_hr_OL[-c(1)]
+CVOW01_06_hr_OL <- CVOW01_06_hr_OL[-c(1)]
+CVOW25_06_hr_OL <- CVOW25_06_hr_OL[-c(1)]
+CVOW01_02_hr_OL$UTC <- as.POSIXct(CVOW01_02_hr_OL$UTC, format = "%m/%d/%Y %H", tz = "GMT")
+CVOW01_06_hr_OL$UTC <- as.POSIXct(CVOW01_06_hr_OL$UTC, format = "%m/%d/%Y %H", tz= "GMT")
+CVOW25_02_hr_OL$UTC <- as.POSIXct(CVOW25_02_hr_OL$UTC, format = "%m/%d/%Y %H", tz= "GMT")
+CVOW25_06_hr_OL$UTC <- as.POSIXct(CVOW25_06_hr_OL$UTC, format = "%m/%d/%Y %H", tz= "GMT")
+
+CVOW01_OL <- CVOW01_02_hr_OL%>%
+  full_join(CVOW01_06_hr_OL)
+CVOW25_OL <- CVOW25_02_hr_OL%>%
+  full_join(CVOW25_06_hr_OL)
+
+CVOW_06_OL <- CVOW01_06_hr_OL %>%
+  full_join(CVOW25_06_hr_OL)
+
+#broadband- CVOW 202402 and 202406
+CVOW_02_bb <- read.csv(here("_data/CVOW_02_bb.csv"))
+CVOW_02_bb <- CVOW_02_bb[-c(1)]
+CVOW_02_bb$UTC <- as.POSIXct(CVOW_02_bb$UTC, format= "%m/%d/%Y %H", tz = "GMT")
+
+CVOW_06_bb <- read.csv(here("_data/CVOW_06_bb.csv"))
+CVOW_06_bb <- CVOW_06_bb[-c(1)]
+CVOW_06_bb$UTC <- as.POSIXct(CVOW_06_bb$UTC, format= "%m/%d/%Y %H", tz = "GMT")
+
+#PWNVA01 OL file
+PWNVA01_OL <- read.csv(here("_data/pwnva01_hr_OL.csv"))
+PWNVA01_OL <- PWNVA01_OL[-c(1,3)]
+PWNVA01_OL$UTC <- as.POSIXct(PWNVA01_OL$UTC, format = "%m/%d/%Y %H", tz = "GMT")
+
+```
+
+# minute level data for pile driving
+
+```{r}
+#CREATING MINUTE LEVEL OL FILES
+
+#CVOW25_202406Folder <- (here("//nefscdata/PassiveAcoustics/DETECTOR_OUTPUT/PYTHON_SOUNDSCAPE_PYPAM/Raw/TNC_VA/TNC_VA_202406_CVOW25/NC/"))
+#CVOW25_202406Files <- list.files(CVOW25_202406Folder, pattern='nc$', full.names=TRUE)
+#CVOW25_06 = loadSoundscapeData(CVOW25_202406Files, octave = "ol")
+#write.csv(CVOW01_06, here("_data", "CVOW01_06_OL_minute.csv"))
+#write.csv(CVOW25_06, here("_data", "CVOW25_06_OL_minute.csv"))
+
+CVOW01_06_min = read.csv(here("_data/CVOW01_06_OL_minute.csv"), header= TRUE)
+CVOW25_06_min = read.csv(here("_data/CVOW25_06_OL_minute.csv"), header= TRUE)
+CVOW01_06_min <- CVOW01_06_min[-c(1)]
+CVOW25_06_min <- CVOW25_06_min[-c(1)]
+CVOW01_06_min$UTC <- as.POSIXct(CVOW01_06_min$UTC, format = "%m/%d/%Y %H:%M")
+CVOW25_06_min$UTC <- as.POSIXct(CVOW25_06_min$UTC, format = "%m/%d/%Y %H:%M")
+
+PD_minute = read.csv(here("_data/202406_pile-driving_minute.csv"), header= TRUE)
+PD_minute <- PD_minute %>%
+  rename(UTC = Datetime_UTC) 
+PD_minute$UTC <- as.POSIXct(PD_minute$UTC, format = "%m/%d/%Y %H:%M")
+
+CVOW01_06_minPD <- CVOW01_06_min%>%
+  full_join(PD_minute)
+CVOW01_06_minPD <- CVOW01_06_minPD[-c(19)]
+CVOW01_06_minPD <- CVOW01_06_minPD %>%
+  rename(Distance = Distance_CVOW01)
+CVOW01_06_minPD$platform = "CVOW01"
+
+CVOW25_06_minPD <- CVOW25_06_min%>%
+  full_join(PD_minute)
+CVOW25_06_minPD <- CVOW25_06_minPD[-c(18)]
+CVOW25_06_minPD <- CVOW25_06_minPD %>%
+  rename(Distance = Distance_CVOW25)
+CVOW25_06_minPD$platform = "CVOW25"
+
+CVOW_06_minPD <- CVOW01_06_minPD%>%
+  full_join(CVOW25_06_minPD)
+
+CVOW_06_minPD$pile_drivingActive = case_when(CVOW_06_minPD$pile_drivingActive == 1 ~ "yes")
+
+CVOW_06_minPD <- CVOW_06_minPD %>%
+  replace_na(list(pile_drivingActive = "no"))
+
+runSoundscapeExplorer(CVOW_06_minPD)
+
+#PSD looks quite different at the minute level- HOWEVER this is OL not the full HMD
+plotPSD(CVOW_06_minPD, style="quantile", by="pile_drivingActive", facet="platform", q=0.99)+
+  scale_color_paletteer_d("nationalparkcolors::Badlands")+
+  scale_fill_paletteer_d("nationalparkcolors::Badlands")+
+  theme_bw()+
+  guides(color= guide_legend(title= "Pile Driving Active"))
+
+CVOW_06_minPD = CVOW_06_minPD %>%
+  filter(pile_drivingActive== c("yes"))
+CVOW_minPD_dist_filtered <- CVOW_06_minPD %>%
+  group_by(platform, Monopile, Distance) %>%
+  summarize(med_OL125 = median(OL_125))
+
+#plot
+ggplot(CVOW_minPD_dist_filtered, aes(x = Distance, y = med_OL125, group= platform, color= platform))+
+  geom_point() +
+  geom_smooth(method='lm', level= 0.90)+
+  stat_poly_eq(formula = y ~ x, 
+               aes(label = paste(..eq.label.., ..rr.label.., ..p.value.label.., sep = "*`,`~")), 
+               parse = TRUE,
+               label.x = "right",
+               vstep = 0.05)+
+  theme_bw()+
+  ylim(100, 170)+
+  labs(x= "Distance from monopile to recorder (km)",
+       y= (expression(paste("Median 125 Hz Octave Band SPL (dB re \u00b5Pa" ^ "2", "/Hz)"))))+
+  scale_color_manual(values= c(
+    "CVOW01" = "#DB4743",
+    "CVOW25" = "#5495CF")
+  )
+
+
+```
+
+# wind stuff
+
+```{r}
+#using CVOW HMD
+
+#CVOW01 PSD by wind speed w/ shading
+
+plotPSD(x=CVOW01_HMD, style='quantile', q=0.01, by='windCategory')+
+  labs(title= "CVOW01")+
+  scale_color_manual(values=c("#0072b2", "#009e73"))+
+  scale_fill_manual(values= c("#0072b2", "#009e73"))
+
+#CVOW25 PSD by wind speed w/ shading
+plotPSD(x=CVOW25_HMD, style='quantile', q=0.01, by='windCategory')+
+  labs(title= "CVOW25")+
+  scale_color_manual(values=c("#CC6666","#0072b2", "#009e73"))+
+  scale_fill_manual(values= c("#CC6666","#0072b2", "#009e73"))
+
+#can plot PSD faceted by month- just remove the red color and change to CVOW01_HMD for other site
+plotPSD(x=CVOW25_HMD, style='quantile', q=0.01, by='windCategory', facet= 'month')+
+  labs(title= "CVOW25")+
+  scale_color_manual(values=c("#CC6666", "#0072b2", "#009e73"))
+
+#example scatterplot- can change site/deployment/OL to whatever and should still work
+ggplot(data= CVOW25_02_hr_OL, mapping= aes(x= windMag, y= OL_63))+
+  geom_point()+
+  theme_bw()+
+  sm_statCorr()+
+  xlab("Wind magnitude (m/s)")+
+  ylab(expression(paste("Hourly median OL 63 Hz SPL (dB re \u00b5Pa" ^ "2", "/Hz)")))+
+  ggtitle("CVOW25- February-April")
+
+```
+
+#pile driving
+
+```{r}
+#the June deployments already have pile driving saved, but if you need the file here ya go (the filtered file is more R friendly and has fewer random columns)
+  #also important to note that the HMD files do not have pile driving already saved, but the OL files do. So if using HMD (like for PSD stuff)   more work is required before plotting
+
+pileDriving <- read.csv(here("_data/202406_pile-driving_hourly.csv"))
+pileDriving <- pileDriving %>%
+  rename(UTC = Datetime_UTC) 
+pileDriving$UTC <- as.POSIXct(pileDriving$UTC, format = "%m/%d/%Y %H:%M")
+pileDriving$pile_drivingActive = case_when(pileDriving$ManualAnalysis_25 == 1 ~ "yes",
+                         pileDriving$ManualAnalysis_01 == 1 ~ "yes",
+                         pileDriving$Dominion_report == 1 ~ "yes",
+                         pileDriving$ManualAnalysis_25 == 0 ~ "no",
+                         pileDriving$ManualAnalysis_01 == 0 ~ "no",
+                         pileDriving$Dominion_report == 0 ~ "no")
+pileDrivingFiltered = pileDriving%>%
+  select(UTC, pile_drivingActive, Monopile, Distance_CVOW01, Distance_CVOW25)
+
+#joining pile driving and HMD
+CVOW01_06_HMD_PD <- CVOW01_06_HMD%>%
+  full_join(pileDrivingFiltered)
+CVOW01_06_HMD_PD <- CVOW01_06_HMD_PD[-c(2173)]  #remove CVOW25 column- will rename to just "Distance" so the join with both deployments is smoother
+CVOW01_06_HMD_PD <- CVOW01_06_HMD_PD %>%
+  rename(Distance = Distance_CVOW01)
+CVOW01_06_HMD_PD$platform = "CVOW01 (June-October)"
+
+CVOW25_06_HMD_PD <- CVOW25_06_HMD%>%
+  full_join(pileDrivingFiltered)
+CVOW25_06_HMD_PD <- CVOW25_06_HMD_PD[-c(2172)]
+CVOW25_06_HMD_PD <- CVOW25_06_HMD_PD %>%
+  rename(Distance = Distance_CVOW25)
+CVOW25_06_HMD_PD$platform = "CVOW25 (June-October)"
+
+CVOW_06_HMD_PD <- CVOW01_06_HMD_PD%>%
+  full_join(CVOW25_06_HMD_PD)
+
+CVOW_06_HMD_PD <- CVOW_06_HMD_PD %>%
+  replace_na(list(pile_drivingActive = "no"))
+
+runSoundscapeExplorer(CVOW_06_HMD_PD)
+plotPSD(CVOW_06_HMD_PD, style="quantile", by="pile_drivingActive", facet="platform", q=0.99)+
+  scale_color_manual(labels= c("Inactive", "Active"), values= c("#5495CF","#F5AF4d"))+
+  scale_fill_manual(values= c("#5495CF","#F5AF4d"))+
+  theme_bw()+
+  guides(color= guide_legend(title= "Impact pile driving"))+
+  labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))
+
+
+```
