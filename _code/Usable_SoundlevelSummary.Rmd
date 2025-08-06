@@ -10,6 +10,7 @@ editor_options:
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = TRUE)
 ```
+
 ## load in libraries
 
 ```{r}
@@ -17,7 +18,7 @@ library(PAMscapes)
 library(ggplot2)
 library(tidyverse)
 library(lubridate)
-library(here) #workaround to allow Rmd file to read/write to the relative paths with function here()
+library(here)
 library(dplyr)
 library(car)
 library(patchwork)
@@ -33,7 +34,7 @@ library(paletteer)
 
 ```
 
-# load in csv files- lots of files here... choose only ones necessary to keep more organized (MINUTE LEVEL DATA IN NEXT SECTION)
+## load in csv files- lots of files here... choose only ones necessary to keep more organized (MINUTE LEVEL DATA IN LATER SECTION)
 
 ```{r}
 #HMD FORMAT
@@ -79,7 +80,7 @@ CVOW25_OL <- CVOW25_02_hr_OL%>%
   full_join(CVOW25_06_hr_OL)
 ```
 
-# broadband and PWNVA01
+## broadband and PWNVA01
 
 ```{r}
 #broadband- CVOW 202402 and 202406
@@ -98,7 +99,7 @@ PWNVA01_OL$UTC <- as.POSIXct(PWNVA01_OL$UTC, format = "%m/%d/%Y %H", tz = "GMT")
 
 ```
 
-# minute level data for pile driving
+## minute level data for pile driving
 
 ```{r}
 #CREATING MINUTE LEVEL OL FILES
@@ -179,7 +180,7 @@ ggplot(CVOW_minPD_dist_filtered, aes(x = Distance, y = med_OL125, group= platfor
 
 ```
 
-# wind stuff
+## wind stuff
 
 ```{r}
 #using CVOW HMD
@@ -213,7 +214,7 @@ ggplot(data= CVOW25_02_hr_OL, mapping= aes(x= windMag, y= OL_63))+
 
 ```
 
-#pile driving- adding in data and making PSD plot
+## pile driving- adding in data and making PSD plot
 
 ```{r}
 #the June deployments already have pile driving saved, but if you need the file here ya go (the filtered file is more R friendly and has fewer random columns)
@@ -269,7 +270,7 @@ ggsave(here("_figs", "CVOW_PD_PSD.png"), CVOW_PD_PSD, width= 14, height= 10, uni
 
 ```
 
-#pile driving box plot using OL
+## pile driving box plot using OL
 
 ```{r}
 CVOW01_06_hr_OL$platform = "CVOW01 (June- October)"
@@ -310,7 +311,7 @@ ggsave(here("_figs", "CVOW_PD_boxplot.png"), CVOW_PD_boxplot, width= 14, height=
 
 ```
 
-# one week pile driving timeseries
+## one week pile driving timeseries
 
 ```{r}
 #week in JULY timeseries with PD shading
@@ -427,7 +428,7 @@ july_PD_timeseries <- ggplot(join_OL_PD_JULY, aes(x= UTC, y= OL_125, group= plat
 ggsave(here("_figs", "july_PD_timeseries.png"), july_PD_timeseries, width= 14, height= 7, units= "in")
 ```
 
-# monopile distance plot using minute-level OL data
+## monopile distance plot using minute-level OL data
 
 ```{r}
 #load in
