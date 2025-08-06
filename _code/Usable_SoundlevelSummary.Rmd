@@ -77,10 +77,11 @@ CVOW01_OL <- CVOW01_02_hr_OL%>%
   full_join(CVOW01_06_hr_OL)
 CVOW25_OL <- CVOW25_02_hr_OL%>%
   full_join(CVOW25_06_hr_OL)
+```
 
-CVOW_06_OL <- CVOW01_06_hr_OL %>%
-  full_join(CVOW25_06_hr_OL)
+# broadband and PWNVA01
 
+```{r}
 #broadband- CVOW 202402 and 202406
 CVOW_02_bb <- read.csv(here("_data/CVOW_02_bb.csv"))
 CVOW_02_bb <- CVOW_02_bb[-c(1)]
@@ -212,7 +213,7 @@ ggplot(data= CVOW25_02_hr_OL, mapping= aes(x= windMag, y= OL_63))+
 
 ```
 
-#pile driving
+#pile driving- adding in data and making PSD plot
 
 ```{r}
 #the June deployments already have pile driving saved, but if you need the file here ya go (the filtered file is more R friendly and has fewer random columns)
@@ -253,12 +254,253 @@ CVOW_06_HMD_PD <- CVOW_06_HMD_PD %>%
   replace_na(list(pile_drivingActive = "no"))
 
 runSoundscapeExplorer(CVOW_06_HMD_PD)
-plotPSD(CVOW_06_HMD_PD, style="quantile", by="pile_drivingActive", facet="platform", q=0.99)+
+CVOW_PD_PSD<- plotPSD(CVOW_06_HMD_PD, style="quantile", by="pile_drivingActive", facet="platform", q=0.99)+
   scale_color_manual(labels= c("Inactive", "Active"), values= c("#5495CF","#F5AF4d"))+
   scale_fill_manual(values= c("#5495CF","#F5AF4d"))+
   theme_bw()+
-  guides(color= guide_legend(title= "Impact pile driving"))+
-  labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))
+  guides(color= guide_legend(title= "Impact Pile Driving"))+
+  labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
+  theme(axis.text= element_text(size= 12),
+        axis.title= element_text(size= 14),
+        legend.text = element_text(size= 13),
+        legend.title= element_text(size= 13.5),
+        strip.text= element_text(size= 12))
+ggsave(here("_figs", "CVOW_PD_PSD.png"), CVOW_PD_PSD, width= 14, height= 10, units= "in")
 
+```
+
+#pile driving box plot using OL
+
+```{r}
+CVOW01_06_hr_OL$platform = "CVOW01 (June- October)"
+CVOW25_06_hr_OL$platform = "CVOW25 (June- October)"
+
+CVOW_06_OL_PD <- CVOW01_06_hr_OL %>%
+  full_join(CVOW25_06_hr_OL)
+CVOW_06_OL_PD <- CVOW_06_OL_PD %>%
+  replace_na(list(pile_drivingActive = "no"))
+
+get_box_stats_OL <- function(y, upper_limit = max(CVOW_06_OL_PD$OL_125) * 1.15) {
+  return(data.frame(
+    y = 0.95 * upper_limit,
+    label = paste(
+      "Count =", length(y), "\n"
+    )
+  ))
+}
+
+CVOW_PD_boxplot<- ggplot(data = CVOW_06_OL_PD,
+       aes(x= pile_drivingActive, y= OL_125, fill= pile_drivingActive))+
+  stat_boxplot(geom = "errorbar", width = 0.6)+
+  geom_boxplot(width = 0.9)+
+  stat_summary(fun.data = get_box_stats_OL, geom = "text", hjust = 0.5, vjust = 0.5)+
+  labs(x= "Impact Pile Driving",
+       y= expression(paste('SPL'['OL']*' db re: 1 \u00b5PA (125Hz)')))+
+  scale_x_discrete(labels = c("Inactive", "Active"))+
+  scale_fill_manual(values= c("#5495CF","#F5AF4d"))+
+  theme_bw()+
+  facet_wrap(~platform)+
+  theme(axis.title= element_text(size= 12),
+        axis.text= element_text(size= 11),
+        legend.position= "none",
+        strip.text= element_text(size= 12)
+  )
+ggsave(here("_figs", "CVOW_PD_boxplot.png"), CVOW_PD_boxplot, width= 14, height= 7, units= "in")
+
+
+```
+
+# one week pile driving timeseries
+
+```{r}
+#week in JULY timeseries with PD shading
+
+july_10 <- data.frame(
+  xmin= as_datetime(c("2024-07-10 18:25:00")),
+  xmax= as_datetime(c("2024-07-10 19:29:00")),
+  ymin= -Inf,
+  ymax= Inf,
+  fill = c("#e69f0090")
+)
+july_13 <- data.frame(
+  xmin= as_datetime(c("2024-07-13 19:44:00")),
+  xmax= as_datetime(c("2024-07-13 20:56:00")),
+  ymin= -Inf,
+  ymax= Inf,
+  fill = c("#e69f0090")
+)
+july_14 <- data.frame(
+  xmin= as_datetime(c("2024-07-14 18:32:00")),
+  xmax= as_datetime(c("2024-07-14 19:34:00")),
+  ymin= -Inf,
+  ymax= Inf,
+  fill = c("#e69f0090")
+)
+july_15 <- data.frame(
+  xmin= as_datetime(c("2024-07-15 19:15:00")),
+  xmax= as_datetime(c("2024-07-15 20:51:00")),
+  ymin= -Inf,
+  ymax= Inf,
+  fill = c("#e69f0090")
+)
+july_16 <- data.frame(
+  xmin= as_datetime(c("2024-07-16 18:52:00")),
+  xmax= as_datetime(c("2024-07-16 20:20:00")),
+  ymin= -Inf,
+  ymax= Inf,
+  fill = c("#e69f0090")
+)
+july_17 <- data.frame(
+  xmin= as_datetime(c("2024-07-17 15:16:00")),
+  xmax= as_datetime(c("2024-07-17 16:36:00")),
+  ymin= -Inf,
+  ymax= Inf,
+  fill = c("#e69f0090")
+)
+july_19 <- data.frame(
+  xmin= as_datetime(c("2024-07-19 17:39:00")),
+  xmax= as_datetime(c("2024-07-19 18:31:00")),
+  ymin= -Inf,
+  ymax= Inf,
+  fill = c("#e69f0090")
+)
+
+subset_OL_PD_JULY <- seq(ymd_hms("2024-07-10 00:00:00"), ymd_hms("2024-07-20 00:00:00"), by = "1 hour")
+subset_OL_PD_JULY <- data.frame(UTC= subset_OL_PD_JULY)
+join_OL_PD_JULY <- CVOW_06_OL_PD %>%
+  semi_join(subset_OL_PD_JULY, by= join_by(UTC))
+
+july_PD_timeseries <- ggplot(join_OL_PD_JULY, aes(x= UTC, y= OL_125, group= platform, color= platform))+
+  geom_line(aes(x= UTC, y= OL_125), linewidth= .75)+
+  geom_rect(data= july_10, aes(xmin= xmin, xmax= xmax, 
+                               ymin=ymin, ymax= ymax, fill= "Impact Pile Driving"),
+            alpha= 0.2, inherit.aes= FALSE)+
+  geom_rect(data= july_13, aes(xmin= xmin, xmax= xmax, 
+                               ymin=ymin, ymax= ymax, fill= "Impact Pile Driving"),
+            alpha= 0.2, inherit.aes= FALSE)+
+  geom_rect(data= july_14, aes(xmin= xmin, xmax= xmax, 
+                               ymin=ymin, ymax= ymax, fill= "Impact Pile Driving"),
+            alpha= 0.2, inherit.aes= FALSE)+
+  geom_rect(data= july_15, aes(xmin= xmin, xmax= xmax, 
+                               ymin=ymin, ymax= ymax, fill= "Impact Pile Driving"),
+            alpha= 0.2, inherit.aes= FALSE)+
+  geom_rect(data= july_16, aes(xmin= xmin, xmax= xmax, 
+                               ymin=ymin, ymax= ymax, fill= "Impact Pile Driving"),
+            alpha= 0.2, inherit.aes= FALSE)+
+  geom_rect(data= july_17, aes(xmin= xmin, xmax= xmax, 
+                               ymin=ymin, ymax= ymax, fill= "Impact Pile Driving"),
+            alpha= 0.2, inherit.aes= FALSE)+
+  geom_rect(data= july_19, aes(xmin= xmin, xmax= xmax, 
+                               ymin=ymin, ymax= ymax, fill= "Impact Pile Driving"),
+            alpha= 0.2, inherit.aes= FALSE)+
+  theme_bw()+
+  xlab("Date")+
+  ylab(expression(paste('SPL'['OL']*' db re: 1 \u00b5PA (125Hz)')))+
+  scale_color_manual(values= c(
+    "CVOW01 (June- October)" = "#AA3377",
+    "CVOW25 (June- October)" = "#228833")
+  )+
+  theme(axis.text= element_text(size= 12),
+        axis.title= element_text(size= 14),
+        legend.text = element_text(size= 13),
+        legend.title= element_text(size= 14))+
+  scale_x_datetime(date_breaks = "1 day", date_labels= "%b %d", minor_breaks = NULL)+
+  scale_fill_manual(values= c("#F5AF4d"))+
+  guides(fill= guide_legend(title= ""))+
+  guides(color= guide_legend(title = "Platform"))+
+  annotate("text", x= as.POSIXct("2024-07-10 18:00"), y= 90, label= "8.3km", color= "#AA3377", size= 5)+
+  annotate("text", x= as.POSIXct("2024-07-10 18:00"), y= 88, label= "8.8km", color= "#228833", size= 5)+
+  annotate("text", x= as.POSIXct("2024-07-13 18:00"), y= 90, label= "9.7m", color= "#AA3377", size= 5)+
+  annotate("text", x= as.POSIXct("2024-07-13 18:00"), y= 88, label= "6.3km", color= "#228833", size= 5)+
+  annotate("text", x= as.POSIXct("2024-07-14 18:00"), y= 90, label= "10.6km", color= "#AA3377", size= 5)+
+  annotate("text", x= as.POSIXct("2024-07-14 18:00"), y= 88, label= "5.1km", color= "#228833", size= 5)+
+  annotate("text", x= as.POSIXct("2024-07-15 18:00"), y= 90, label= "11.8m", color= "#AA3377", size= 5)+
+  annotate("text", x= as.POSIXct("2024-07-15 18:00"), y= 88, label= "7.1km", color= "#228833", size= 5)+
+  annotate("text", x= as.POSIXct("2024-07-16 17:00"), y= 90, label= "11m", color= "#AA3377", size= 5)+
+  annotate("text", x= as.POSIXct("2024-07-16 17:00"), y= 88, label= "5.7km", color= "#228833", size= 5)+
+  annotate("text", x= as.POSIXct("2024-07-17 15:00"), y= 90, label= "10.3km", color= "#AA3377", size= 5)+
+  annotate("text", x= as.POSIXct("2024-07-17 15:00"), y= 88, label= "7.1m", color= "#228833", size= 5)+
+  annotate("text", x= as.POSIXct("2024-07-19 16:00"), y= 90, label= "9.5km", color= "#AA3377", size= 5)+
+  annotate("text", x= as.POSIXct("2024-07-19 16:00"), y= 88, label= "6.3km", color= "#228833", size= 5)
+
+
+ggsave(here("_figs", "july_PD_timeseries.png"), july_PD_timeseries, width= 14, height= 7, units= "in")
+```
+
+# monopile distance plot using minute-level OL data
+
+```{r}
+#load in
+CVOW01_06_min = read.csv(here("_data/CVOW01_06_OL_minute.csv"), header= TRUE)
+CVOW25_06_min = read.csv(here("_data/CVOW25_06_OL_minute.csv"), header= TRUE)
+CVOW01_06_min <- CVOW01_06_min[-c(1)]
+CVOW25_06_min <- CVOW25_06_min[-c(1)]
+CVOW01_06_min$UTC <- as.POSIXct(CVOW01_06_min$UTC, format = "%m/%d/%Y %H:%M")
+CVOW25_06_min$UTC <- as.POSIXct(CVOW25_06_min$UTC, format = "%m/%d/%Y %H:%M")
+PD_minute = read.csv(here("_data/202406_pile-driving_minute.csv"), header= TRUE)
+PD_minute <- PD_minute %>%
+  rename(UTC = Datetime_UTC) 
+PD_minute$UTC <- as.POSIXct(PD_minute$UTC, format = "%m/%d/%Y %H:%M")
+
+#joins
+CVOW01_06_minPD <- CVOW01_06_min%>%
+  full_join(PD_minute)
+CVOW01_06_minPD <- CVOW01_06_minPD[-c(19)]
+CVOW01_06_minPD <- CVOW01_06_minPD %>%
+  rename(Distance = Distance_CVOW01)
+CVOW01_06_minPD$platform = "CVOW01 (June- October)"
+
+CVOW25_06_minPD <- CVOW25_06_min%>%
+  full_join(PD_minute)
+CVOW25_06_minPD <- CVOW25_06_minPD[-c(18)]
+CVOW25_06_minPD <- CVOW25_06_minPD %>%
+  rename(Distance = Distance_CVOW25)
+CVOW25_06_minPD$platform = "CVOW25 (June- October)"
+
+CVOW_06_minPD <- CVOW01_06_minPD%>%
+  full_join(CVOW25_06_minPD)
+
+CVOW_06_minPD$pile_drivingActive = case_when(CVOW_06_minPD$pile_drivingActive == 1 ~ "yes")
+
+CVOW_06_minPD <- CVOW_06_minPD %>%
+  replace_na(list(pile_drivingActive = "no"))
+
+CVOW_06_minPD = CVOW_06_minPD %>%
+  filter(pile_drivingActive== c("yes"))
+
+#median OL_125 per piling event
+CVOW_minPD_dist_filtered <- CVOW_06_minPD %>%
+  group_by(platform, Monopile, Distance) %>%
+  summarize(med_OL125 = median(OL_125))
+
+#plot
+monopile_dist <- ggplot(CVOW_minPD_dist_filtered, aes(x = Distance, y = med_OL125, group= platform, color= platform))+
+  geom_point() +
+  geom_smooth(method='lm', level= 0.90)+
+  stat_poly_eq(formula = y ~ x, 
+               aes(label = paste(..eq.label.., ..rr.label.., ..p.value.label.., sep = "*`,`~")), 
+               parse = TRUE,
+               label.x = "right",
+               vstep = 0.05,
+               size= 5)+
+  theme_bw()+
+  ylim(100, 160)+
+  labs(x= "Distance from monopile to recorder (km)",
+       y= (expression(paste('Median 125Hz Octave Level SPL (db re 1 \u00b5Pa)'))))+
+  scale_color_manual(values= c(
+    "CVOW01 (June- October)" = "#AA3377",
+    "CVOW25 (June- October)" = "#228833")
+  )+
+  scale_x_continuous(breaks= scales::pretty_breaks(n= 10), minor_breaks= NULL)+
+  guides(color= guide_legend(title = "Platform"))+
+  theme(axis.text= element_text(size= 12),
+        axis.title= element_text(size= 14),
+        legend.text = element_text(size= 13),
+        legend.title= element_text(size= 14),
+        panel.grid.minor = element_blank(),
+        panel.background= element_blank()
+)
+
+ggsave(here("_figs", "monopile_dist.png"), monopile_dist, width= 14, height= 8, units= "in")
 
 ```
