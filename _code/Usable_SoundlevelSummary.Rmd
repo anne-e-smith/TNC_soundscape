@@ -290,13 +290,13 @@ get_box_stats_OL <- function(y, upper_limit = max(CVOW_06_OL_PD$OL_125) * 1.15) 
   ))
 }
 
-CVOW_PD_boxplot<- ggplot(data = CVOW_06_OL_PD,
+CVOW_PD_boxplot <- ggplot(data = CVOW_06_OL_PD,
        aes(x= pile_drivingActive, y= OL_125, fill= pile_drivingActive))+
   stat_boxplot(geom = "errorbar", width = 0.6)+
   geom_boxplot(width = 0.9)+
   stat_summary(fun.data = get_box_stats_OL, geom = "text", hjust = 0.5, vjust = 0.5)+
   labs(x= "Impact Pile Driving",
-       y= expression(paste('SPL'['OL']*' db re: 1 \u00b5PA (125Hz)')))+
+       y= expression(paste("Median 125Hz Octave Level SPL (db re 1 \u00b5Pa)")))+
   scale_x_discrete(labels = c("Inactive", "Active"))+
   scale_fill_manual(values= c("#5495CF","#F5AF4d"))+
   theme_bw()+
@@ -306,6 +306,7 @@ CVOW_PD_boxplot<- ggplot(data = CVOW_06_OL_PD,
         legend.position= "none",
         strip.text= element_text(size= 12)
   )
+
 ggsave(here("_figs", "CVOW_PD_boxplot.png"), CVOW_PD_boxplot, width= 14, height= 7, units= "in")
 
 
@@ -396,7 +397,7 @@ july_PD_timeseries <- ggplot(join_OL_PD_JULY, aes(x= UTC, y= OL_125, group= plat
             alpha= 0.2, inherit.aes= FALSE)+
   theme_bw()+
   xlab("Date")+
-  ylab(expression(paste('SPL'['OL']*' db re: 1 \u00b5PA (125Hz)')))+
+  ylab(expression(paste('Median 125Hz Octave Level SPL (db re 1 \u00b5Pa)')))+
   scale_color_manual(values= c(
     "CVOW01 (June- October)" = "#AA3377",
     "CVOW25 (June- October)" = "#228833")
@@ -423,7 +424,7 @@ july_PD_timeseries <- ggplot(join_OL_PD_JULY, aes(x= UTC, y= OL_125, group= plat
   annotate("text", x= as.POSIXct("2024-07-17 15:00"), y= 88, label= "7.1m", color= "#228833", size= 5)+
   annotate("text", x= as.POSIXct("2024-07-19 16:00"), y= 90, label= "9.5km", color= "#AA3377", size= 5)+
   annotate("text", x= as.POSIXct("2024-07-19 16:00"), y= 88, label= "6.3km", color= "#228833", size= 5)
-
+plot(july_PD_timeseries)
 
 ggsave(here("_figs", "july_PD_timeseries.png"), july_PD_timeseries, width= 14, height= 7, units= "in")
 ```
