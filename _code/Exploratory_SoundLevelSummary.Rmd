@@ -1139,7 +1139,7 @@ print(shapirobyNoPD)
 leveneTest(CVOW_06_OL_PD_noOnly$OL_125, CVOW_06_OL_PD_noOnly$platform)
 
 #failed to pass normality (p-values all < 0.05): kruskal wallis test
-kruskal.test(OL_125 ~ platform, data = CVOW_06_OL_PD_noOnly)
+wilcox.test(OL_125 ~ platform, data = CVOW_06_OL_PD_noOnly)
 boxplot(OL_125~ platform, data = CVOW_06_OL_PD_noOnly, xlab= "Platform", ylab="OL_125")
 
 #significant difference- now post hoc
@@ -1159,7 +1159,7 @@ print(shapirobyYesPD)
 leveneTest(CVOW_06_OL_PD_noOnly$OL_125, CVOW_06_OL_PD_noOnly$platform)
 
 #failed to pass normality (p-values all < 0.05): kruskal wallis test
-kruskal.test(OL_125 ~ platform, data = CVOW_06_OL_PD_yesOnly)
+wilcox.test(OL_125 ~ platform, data = CVOW_06_OL_PD_yesOnly)
 boxplot(OL_125~ platform, data = CVOW_06_OL_PD_yesOnly, xlab= "Platform", ylab="OL_125")
 
 #significant difference- now post hoc

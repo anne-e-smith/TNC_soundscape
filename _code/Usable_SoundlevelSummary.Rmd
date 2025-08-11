@@ -276,6 +276,7 @@ ggsave(here("_figs", "CVOW_PD_PSD.png"), CVOW_PD_PSD, width= 14, height= 10, uni
 CVOW01_06_hr_OL$platform = "CVOW01 (June- October)"
 CVOW25_06_hr_OL$platform = "CVOW25 (June- October)"
 
+
 CVOW_06_OL_PD <- CVOW01_06_hr_OL %>%
   full_join(CVOW25_06_hr_OL)
 CVOW_06_OL_PD <- CVOW_06_OL_PD %>%
@@ -309,6 +310,22 @@ CVOW_PD_boxplot <- ggplot(data = CVOW_06_OL_PD,
 
 ggsave(here("_figs", "CVOW_PD_boxplot.png"), CVOW_PD_boxplot, width= 14, height= 7, units= "in")
 
+#stats 
+
+CVOW01_06_hr_OL <- CVOW01_06_hr_OL %>%
+  replace_na(list(pile_drivingActive = "no"))
+CVOW25_06_hr_OL <- CVOW25_06_hr_OL %>%
+  replace_na(list(pile_drivingActive = "no"))
+
+shapiro_wilk_test_by_PD_25 <- CVOW25_06_hr_OL %>%   #change to 01 or 25
+  group_by(pile_drivingActive) %>%
+  summarise(shapiro_wilk_p_value= shapiro.test(OL_125)$p.value)
+
+print(shapiro_wilk_test_by_PD_25)
+
+leveneTest(CVOW25_06_hr_OL$OL_125, CVOW25_06_hr_OL$pile_drivingActive)
+
+wilcox.test(OL_125~pile_drivingActive, data= CVOW25_06_hr_OL)
 
 ```
 
