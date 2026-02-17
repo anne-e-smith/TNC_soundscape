@@ -82,6 +82,15 @@ CVOW25_OL <- CVOW25_02_hr_OL%>%
 CVOW_06_OL <- CVOW01_06_hr_OL %>%
   full_join(CVOW25_06_hr_OL)
 
+#feb OL files combination
+CVOW_02_hr_OL <- CVOW01_02_hr_OL %>%
+  full_join(CVOW25_02_hr_OL)
+CVOW_02_OL <- CVOW_02_hr_OL[-c(2,3,5, 9:24)]
+
+CVOW_02_OLBB <- CVOW_02_OL %>%
+  full_join(CVOW_02_bb)
+write.csv(CVOW_02_OLBB, here("_data", "CVOW_02_OLBB.csv"))
+
 #broadband- CVOW 202402 and 202406
 CVOW_02_bb <- read.csv(here("_data/CVOW_02_bb.csv"))
 CVOW_02_bb <- CVOW_02_bb[-c(1)]
