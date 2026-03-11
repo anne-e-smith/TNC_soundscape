@@ -523,3 +523,26 @@ monopile_dist <- ggplot(CVOW_minPD_dist_filtered, aes(x = Distance, y = med_OL12
 ggsave(here("_figs", "monopile_dist.png"), monopile_dist, width= 14, height= 8, units= "in")
 
 ```
+
+## loading in data for october 2024 & beyond
+
+```{r}
+CVOW01_202410Folder <- ('//nefscdata/PassiveAcoustics/DETECTOR_OUTPUT/PYTHON_SOUNDSCAPE_PYPAM/Raw/TNC_VA/TNC_VA_202410_CVOW01/NC/')
+CVOW01_202410Files <- list.files(CVOW01_202410Folder, pattern='nc$', full.names=TRUE)
+CVOW01_202410 = loadSoundscapeData(CVOW01_202410Files, timeBin = '1hour')
+#write.csv(CVOW01_202410, here("_data/CVOW01_202410_HMD.csv"))
+
+CVOW25_202410Folder <- ('//nefscdata/PassiveAcoustics/DETECTOR_OUTPUT/PYTHON_SOUNDSCAPE_PYPAM/Raw/TNC_VA/TNC_VA_202410_CVOW25/NC/')
+CVOW25_202410Files <- list.files(CVOW25_202410Folder, pattern='nc$', full.names=TRUE)
+CVOW25_202410 = loadSoundscapeData(CVOW25_202410Files, timeBin = '1hour')
+write.csv(CVOW25_202410, here("_data/CVOW25_202410_HMD.csv"))
+
+CVOW25_202502Folder <- ('//nefscdata/PassiveAcoustics/DETECTOR_OUTPUT/PYTHON_SOUNDSCAPE_PYPAM/Raw/TNC_VA/TNC_VA_202502_CVOW25/NC/')
+CVOW25_202502Files <- list.files(CVOW25_202502Folder, pattern='nc$', full.names=TRUE)
+CVOW25_202502 = loadSoundscapeData(CVOW25_202502Files, timeBin = '1hour')
+write.csv(CVOW25_202502, here("_data/CVOW25_202502_HMD.csv"))
+
+read.csv()
+runSoundscapeExplorer(CVOW25_202410)
+
+```
