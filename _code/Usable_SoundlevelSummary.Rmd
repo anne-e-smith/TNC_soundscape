@@ -92,6 +92,21 @@ CVOW_06_bb <- read.csv(here("_data/CVOW_06_bb.csv"))
 CVOW_06_bb <- CVOW_06_bb[-c(1)]
 CVOW_06_bb$UTC <- as.POSIXct(CVOW_06_bb$UTC, format= "%m/%d/%Y %H", tz = "GMT")
 
+  #MINUTE-LEVEL BROADBAND FOR 202406 DATA
+CVOW01_202406Folder <- (here("//nefscdata/PassiveAcoustics/DETECTOR_OUTPUT/PYTHON_SOUNDSCAPE_PYPAM/Raw/TNC_VA/TNC_VA_202406_CVOW01/NC/"))
+CVOW01_202406Files <- list.files(CVOW01_202406Folder, pattern='nc$', full.names=TRUE)
+CVOW01_202406_minBB = loadSoundscapeData(CVOW01_202406Files)
+CVOW01_202406_minBB <- createOctaveLevel(CVOW01_202406_minBB, type= "broadband", freqRange= c(20, 24000))
+
+CVOW25_202406Folder <- (here("//nefscdata/PassiveAcoustics/DETECTOR_OUTPUT/PYTHON_SOUNDSCAPE_PYPAM/Raw/TNC_VA/TNC_VA_202406_CVOW25/NC/"))
+CVOW25_202406Files <- list.files(CVOW25_202406Folder, pattern='nc$', full.names=TRUE)
+CVOW25_202406_minBB = loadSoundscapeData(CVOW25_202406Files)
+CVOW25_202406_minBB <- createOctaveLevel(CVOW25_202406_minBB, type= "broadband", freqRange= c(20, 24000))
+
+write.csv(CVOW01_202406_minBB, here("_data/CVOW01_202406_minBB.csv"))
+write.csv(CVOW25_202406_minBB, here("_data/CVOW25_202406_minBB.csv"))
+
+
 #PWNVA01 OL file
 PWNVA01_OL <- read.csv(here("_data/pwnva01_hr_OL.csv"))
 PWNVA01_OL <- PWNVA01_OL[-c(1,3)]
@@ -535,14 +550,39 @@ CVOW01_202410 = loadSoundscapeData(CVOW01_202410Files, timeBin = '1hour')
 CVOW25_202410Folder <- ('//nefscdata/PassiveAcoustics/DETECTOR_OUTPUT/PYTHON_SOUNDSCAPE_PYPAM/Raw/TNC_VA/TNC_VA_202410_CVOW25/NC/')
 CVOW25_202410Files <- list.files(CVOW25_202410Folder, pattern='nc$', full.names=TRUE)
 CVOW25_202410 = loadSoundscapeData(CVOW25_202410Files, timeBin = '1hour')
-write.csv(CVOW25_202410, here("_data/CVOW25_202410_HMD.csv"))
+#write.csv(CVOW25_202410, here("_data/CVOW25_202410_HMD.csv"))
 
 CVOW25_202502Folder <- ('//nefscdata/PassiveAcoustics/DETECTOR_OUTPUT/PYTHON_SOUNDSCAPE_PYPAM/Raw/TNC_VA/TNC_VA_202502_CVOW25/NC/')
 CVOW25_202502Files <- list.files(CVOW25_202502Folder, pattern='nc$', full.names=TRUE)
 CVOW25_202502 = loadSoundscapeData(CVOW25_202502Files, timeBin = '1hour')
-write.csv(CVOW25_202502, here("_data/CVOW25_202502_HMD.csv"))
+#write.csv(CVOW25_202502, here("_data/CVOW25_202502_HMD.csv"))
 
-read.csv()
-runSoundscapeExplorer(CVOW25_202410)
+
+#read in saved csv files
+CVOW01_202410 <- read.csv(here("_data/CVOW01_202410_HMD.csv"))
+CVOW25_202410 <- read.csv(here("_data/CVOW25_202410_HMD.csv"))
+CVOW25_202502 <- read.csv(here("_data/CVOW25_202502_HMD.csv"))
+
+CVOW01_202410_BB <- createOctaveLevel(CVOW01_202410, type= "broadband", freqRange= c(20, 24000))
+CVOW01_202410_OL <- createOctaveLevel(CVOW01_202410, type= "ol")
+CVOW01_202410_OLBB <- CVOW01_202410_BB %>%
+  full_join(CVOW01_202410_OL)
+
+write.csv(CVOW01_202410_OLBB, here("_data/CVOW01_202410_OLBB.csv"))
+
+CVOW25_202410_BB <- createOctaveLevel(CVOW25_202410, type= "broadband", freqRange= c(20, 24000))
+CVOW25_202410_OL <- createOctaveLevel(CVOW25_202410, type= "ol")
+CVOW25_202410_OLBB <- CVOW25_202410_BB %>%
+  full_join(CVOW25_202410_OL)
+
+write.csv(CVOW25_202410_OLBB, here("_data/CVOW25_202410_OLBB.csv"))
+
+CVOW25_202502_BB <- createOctaveLevel(CVOW25_202502, type= "broadband", freqRange= c(20, 24000))
+CVOW25_202502_OL <- createOctaveLevel(CVOW25_202502, type= "ol")
+CVOW25_202502_OLBB <- CVOW25_202502_BB %>%
+  full_join(CVOW25_202502_OL)
+
+write.csv(CVOW25_202502_OLBB, here("_data/CVOW25_202502_OLBB.csv"))
+
 
 ```
