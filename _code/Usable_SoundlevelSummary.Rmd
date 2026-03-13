@@ -112,6 +112,14 @@ PWNVA01_OL <- read.csv(here("_data/pwnva01_hr_OL.csv"))
 PWNVA01_OL <- PWNVA01_OL[-c(1,3)]
 PWNVA01_OL$UTC <- as.POSIXct(PWNVA01_OL$UTC, format = "%m/%d/%Y %H", tz = "GMT")
 
+  #PWNVA01 HMD file- to create BB summary
+PWNVA01_HMD <- read.csv(here("_data/pwnva01_HMD_1hour.csv"))
+PWNVA01_BB <- createOctaveLevel(PWNVA01_HMD, type= "broadband", freqRange= c(20, 24000))
+
+PWNVA01_OLBB <- PWNVA01_OL %>%
+  full_join(PWNVA01_BB)
+write.csv(PWNVA01_OLBB, here("_data/PWNVA01_OLBB.csv"))
+
 ```
 
 ## minute level data for pile driving
