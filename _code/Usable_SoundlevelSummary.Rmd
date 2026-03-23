@@ -106,6 +106,30 @@ CVOW25_202406_minBB <- createOctaveLevel(CVOW25_202406_minBB, type= "broadband",
 write.csv(CVOW01_202406_minBB, here("_data/CVOW01_202406_minBB.csv"))
 write.csv(CVOW25_202406_minBB, here("_data/CVOW25_202406_minBB.csv"))
 
+#MINUTE-LEVEL 202402 DATA- broadband and OL summaries
+    #CVOW01#
+CVOW01_202402Folder <- (here("//nefscdata/PassiveAcoustics/DETECTOR_OUTPUT/PYTHON_SOUNDSCAPE_PYPAM/Raw/TNC_VA/TNC_VA_202402_CVOW01/NC/"))
+CVOW01_202402Files <- list.files(CVOW01_202402Folder, pattern='nc$', full.names=TRUE)
+CVOW01_202402_min = loadSoundscapeData(CVOW01_202402Files)
+
+CVOW01_202402_minBB <- createOctaveLevel(CVOW01_202402_min, type= "broadband", freqRange= c(20, 24000))
+CVOW01_202402_minOL <- createOctaveLevel(CVOW01_202402_min, type= "ol")
+CVOW01_202402_min <- CVOW01_202402_minBB %>%
+  full_join(CVOW01_202402_minOL)
+  
+  #CVOW25#
+CVOW25_202402Folder <- (here("//nefscdata/PassiveAcoustics/DETECTOR_OUTPUT/PYTHON_SOUNDSCAPE_PYPAM/Raw/TNC_VA/TNC_VA_202402_CVOW25/NC/"))
+CVOW25_202402Files <- list.files(CVOW25_202402Folder, pattern='nc$', full.names=TRUE)
+CVOW25_202402_min = loadSoundscapeData(CVOW25_202402Files)
+
+CVOW25_202402_minBB <- createOctaveLevel(CVOW25_202402_min, type= "broadband", freqRange= c(20, 24000))
+CVOW25_202402_minOL <- createOctaveLevel(CVOW25_202402_min, type= "ol")
+CVOW25_202402_min <- CVOW25_202402_minBB %>%
+  full_join(CVOW25_202402_minOL)
+
+write.csv(CVOW01_202402_min, here("_data/CVOW01_202402_min.csv"))
+write.csv(CVOW25_202402_min, here("_data/CVOW25_202402_min.csv"))
+
 
 #PWNVA01 OL file
 PWNVA01_OL <- read.csv(here("_data/pwnva01_hr_OL.csv"))
