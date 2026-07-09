@@ -38,10 +38,71 @@ NEFSC_CB02_202405 <- read.csv(here("_data/ICES_data/CB02_202405_hourlyHMD.csv"))
 
 #CVOW01
 TNC_VA_CVOW01_202410 <- read.csv(here("_data/ICES_data/CVOW01_202410_hourlyHMD.csv"))
-TNC_VA_CVOW01_202410 <- read.csv(here("_data/CVOW01_02_HMD.csv"))
+TNC_VA_CVOW01_202402 <- read.csv(here("_data/CVOW01_02_HMD.csv"))
+
+#PWN
+PWNVA01_202404 <- read.csv(here("_data/pwnva01_HMD_1hour.csv"))
+PWNVA01_202404$site <- "PWNVA01"
+
+str_split(PWNVA01_202404$UTC[2]," ", simplify = T)[,1]
+str_split(PWNVA01_202404$UTC[2]," ", simplify = T)[,2]
+PWNVA01_202404 <- PWNVA01_202404 %>%
+  mutate(UTC_date = str_split(UTC," ", simplify = T)[,1]) %>%
+  mutate(UTC_hour =  str_split(UTC," ", simplify = T)[,2]) %>%
+  mutate(UTC_fixed = NA)
+PWNVA01_202404 %>% filter(UTC_hour == "")
+PWNVA01_202404 %>% filter(UTC_hour == "") %>% nrow # 843 rows having missing hour
+# Find empty rows in new columns and fill in 
+for (c in 1:nrow(PWNVA01_202404)) { # for each row
+  if (PWNVA01_202404$UTC_hour[c] == "") { # if the hour column was left empty
+    PWNVA01_202404$UTC_hour[c] <- "00:00:00" # manually add midnight
+  }
+}
+PWNVA01_202404$UTC <- paste(PWNVA01_202404$UTC_date, PWNVA01_202404$UTC_hour, sep = " ")
+PWNVA01_202404$UTC <- as.POSIXct(PWNVA01_202404$UTC_fixed, format = "%Y-%m-%d %H:%M:%S")
 
 
+```
+#PAMscapes: combining all data
+```{r}
+CB02_HMD <- NEFSC_CB02_202306 %>%
+  full_join(NEFSC_CB02_202311) %>%
+  full_join(NEFSC_CB02_202405)
+CB02_HMD$site <- "CB02"
+CB02_HMD$UTC <- as.POSIXct(CB02_HMD$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
 
+CVOW01_HMD <- TNC_VA_CVOW01_202402 %>%
+  full_join(TNC_VA_CVOW01_202410)
+CVOW01_HMD$site <- "CVOW01"
+CVOW01_HMD$UTC <- as.POSIXct(CVOW01_HMD$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
+
+CB02_CVOW_PWN <- CB02_HMD %>%
+  full_join(CVOW01_HMD) %>%
+  full_join(PWNVA01_202404)
+
+
+runSoundscapeExplorer(CB02_CVOW_PWN)
+
+plotPSD(x=CB02_CVOW_PWN, style='quantile', q=0, by='hour', facet='site')+
+  theme_bw()+
+  guides(color= guide_legend(title= "Hour (UTC)"))+
+  labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
+  theme(axis.text= element_text(size= 12),
+        axis.title= element_text(size= 14),
+        legend.text = element_text(size= 13),
+        legend.title= element_text(size= 13.5),
+        strip.text= element_text(size= 12))
+
+
+plotPSD(x=CB02_CVOW_PWN, style='quantile', q=0, by='month', facet='site')+
+   theme_bw()+
+  guides(color= guide_legend(title= "Month"))+
+  labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
+  theme(axis.text= element_text(size= 12),
+        axis.title= element_text(size= 14),
+        legend.text = element_text(size= 13),
+        legend.title= element_text(size= 13.5),
+        strip.text= element_text(size= 12))
 
 
 ```
