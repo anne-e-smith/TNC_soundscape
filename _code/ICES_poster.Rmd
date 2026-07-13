@@ -33,12 +33,26 @@ library(paletteer)
 ```{r}
 #CB02: 202212-202311
 NEFSC_CB02_202306 <- read.csv(here("_data/ICES_data/CB02_202306_hourlyHMD.csv"))
+NEFSC_CB02_202306$UTC <- as.POSIXct(NEFSC_CB02_202306$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
+NEFSC_CB02_202306$site <- "CB02"
 NEFSC_CB02_202311 <- read.csv(here("_data/ICES_data/CB02_202311_hourlyHMD.csv"))
+NEFSC_CB02_202311$UTC <- as.POSIXct(NEFSC_CB02_202311$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
+NEFSC_CB02_202311$site <- "CB02"
 NEFSC_CB02_202405 <- read.csv(here("_data/ICES_data/CB02_202405_hourlyHMD.csv"))
+NEFSC_CB02_202405$UTC <- as.POSIXct(NEFSC_CB02_202405$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
+NEFSC_CB02_202405$site <- "CB02"
+
 
 #CVOW01
 TNC_VA_CVOW01_202410 <- read.csv(here("_data/ICES_data/CVOW01_202410_hourlyHMD.csv"))
+TNC_VA_CVOW01_202410$UTC <- as.POSIXct(TNC_VA_CVOW01_202410$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
+TNC_VA_CVOW01_202410$site <- "CVOW01"
 TNC_VA_CVOW01_202402 <- read.csv(here("_data/CVOW01_02_HMD.csv"))
+TNC_VA_CVOW01_202402$UTC <- as.POSIXct(TNC_VA_CVOW01_202402$UTC, format = "%m/%e/%Y %H:%M", tz = "GMT")
+TNC_VA_CVOW01_202402$site <- "CVOW01"
+TNC_VA_CVOW01_202406 <- read.csv(here("_data/CVOW01_06_HMD.csv"))
+TNC_VA_CVOW01_202406$UTC <- as.POSIXct(TNC_VA_CVOW01_202406$UTC, format = "%m/%e/%Y %H:%M", tz = "GMT")
+TNC_VA_CVOW01_202406$site <- "CVOW01"
 
 #PWN
 PWNVA01_202404 <- read.csv(here("_data/pwnva01_HMD_1hour.csv"))
@@ -59,7 +73,7 @@ for (c in 1:nrow(PWNVA01_202404)) { # for each row
   }
 }
 PWNVA01_202404$UTC <- paste(PWNVA01_202404$UTC_date, PWNVA01_202404$UTC_hour, sep = " ")
-PWNVA01_202404$UTC <- as.POSIXct(PWNVA01_202404$UTC_fixed, format = "%Y-%m-%d %H:%M:%S")
+PWNVA01_202404$UTC <- as.POSIXct(PWNVA01_202404$UTC, format = "%Y-%m-%d %H:%M:%S")
 
 
 ```
@@ -68,20 +82,14 @@ PWNVA01_202404$UTC <- as.POSIXct(PWNVA01_202404$UTC_fixed, format = "%Y-%m-%d %H
 CB02_HMD <- NEFSC_CB02_202306 %>%
   full_join(NEFSC_CB02_202311) %>%
   full_join(NEFSC_CB02_202405)
-CB02_HMD$site <- "CB02"
-CB02_HMD$UTC <- as.POSIXct(CB02_HMD$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
 
 CVOW01_HMD <- TNC_VA_CVOW01_202402 %>%
+  full_join(TNC_VA_CVOW01_202406) %>%
   full_join(TNC_VA_CVOW01_202410)
-CVOW01_HMD$site <- "CVOW01"
-CVOW01_HMD$UTC <- as.POSIXct(CVOW01_HMD$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
 
 CB02_CVOW_PWN <- CB02_HMD %>%
   full_join(CVOW01_HMD) %>%
   full_join(PWNVA01_202404)
-
-
-runSoundscapeExplorer(CB02_CVOW_PWN)
 
 plotPSD(x=CB02_CVOW_PWN, style='quantile', q=0, by='hour', facet='site')+
   theme_bw()+
@@ -103,6 +111,126 @@ plotPSD(x=CB02_CVOW_PWN, style='quantile', q=0, by='month', facet='site')+
         legend.text = element_text(size= 13),
         legend.title= element_text(size= 13.5),
         strip.text= element_text(size= 12))
+
+allSites_LTSA = plotLTSA(x=CB02_CVOW_PWN, facet= 'site', units= expression(paste("dB re 1 \u00b5Pa" ^ "2", "/Hz"))) +
+  facet_grid(factor(site, levels = c( 'CB02', 'CVOW01', 'PWNVA01'))~.)+
+  theme_bw()
+
+plot(allSites_LTSA)
+
+```
+#Before, during, and after PSDs
+```{r}
+#BEFORE####
+Before_data <- NEFSC_CB02_202306 %>%
+  full_join(NEFSC_CB02_202311) %>%
+  full_join(TNC_VA_CVOW01_202402)
+
+plotPSD(x=Before_data, style='quantile', q=0, by='hour', facet='site')+
+  theme_bw()+
+  guides(color= guide_legend(title= "Hour (UTC)"))+
+  labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
+  theme(axis.text= element_text(size= 12),
+        axis.title= element_text(size= 14),
+        legend.text = element_text(size= 13),
+        legend.title= element_text(size= 13.5),
+        strip.text= element_text(size= 12))
+
+plotPSD(x=Before_data, style='quantile', q=0, by='month', facet='site')+
+  theme_bw()+
+  guides(color= guide_legend(title= "Month"))+
+  labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
+  theme(axis.text= element_text(size= 12),
+        axis.title= element_text(size= 14),
+        legend.text = element_text(size= 13),
+        legend.title= element_text(size= 13.5),
+        strip.text= element_text(size= 12))
+
+runSoundscapeExplorer(Before_data)
+
+#DURING####
+During_data <- NEFSC_CB02_202405 %>%
+  full_join(PWNVA01_202404) %>%
+  full_join(TNC_VA_CVOW01_202406)
+
+plotPSD(x=During_data, style='quantile', q=0, by='hour', facet='site')+
+  theme_bw()+
+  guides(color= guide_legend(title= "Hour (UTC)"))+
+  labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
+  theme(axis.text= element_text(size= 12),
+        axis.title= element_text(size= 14),
+        legend.text = element_text(size= 13),
+        legend.title= element_text(size= 13.5),
+        strip.text= element_text(size= 12))
+
+plotPSD(x=During_data, style='quantile', q=0, by='month', facet='site')+
+  theme_bw()+
+  guides(color= guide_legend(title= "Month"))+
+  labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
+  theme(axis.text= element_text(size= 12),
+        axis.title= element_text(size= 14),
+        legend.text = element_text(size= 13),
+        legend.title= element_text(size= 13.5),
+        strip.text= element_text(size= 12))
+
+runSoundscapeExplorer(During_data)
+
+#AFTER####
+After_data <- NEFSC_CB02_202405 %>%
+  full_join(TNC_VA_CVOW01_202410)
+
+plotPSD(x=After_data, style='quantile', q=0, by='hour', facet='site')+
+  theme_bw()+
+  guides(color= guide_legend(title= "Hour (UTC)"))+
+  labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
+  theme(axis.text= element_text(size= 12),
+        axis.title= element_text(size= 14),
+        legend.text = element_text(size= 13),
+        legend.title= element_text(size= 13.5),
+        strip.text= element_text(size= 12))
+
+plotPSD(x=After_data, style='quantile', q=0, by='month', facet='site')+
+  theme_bw()+
+  guides(color= guide_legend(title= "Month"))+
+  labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
+  theme(axis.text= element_text(size= 12),
+        axis.title= element_text(size= 14),
+        legend.text = element_text(size= 13),
+        legend.title= element_text(size= 13.5),
+        strip.text= element_text(size= 12))
+
+runSoundscapeExplorer(After_data)
+
+```
+#Pile driving activity
+```{r}
+#PD_minute = read.csv(here("_data/202406_pile-driving_minute.csv"), header= TRUE)
+#PD_minute <- PD_minute %>%
+#  rename(UTC = Datetime_UTC) 
+#PD_minute$UTC <- as.POSIXct(PD_minute$UTC, format = "%m/%d/%Y %H:%M")
+
+PD_hourly = read.csv(here("_data/202406_pile-driving_hourly.csv"), header= TRUE)
+PD_hourly_filtered <- PD_hourly %>%
+  filter(ManualAnalysis_01== "1")
+
+PD_hourly_filtered <- PD_hourly_filtered[-c(1,3,5,6,8,10,11)]
+PD_hourly_filtered <- PD_hourly_filtered %>%
+  rename(UTC = Datetime_UTC) 
+PD_hourly_filtered$UTC <- as.POSIXct(PD_hourly_filtered$UTC, format = "%m/%d/%Y %H:%M")
+
+During_data <- During_data %>%   #load in and join in section above "During PSDs"
+  left_join(PD_hourly_filtered, by= "UTC")
+During_data$ManualAnalysis_01 = case_when(During_data$ManualAnalysis_01 == 1 ~ "on")
+During_data <- During_data %>%
+  replace_na(list(ManualAnalysis_01 = "off"))
+
+plotPSD(During_data, style="quantile", by="ManualAnalysis_01", facet="site", q=0.99)+
+  scale_color_paletteer_d("nationalparkcolors::Badlands")+
+  scale_fill_paletteer_d("nationalparkcolors::Badlands")+
+  theme_bw()+
+  guides(color= guide_legend(title= "Pile Driving Active"))
+
+runSoundscapeExplorer(During_data)
 
 
 ```
