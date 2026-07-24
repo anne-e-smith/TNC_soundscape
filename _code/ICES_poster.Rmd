@@ -525,22 +525,19 @@ Vineyard_PD <- Vineyard_PD %>%
 
 Vineyard_PD$Start_datetime <- paste(Vineyard_PD$Start_Date, Vineyard_PD$Start_Time, sep = " ")
 Vineyard_PD$End_datetime <- paste(Vineyard_PD$Start_Date, Vineyard_PD$End_Time, sep = " ")
-attr(Vineyard_PD$Start_datetime, "tzone") <- "GMT"
-
 Vineyard_PD$Start_datetime <- as.POSIXct(Vineyard_PD$Start_datetime, format = "%d-%b-%y %H:%M:%S")
-lubridate::with_tz(Vineyard_PD$Start_datetime)
-
-Vineyard_PD$End_datetime <- as.POSIXct(Vineyard_PD$End_datetime, format = "%d-%b-%y %H:%M:%S")
+Vineyard_PD$End_datetime <- as.POSIXct(Vineyard_PD$End_datetime, format = "%d-%b-%y %H:%M:%S", tz= "GMT")
+Vineyard_PD$Start_datetime <- force_tz(Vineyard_PD$Start_datetime, "UTC")
 
 Vineyard_PD <- Vineyard_PD %>%
-  mutate(Start_hour =  hour(Start_datetime)+4) %>%
-  mutate(End_hour =  hour(End_datetime)+4)
+  mutate(Start_hour =  hour(Start_datetime)) %>%
+  mutate(End_hour =  hour(End_datetime))
 
 Vineyard_PD$Start_datetime <- paste(Vineyard_PD$Start_Date, Vineyard_PD$Start_hour, sep = " ")
-Vineyard_PD$Start_datetime <- as.POSIXct(Vineyard_PD$Start_datetime, format = "%m/%d/%Y %H", tz= "GMT")
-Vineyard_PD$End_datetime <- paste(Vineyard_PD$End_Date, Vineyard_PD$End_hour, sep = " ")
-Vineyard_PD$End_datetime <- as.POSIXct(Vineyard_PD$End_datetime, format = "%m/%d/%Y %H", tz= "GMT")
+Vineyard_PD$Start_datetime <- as.POSIXct(Vineyard_PD$Start_datetime, format = "%d-%b-%y %H", tz= "GMT")
+Vineyard_PD$End_datetime <- paste(Vineyard_PD$Start_Date, Vineyard_PD$End_hour, sep = " ")
+Vineyard_PD$End_datetime <- as.POSIXct(Vineyard_PD$End_datetime, format = "%d-%b-%y %H", tz= "GMT")
 
-Vineyard_PD$POS_hours <- "1"
+#NEED TO FIX TIMEZONE ISSUE, STILL IN LOCAL TIME SOMEHOW
 
 ```
