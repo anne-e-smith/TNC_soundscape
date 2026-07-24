@@ -114,12 +114,16 @@ NEFSC_NS03_202309$site <- "NS03"
 
 #COX01
 COX01_202211 <- read.csv(here("_data/ICES_data/COX01_202211_hourlyHMD.csv"))
+COX01_202211$UTC <- as.POSIXct(COX01_202211$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
 COX01_202211$site <- "COX01"
 COX01_202302 <- read.csv(here("_data/ICES_data/COX01_202302_hourlyHMD.csv"))
+COX01_202302$UTC <- as.POSIXct(COX01_202302$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
 COX01_202302$site <- "COX01"
 COX01_202304 <- read.csv(here("_data/ICES_data/COX01_202304_hourlyHMD.csv"))
+COX01_202304$UTC <- as.POSIXct(COX01_202304$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
 COX01_202304$site <- "COX01"
 COX01_202309 <- read.csv(here("_data/ICES_data/COX01_202309_hourlyHMD.csv"))
+COX01_202309$UTC <- as.POSIXct(COX01_202309$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
 COX01_202309$site <- "COX01"
 
 
@@ -433,7 +437,7 @@ plotPSD(x=During_data_PD, style='quantile', q= 0.1, by='pileDriving', facet="sit
   theme_bw()+
   guides(color= guide_legend(title= "Impact Pile Driving"))
 
-#SNE
+#SNE: south fork
 SouthFork_PD <- read.csv(here("_data/ICES_data/South_Fork_PileDriving_Dates_Times.csv"))
 SouthFork_PD<- SouthFork_PD[-c(1,2,3, 8:10)]
 SouthFork_PD= SouthFork_PD[-2,]
@@ -450,7 +454,6 @@ SouthFork_PD <- SouthFork_PD %>%
 
 SouthFork_PD$Start_datetime <- paste(SouthFork_PD$Start_Date, SouthFork_PD$Start_Time, sep = " ")
 SouthFork_PD$End_datetime <- paste(SouthFork_PD$End_Date, SouthFork_PD$End_Time, sep = " ")
-
 SouthFork_PD$Start_datetime <- as.POSIXct(SouthFork_PD$Start_datetime, format = "%m/%d/%Y %H:%M:%S", tz= "GMT")
 SouthFork_PD$End_datetime <- as.POSIXct(SouthFork_PD$End_datetime, format = "%m/%d/%Y %H:%M:%S", tz= "GMT")
 
@@ -458,9 +461,14 @@ SouthFork_PD <- SouthFork_PD %>%
   mutate(Start_hour =  hour(Start_datetime)) %>%
   mutate(End_hour =  hour(End_datetime))
 
+SouthFork_PD$Start_datetime <- paste(SouthFork_PD$Start_Date, SouthFork_PD$Start_hour, sep = " ")
+SouthFork_PD$Start_datetime <- as.POSIXct(SouthFork_PD$Start_datetime, format = "%m/%d/%Y %H", tz= "GMT")
+SouthFork_PD$End_datetime <- paste(SouthFork_PD$End_Date, SouthFork_PD$End_hour, sep = " ")
+SouthFork_PD$End_datetime <- as.POSIXct(SouthFork_PD$End_datetime, format = "%m/%d/%Y %H", tz= "GMT")
+
 SouthFork_PD$POS_hours <- "1"
 
-PD_hours <- function(startDate="06-18-2023 00:00:00", endDate="08-08-2023 23:00:00", 
+PD_hours <- function(startDate="06-18-2023 00:00:00", endDate="08-08-2023 23:00:00", #change per PD event
                          format="%m-%d-%Y %H:%M:%S") {
   out <- seq(as.POSIXct(startDate, format=format), 
              as.POSIXct(endDate, format=format), by="hour")  
@@ -469,14 +477,70 @@ PD_hours <- function(startDate="06-18-2023 00:00:00", endDate="08-08-2023 23:00:
 
 SFPD_hours <- PD_hours(startDate="06-18-2023 00:00:00", endDate="08-08-2023 23:00:00")
 SFPD_hours <- data.frame(UTC= SFPD_hours)
+SFPD_hours$UTC <- as.POSIXct(SFPD_hours$UTC, format = "%m-%d-%Y %H:%M:%S", tz= "GMT")
 
 
-
-SFPD_hours$POS_hours <- sapply(SFPD_hours$UTC, function(time) {
-    matches <- which(time >= SouthFork_PD$Start_datetime & time < SouthFork_PD$End_datetime)
+SFPD_hours$SF_PD <- sapply(SFPD_hours$UTC, function(time) {
+    matches <- which(time >= SouthFork_PD$Start_datetime & time <= SouthFork_PD$End_datetime)
     SouthFork_PD$POS_hours[matches]
 })
 
+SFPD_hours$SF_PD = case_when(SFPD_hours$SF_PD == "character(0)" ~ 0,
+                                 SFPD_hours$SF_PD == 1 ~ 1)
 
+During_data_SNE_PD<- During_data_SNE  %>%
+  full_join(SFPD_hours, join_by(UTC))
+During_data_SNE_PD$SF_PD = case_when(During_data_SNE_PD$SF_PD == 1 ~ "on",
+                                                   During_data_SNE_PD$SF_PD == 2 ~ "off")
+During_data_SNE_PD <- During_data_SNE_PD %>%
+  replace_na(list(SF_PD = "off"))
+
+
+plotPSD(x=During_data_SNE_PD, style='quantile', q= 0.1, by='SF_PD', facet="site")+
+  labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
+  theme(axis.text= element_text(size= 10),
+        axis.title= element_text(size= 14),
+        legend.text = element_text(size= 13),
+        legend.title= element_text(size= 13.5),
+        strip.text= element_text(size= 12))+
+  scale_color_manual(labels= c("Inactive", "Active"), values= c("#5495CF","#F5AF4d"))+
+  scale_fill_manual(values= c("#5495CF","#F5AF4d"))+
+  theme_bw()+
+  guides(color= guide_legend(title= "Impact Pile Driving"))+
+  ggtitle("South Fork Pile Driving")
+
+runSoundscapeExplorer(During_data_SNE_PD)
+
+#SNE: Vineyard wind
+Vineyard_PD <- read.csv(here("_data/ICES_data/Vineyard_Wind_PileDriving_Dates_Times.csv"))
+Vineyard_PD <- Vineyard_PD[-c(1,2,3, 7:9)]
+Vineyard_PD= Vineyard_PD[-2,]
+Vineyard_PD= Vineyard_PD[-1,]
+Vineyard_PD <- Vineyard_PD %>%
+  rename(Start_Date = X.2)
+Vineyard_PD <- Vineyard_PD %>%
+  rename(Start_Time = X.3)
+Vineyard_PD <- Vineyard_PD %>%
+  rename(End_Time = X.4)
+
+Vineyard_PD$Start_datetime <- paste(Vineyard_PD$Start_Date, Vineyard_PD$Start_Time, sep = " ")
+Vineyard_PD$End_datetime <- paste(Vineyard_PD$Start_Date, Vineyard_PD$End_Time, sep = " ")
+attr(Vineyard_PD$Start_datetime, "tzone") <- "GMT"
+
+Vineyard_PD$Start_datetime <- as.POSIXct(Vineyard_PD$Start_datetime, format = "%d-%b-%y %H:%M:%S")
+lubridate::with_tz(Vineyard_PD$Start_datetime)
+
+Vineyard_PD$End_datetime <- as.POSIXct(Vineyard_PD$End_datetime, format = "%d-%b-%y %H:%M:%S")
+
+Vineyard_PD <- Vineyard_PD %>%
+  mutate(Start_hour =  hour(Start_datetime)+4) %>%
+  mutate(End_hour =  hour(End_datetime)+4)
+
+Vineyard_PD$Start_datetime <- paste(Vineyard_PD$Start_Date, Vineyard_PD$Start_hour, sep = " ")
+Vineyard_PD$Start_datetime <- as.POSIXct(Vineyard_PD$Start_datetime, format = "%m/%d/%Y %H", tz= "GMT")
+Vineyard_PD$End_datetime <- paste(Vineyard_PD$End_Date, Vineyard_PD$End_hour, sep = " ")
+Vineyard_PD$End_datetime <- as.POSIXct(Vineyard_PD$End_datetime, format = "%m/%d/%Y %H", tz= "GMT")
+
+Vineyard_PD$POS_hours <- "1"
 
 ```
