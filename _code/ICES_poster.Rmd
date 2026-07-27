@@ -398,7 +398,7 @@ plotPSD(x=During_data_SNE, style='quantile', q=0, by='month', facet='site')+
 #  rename(UTC = Datetime_UTC) 
 #PD_minute$UTC <- as.POSIXct(PD_minute$UTC, format = "%m/%d/%Y %H:%M")
 
-#MID-ATLANTIC
+#MID-ATLANTIC####
 PD_hourly = read.csv(here("_data/202406_pile-driving_hourly.csv"), header= TRUE)
 PD_hourly <- PD_hourly[-c(1,3,5,6,8, 9, 10,11)]
 PD_hourly <- PD_hourly %>%
@@ -437,7 +437,7 @@ plotPSD(x=During_data_PD, style='quantile', q= 0.1, by='pileDriving', facet="sit
   theme_bw()+
   guides(color= guide_legend(title= "Impact Pile Driving"))
 
-#SNE: south fork
+#SNE: south fork####
 SouthFork_PD <- read.csv(here("_data/ICES_data/South_Fork_PileDriving_Dates_Times.csv"))
 SouthFork_PD<- SouthFork_PD[-c(1,2,3, 8:10)]
 SouthFork_PD= SouthFork_PD[-2,]
@@ -495,6 +495,9 @@ During_data_SNE_PD$SF_PD = case_when(During_data_SNE_PD$SF_PD == 1 ~ "on",
 During_data_SNE_PD <- During_data_SNE_PD %>%
   replace_na(list(SF_PD = "off"))
 
+During_data_SNE_PD$site = factor(During_data_SNE_PD$site,
+                                        levels= c('COX01', 'NS08', 'NS03', 'NS05'),
+                                        labels= c('COX01', 'NS08', 'NS03', 'NS05'))
 
 plotPSD(x=During_data_SNE_PD, style='quantile', q= 0.1, by='SF_PD', facet="site")+
   labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
@@ -511,7 +514,7 @@ plotPSD(x=During_data_SNE_PD, style='quantile', q= 0.1, by='SF_PD', facet="site"
 
 runSoundscapeExplorer(During_data_SNE_PD)
 
-#SNE: Vineyard wind
+#SNE: Vineyard wind####
 Vineyard_PD <- read.csv(here("_data/ICES_data/Vineyard_Wind_PileDriving_Dates_Times.csv"))
 Vineyard_PD <- Vineyard_PD[-c(1,2,3, 7:9)]
 Vineyard_PD= Vineyard_PD[-2,]
@@ -526,8 +529,10 @@ Vineyard_PD <- Vineyard_PD %>%
 Vineyard_PD$Start_datetime <- paste(Vineyard_PD$Start_Date, Vineyard_PD$Start_Time, sep = " ")
 Vineyard_PD$End_datetime <- paste(Vineyard_PD$Start_Date, Vineyard_PD$End_Time, sep = " ")
 Vineyard_PD$Start_datetime <- as.POSIXct(Vineyard_PD$Start_datetime, format = "%d-%b-%y %H:%M:%S")
-Vineyard_PD$End_datetime <- as.POSIXct(Vineyard_PD$End_datetime, format = "%d-%b-%y %H:%M:%S", tz= "GMT")
-Vineyard_PD$Start_datetime <- force_tz(Vineyard_PD$Start_datetime, "UTC")
+Vineyard_PD$End_datetime <- as.POSIXct(Vineyard_PD$End_datetime, format = "%d-%b-%y %H:%M:%S")
+Vineyard_PD$Start_datetime <- with_tz(Vineyard_PD$Start_datetime, "GMT")
+Vineyard_PD$End_datetime <- with_tz(Vineyard_PD$End_datetime, "GMT")
+
 
 Vineyard_PD <- Vineyard_PD %>%
   mutate(Start_hour =  hour(Start_datetime)) %>%
@@ -538,6 +543,54 @@ Vineyard_PD$Start_datetime <- as.POSIXct(Vineyard_PD$Start_datetime, format = "%
 Vineyard_PD$End_datetime <- paste(Vineyard_PD$Start_Date, Vineyard_PD$End_hour, sep = " ")
 Vineyard_PD$End_datetime <- as.POSIXct(Vineyard_PD$End_datetime, format = "%d-%b-%y %H", tz= "GMT")
 
-#NEED TO FIX TIMEZONE ISSUE, STILL IN LOCAL TIME SOMEHOW
+Vineyard_PD$POS_hours <- "1"
+
+PD_hours <- function(startDate="06-05-2023 00:00:00", endDate="12-29-2023 23:00:00", #change per PD event
+                         format="%m-%d-%Y %H:%M:%S") {
+  out <- seq(as.POSIXct(startDate, format=format), 
+             as.POSIXct(endDate, format=format), by="hour")  
+  format(out, format)
+}
+
+VYPD_hours <- PD_hours(startDate="06-05-2023 00:00:00", endDate="12-29-2023 23:00:00")
+VYPD_hours <- data.frame(UTC= VYPD_hours)
+VYPD_hours$UTC <- as.POSIXct(VYPD_hours$UTC, format = "%m-%d-%Y %H:%M:%S", tz= "GMT")
+
+
+VYPD_hours$VY_PD <- sapply(VYPD_hours$UTC, function(time) {
+    matches <- which(time >= Vineyard_PD$Start_datetime & time <= Vineyard_PD$End_datetime)
+    Vineyard_PD$POS_hours[matches]
+})
+
+VYPD_hours$VY_PD <- as.character(VYPD_hours$VY_PD)
+VYPD_hours$VY_PD = case_when(VYPD_hours$VY_PD == "character(0)" ~ 0,
+                                 VYPD_hours$VY_PD == 1 ~ 1)
+
+During_data_SNE_PD<- During_data_SNE  %>%
+  full_join(VYPD_hours, join_by(UTC))
+During_data_SNE_PD$VY_PD = case_when(During_data_SNE_PD$VY_PD == 1 ~ "on",
+                                     During_data_SNE_PD$VY_PD == 0 ~ "off")
+During_data_SNE_PD <- During_data_SNE_PD %>%
+  replace_na(list(VY_PD = "off"))
+
+During_data_SNE_PD$site = factor(During_data_SNE_PD$site,
+                                        levels= c('COX01', 'NS08', 'NS03', 'NS05'),
+                                        labels= c('COX01', 'NS08', 'NS03', 'NS05'))
+
+plotPSD(x=During_data_SNE_PD, style='quantile', q= 0.1, by='VY_PD', facet="site")+
+  labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
+  theme(axis.text= element_text(size= 10),
+        axis.title= element_text(size= 14),
+        legend.text = element_text(size= 13),
+        legend.title= element_text(size= 13.5),
+        strip.text= element_text(size= 12))+
+  scale_color_manual(labels= c("Inactive", "Active"), values= c("#5495CF","#F5AF4d"))+
+  scale_fill_manual(values= c("#5495CF","#F5AF4d"))+
+  theme_bw()+
+  guides(color= guide_legend(title= "Impact Pile Driving"))+
+  ggtitle("Vineyard Wind Pile Driving")
+
+#runSoundscapeExplorer(During_data_SNE_PD)
+
 
 ```
