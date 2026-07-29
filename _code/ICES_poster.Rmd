@@ -79,6 +79,7 @@ PWNVA01_202404$UTC <- as.POSIXct(PWNVA01_202404$UTC, format = "%Y-%m-%d %H:%M:%S
 ```
 #Loading in data: SNE
 ```{r}
+#SNE data ####
 #NS08
 NEFSC_NS08_202211 <- read.csv(here("_data/ICES_data/NS08_202211_hourlyHMD.csv"))
 NEFSC_NS08_202211$UTC <- as.POSIXct(NEFSC_NS08_202211$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
@@ -363,11 +364,20 @@ runSoundscapeExplorer(Before_data)
 
 
 #DURING####
+During_data_VY <- NEFSC_NS08_202304 %>%
+  full_join(NEFSC_NS03_202304) %>%
+  full_join(NEFSC_NS05_202304) %>%
+  full_join(COX01_202304) %>%
+  full_join(NEFSC_NS03_202309) %>% #this also includes periods after (January-Feb 2024)
+  full_join(NEFSC_NS05_202309) %>%
+  full_join(NEFSC_NS08_202309) %>%
+  full_join(COX01_202309)
+
 During_data_SNE <- NEFSC_NS08_202304 %>%
   full_join(NEFSC_NS03_202304) %>%
   full_join(NEFSC_NS05_202304) %>%
   full_join(COX01_202304)
-
+  
 During_data_SNE$site = factor(During_data_SNE$site,
                                         levels= c('COX01', 'NS08', 'NS03', 'NS05'),
                                         labels= c('COX01', 'NS08', 'NS03', 'NS05'))
@@ -566,18 +576,18 @@ VYPD_hours$VY_PD <- as.character(VYPD_hours$VY_PD)
 VYPD_hours$VY_PD = case_when(VYPD_hours$VY_PD == "character(0)" ~ 0,
                                  VYPD_hours$VY_PD == 1 ~ 1)
 
-During_data_SNE_PD<- During_data_SNE  %>%
+During_data_VY_PD<- During_data_VY  %>%
   full_join(VYPD_hours, join_by(UTC))
-During_data_SNE_PD$VY_PD = case_when(During_data_SNE_PD$VY_PD == 1 ~ "on",
-                                     During_data_SNE_PD$VY_PD == 0 ~ "off")
-During_data_SNE_PD <- During_data_SNE_PD %>%
+During_data_VY_PD$VY_PD = case_when(During_data_VY_PD$VY_PD == 1 ~ "on",
+                                     During_data_VY_PD$VY_PD == 0 ~ "off")
+During_data_VY_PD <- During_data_VY_PD %>%
   replace_na(list(VY_PD = "off"))
 
-During_data_SNE_PD$site = factor(During_data_SNE_PD$site,
+During_data_VY_PD$site = factor(During_data_VY_PD$site,
                                         levels= c('COX01', 'NS08', 'NS03', 'NS05'),
                                         labels= c('COX01', 'NS08', 'NS03', 'NS05'))
 
-plotPSD(x=During_data_SNE_PD, style='quantile', q= 0.1, by='VY_PD', facet="site")+
+plotPSD(x=During_data_VY_PD, style='quantile', q= 0.1, by='VY_PD', facet="site")+
   labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
   theme(axis.text= element_text(size= 10),
         axis.title= element_text(size= 14),
@@ -590,7 +600,7 @@ plotPSD(x=During_data_SNE_PD, style='quantile', q= 0.1, by='VY_PD', facet="site"
   guides(color= guide_legend(title= "Impact Pile Driving"))+
   ggtitle("Vineyard Wind Pile Driving")
 
-#runSoundscapeExplorer(During_data_SNE_PD)
+runSoundscapeExplorer(During_data_VY_PD)
 
 
 ```
