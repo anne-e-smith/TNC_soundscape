@@ -31,7 +31,7 @@ library(paletteer)
 ```
 #Loading in data: mid-atlantic
 ```{r}
-#CB02: 202212-202311
+#CB02: 202212-202504
 NEFSC_CB02_202306 <- read.csv(here("_data/ICES_data/CB02_202306_hourlyHMD.csv"))
 NEFSC_CB02_202306$UTC <- as.POSIXct(NEFSC_CB02_202306$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
 NEFSC_CB02_202306$site <- "CB02"
@@ -41,6 +41,9 @@ NEFSC_CB02_202311$site <- "CB02"
 NEFSC_CB02_202405 <- read.csv(here("_data/ICES_data/CB02_202405_hourlyHMD.csv"))
 NEFSC_CB02_202405$UTC <- as.POSIXct(NEFSC_CB02_202405$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
 NEFSC_CB02_202405$site <- "CB02"
+NEFSC_CB02_202411 <- read.csv(here("_data/ICES_data/CB02_202411_hourlyHMD.csv"))
+NEFSC_CB02_202411$UTC <- as.POSIXct(NEFSC_CB02_202411$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
+NEFSC_CB02_202411$site <- "CB02"
 
 
 #CVOW01
@@ -77,10 +80,10 @@ PWNVA01_202404$UTC <- as.POSIXct(PWNVA01_202404$UTC, format = "%Y-%m-%d %H:%M:%S
 
 
 #cloud path to CB02
-CB02_202411_Folder <- paste0("Z:/DETECTOR_OUTPUT/PYTHON_SOUNDSCAPE_PYPAM/Raw/NEFSC_VA/NEFSC_VA_202411_CB02_/nc")
-CB02_202411_Files <- list.files(CB02_202411_Folder, pattern='nc$', full.names=TRUE)
-CB02_202411 = loadSoundscapeData(CB02_202411_Files, timeBin= "1hour")
-write_csv(CB02_202411, file= paste0("C:/Users/pam_user/Documents/GitHub/TNC_soundscape/_data/ICES_data/COX01_202211_hourlyHMD.csv"))
+#CB02_202411_Folder <- paste0("Z:/DETECTOR_OUTPUT/PYTHON_SOUNDSCAPE_PYPAM/Raw/NEFSC_VA/NEFSC_VA_202411_CB02_/nc")
+#CB02_202411_Files <- list.files(CB02_202411_Folder, pattern='nc$', full.names=TRUE)
+#CB02_202411 = loadSoundscapeData(CB02_202411_Files, keepQuals= c(1,2), timeBin= "1hour")
+#write_csv(CB02_202411, file= paste0("C:/Users/pam_user/Documents/GitHub/TNC_soundscape/_data/ICES_data/CB02_202411_hourlyHMD.csv"))
 
 ```
 #Loading in data: SNE
@@ -187,7 +190,8 @@ plotLTSA(x=all_SNE, facet= 'site', units= expression(paste("dB re 1 \u00b5Pa" ^ 
 ```{r}
 CB02_HMD <- NEFSC_CB02_202306 %>%
   full_join(NEFSC_CB02_202311) %>%
-  full_join(NEFSC_CB02_202405)
+  full_join(NEFSC_CB02_202405) %>%
+  full_join(NEFSC_CB02_202411)
 
 CVOW01_HMD <- TNC_VA_CVOW01_202402 %>%
   full_join(TNC_VA_CVOW01_202406) %>%
