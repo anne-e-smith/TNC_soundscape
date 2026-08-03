@@ -261,6 +261,10 @@ Before_data <- NEFSC_CB02_202306 %>%
   full_join(NEFSC_CB02_202311) %>%
   full_join(TNC_VA_CVOW01_202402)
 
+Before_data$site = factor(Before_data$site,
+                                        levels= c('CVOW01', 'CB02'),
+                                        labels= c('CVOW01', 'CB02'))
+
 plotPSD(x=Before_data, style='quantile', q=0, by='hour', facet='site')+
   theme_bw()+
   guides(color= guide_legend(title= "Hour (UTC)"))+
@@ -288,6 +292,10 @@ During_data <- NEFSC_CB02_202405 %>%
   full_join(PWNVA01_202404) %>%
   full_join(TNC_VA_CVOW01_202406)
 
+During_data$site = factor(During_data$site,
+                                        levels= c('CVOW01', 'PWNVA01', 'CB02'),
+                                        labels= c('CVOW01', 'PWNVA01', 'CB02'))
+
 plotPSD(x=During_data, style='quantile', q=0, by='hour', facet='site')+
   theme_bw()+
   guides(color= guide_legend(title= "Hour (UTC)"))+
@@ -313,6 +321,10 @@ runSoundscapeExplorer(During_data)
 #AFTER####
 After_data <- TNC_VA_CVOW01_202410 %>%
   full_join(NEFSC_CB02_202411)
+
+After_data$site = factor(After_data$site,
+                                        levels= c('CVOW01', 'CB02'),
+                                        labels= c('CVOW01', 'CB02'))
 
 plotPSD(x=After_data, style='quantile', q=0, by='hour', facet='site')+
   theme_bw()+
@@ -379,8 +391,8 @@ During_data_VY <- NEFSC_NS08_202304 %>%
   full_join(NEFSC_NS03_202304) %>%
   full_join(NEFSC_NS05_202304) %>%
   full_join(COX01_202304) %>%
-  full_join(NEFSC_NS03_202309) %>% #this also includes periods after (January-Feb 2024)
-  full_join(NEFSC_NS05_202309) %>%
+  full_join(NEFSC_NS03_202309) %>% 
+  full_join(NEFSC_NS05_202309) %>% #this also includes periods after (January-Feb 2024)
   full_join(NEFSC_NS08_202309) %>%
   full_join(COX01_202309)
 
@@ -389,10 +401,10 @@ During_data_SNE <- NEFSC_NS08_202304 %>%
   full_join(NEFSC_NS05_202304) %>%
   full_join(COX01_202304)
   
-During_data_SNE$site = factor(During_data_SNE$site,
+During_data_VY$site = factor(During_data_VY$site,
                                         levels= c('COX01', 'NS08', 'NS03', 'NS05'),
                                         labels= c('COX01', 'NS08', 'NS03', 'NS05'))
-plotPSD(x=During_data_SNE, style='quantile', q=0, by='hour', facet='site')+
+plotPSD(x=During_data_VY, style='quantile', q=0, by='hour', facet='site')+
   theme_bw()+
   guides(color= guide_legend(title= "Hour (UTC)"))+
   labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
@@ -402,7 +414,7 @@ plotPSD(x=During_data_SNE, style='quantile', q=0, by='hour', facet='site')+
         legend.title= element_text(size= 13.5),
         strip.text= element_text(size= 12))
 
-plotPSD(x=During_data_SNE, style='quantile', q=0, by='month', facet='site')+
+plotPSD(x=During_data_VY, style='quantile', q=0, by='month', facet='site')+
   theme_bw()+
   guides(color= guide_legend(title= "Month"))+
   labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
@@ -411,6 +423,9 @@ plotPSD(x=During_data_SNE, style='quantile', q=0, by='month', facet='site')+
         legend.text = element_text(size= 13),
         legend.title= element_text(size= 13.5),
         strip.text= element_text(size= 12))
+
+#AFTER####
+After_data_SNE <- 
 ```
 #Pile driving activity
 ```{r}
@@ -445,14 +460,17 @@ During_data_PD$pileDriving = case_when(During_data_PD$pileDriving == 1 ~ "on",
 During_data_PD <- During_data_PD %>%
   replace_na(list(pileDriving = "off"))
 
+During_data_PD$site = factor(During_data_PD$site,
+                                        levels= c('CVOW01', 'PWNVA01', 'CB02'),
+                                        labels= c('CVOW01', 'PWNVA01', 'CB02'))
 
 plotPSD(x=During_data_PD, style='quantile', q= 0.1, by='pileDriving', facet="site", quantileBorder= TRUE)+
    labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
-  theme(axis.text= element_text(size= 10),
+  theme(axis.text= element_text(size= 12),
         axis.title= element_text(size= 14),
-        legend.text = element_text(size= 13),
-        legend.title= element_text(size= 13.5),
-        strip.text= element_text(size= 12))+
+        legend.text = element_text(size= 15),
+        legend.title= element_text(size= 15.5),
+        strip.text= element_text(size= 14))+
   scale_color_manual(labels= c("Inactive", "Active"), values= c("#5495CF","#F5AF4d"))+
   scale_fill_manual(values= c("#5495CF","#F5AF4d"))+
   theme_bw()+
