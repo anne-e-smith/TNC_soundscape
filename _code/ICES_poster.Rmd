@@ -311,7 +311,8 @@ plotPSD(x=During_data, style='quantile', q=0, by='month', facet='site')+
 runSoundscapeExplorer(During_data)
 
 #AFTER####
-After_data <- TNC_VA_CVOW01_202410
+After_data <- TNC_VA_CVOW01_202410 %>%
+  full_join(NEFSC_CB02_202411)
 
 plotPSD(x=After_data, style='quantile', q=0, by='hour', facet='site')+
   theme_bw()+
