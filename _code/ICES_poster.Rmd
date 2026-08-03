@@ -206,18 +206,16 @@ plotLTSA(x=all_SNE, facet= 'site', units= expression(paste("dB re 1 \u00b5Pa" ^ 
 ```
 #PAMscapes: combining all data (mid-atl & SNE)
 ```{r}
-CB02_HMD <- NEFSC_CB02_202306 %>%
+all_atl <- NEFSC_CB02_202306 %>%
   full_join(NEFSC_CB02_202311) %>%
   full_join(NEFSC_CB02_202405) %>%
-  full_join(NEFSC_CB02_202411)
-
-CVOW01_HMD <- TNC_VA_CVOW01_202402 %>%
-  full_join(TNC_VA_CVOW01_202406) %>%
-  full_join(TNC_VA_CVOW01_202410)
-
-CB02_CVOW_PWN <- CB02_HMD %>%
-  full_join(CVOW01_HMD) %>%
+  full_join(NEFSC_CB02_202411) %>%
+  full_join(TNC_VA_CVOW01_202402)%>%
+  full_join(TNC_VA_CVOW01_202406)%>%
+  full_join(TNC_VA_CVOW01_202410)%>%
   full_join(PWNVA01_202404)
+
+runSoundscapeExplorer(NEFSC_CB02_202411)
 
 plotPSD(x=CB02_CVOW_PWN, style='quantile', q=0, by='hour', facet='site')+
   theme_bw()+
@@ -240,11 +238,10 @@ plotPSD(x=CB02_CVOW_PWN, style='quantile', q=0, by='month', facet='site')+
         legend.title= element_text(size= 13.5),
         strip.text= element_text(size= 12))
 
-plotLTSA(x=CB02_CVOW_PWN, facet= 'site', units= expression(paste("dB re 1 \u00b5Pa" ^ "2", "/Hz"))) +
+plotLTSA(x=all_atl, facet= 'site', units= expression(paste("dB re 1 \u00b5Pa" ^ "2", "/Hz"))) +
   facet_grid(factor(site, levels = c('CVOW01', 'PWNVA01', 'CB02'))~.)+
   theme_bw()
 
-plot(allSites_LTSA)
 
 plotLTSA(x=all_SNE, facet= 'site', units= expression(paste("dB re 1 \u00b5Pa" ^ "2", "/Hz"))) +
   facet_grid(factor(site, levels = c('NS08', 'NS03', 'NS05'))~.)+
