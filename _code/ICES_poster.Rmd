@@ -44,7 +44,7 @@ NEFSC_CB02_202405$site <- "CB02"
 NEFSC_CB02_202411 <- read.csv(here("_data/ICES_data/CB02_202411_hourlyHMD.csv"))
 NEFSC_CB02_202411$UTC <- as.POSIXct(NEFSC_CB02_202411$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
 NEFSC_CB02_202411$site <- "CB02"
-
+NEFSC_CB02_202411 <- NEFSC_CB02_202411[-c(2:11)]
 
 #CVOW01
 TNC_VA_CVOW01_202410 <- read.csv(here("_data/ICES_data/CVOW01_202410_hourlyHMD.csv"))
@@ -215,7 +215,7 @@ all_atl <- NEFSC_CB02_202306 %>%
   full_join(TNC_VA_CVOW01_202410)%>%
   full_join(PWNVA01_202404)
 
-runSoundscapeExplorer(NEFSC_CB02_202411)
+#runSoundscapeExplorer(NEFSC_CB02_202411)
 
 plotPSD(x=CB02_CVOW_PWN, style='quantile', q=0, by='hour', facet='site')+
   theme_bw()+
@@ -238,10 +238,11 @@ plotPSD(x=CB02_CVOW_PWN, style='quantile', q=0, by='month', facet='site')+
         legend.title= element_text(size= 13.5),
         strip.text= element_text(size= 12))
 
-plotLTSA(x=all_atl, facet= 'site', units= expression(paste("dB re 1 \u00b5Pa" ^ "2", "/Hz"))) +
+all_atl_LTSA <- plotLTSA(x=all_atl, facet= 'site', units= expression(paste("dB re 1 \u00b5Pa" ^ "2", "/Hz"))) +
   facet_grid(factor(site, levels = c('CVOW01', 'PWNVA01', 'CB02'))~.)+
   theme_bw()
 
+ggsave(here("_figs", "atl_LTSA.png"), all_atl_LTSA, width= 24, height= 14, units= "in")
 
 plotLTSA(x=all_SNE, facet= 'site', units= expression(paste("dB re 1 \u00b5Pa" ^ "2", "/Hz"))) +
   facet_grid(factor(site, levels = c('NS08', 'NS03', 'NS05'))~.)+
