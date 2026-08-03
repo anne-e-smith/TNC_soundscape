@@ -99,6 +99,9 @@ NEFSC_NS08_202304$site <- "NS08"
 NEFSC_NS08_202309 <- read.csv(here("_data/ICES_data/NS08_202309_hourlyHMD.csv"))
 NEFSC_NS08_202309$UTC <- as.POSIXct(NEFSC_NS08_202309$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
 NEFSC_NS08_202309$site <- "NS08"
+NEFSC_NS08_202402 <- read.csv(here("_data/ICES_data/NS08_202402_hourlyHMD.csv"))
+NEFSC_NS08_202402$UTC <- as.POSIXct(NEFSC_NS08_202402$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
+NEFSC_NS08_202402$site <- "NS08"
 
 #NS05
 NEFSC_NS05_202211 <- read.csv(here("_data/ICES_data/NS05_202211_hourlyHMD.csv"))
@@ -110,6 +113,9 @@ NEFSC_NS05_202304$site <- "NS05"
 NEFSC_NS05_202309 <- read.csv(here("_data/ICES_data/NS05_202309_hourlyHMD.csv"))
 NEFSC_NS05_202309$UTC <- as.POSIXct(NEFSC_NS05_202309$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
 NEFSC_NS05_202309$site <- "NS05"
+NEFSC_NS05_202401 <- read.csv(here("_data/ICES_data/NS05_202401_hourlyHMD.csv"))
+NEFSC_NS05_202401$UTC <- as.POSIXct(NEFSC_NS05_202401$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
+NEFSC_NS05_202401$site <- "NS05"
 
 #NS03
 NEFSC_NS03_202211 <- read.csv(here("_data/ICES_data/NS03_202211_hourlyHMD.csv"))
@@ -121,6 +127,9 @@ NEFSC_NS03_202304$site <- "NS03"
 NEFSC_NS03_202309 <- read.csv(here("_data/ICES_data/NS03_202309_hourlyHMD.csv"))
 NEFSC_NS03_202309$UTC <- as.POSIXct(NEFSC_NS03_202309$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
 NEFSC_NS03_202309$site <- "NS03"
+NEFSC_NS03_202402 <- read.csv(here("_data/ICES_data/NS03_202402_hourlyHMD.csv"))
+NEFSC_NS03_202402$UTC <- as.POSIXct(NEFSC_NS03_202402$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
+NEFSC_NS03_202402$site <- "NS03"
 
 #COX01
 COX01_202211 <- read.csv(here("_data/ICES_data/COX01_202211_hourlyHMD.csv"))
@@ -135,7 +144,9 @@ COX01_202304$site <- "COX01"
 COX01_202309 <- read.csv(here("_data/ICES_data/COX01_202309_hourlyHMD.csv"))
 COX01_202309$UTC <- as.POSIXct(COX01_202309$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
 COX01_202309$site <- "COX01"
-
+COX01_202402 <- read.csv(here("_data/ICES_data/COX01_202402_hourlyHMD.csv"))
+COX01_202402$UTC <- as.POSIXct(COX01_202402$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
+COX01_202402$site <- "COX01"
 
 #COX01 data loading####
 COX01_202211_Folder <- paste0("Z:/DETECTOR_OUTPUT/PYTHON_SOUNDSCAPE_PYPAM/Raw/NEFSC_MA-RI/NEFSC_MA-RI_202211_COX01/NC")
@@ -165,21 +176,25 @@ write_csv(COX01_202309, file= paste0("C:/Users/pam_user/Documents/GitHub/TNC_sou
 COX01 <- COX01_202211 %>%
   full_join(COX01_202302) %>%
   full_join(COX01_202304) %>%
-  full_join(COX01_202309)
+  full_join(COX01_202309)%>%
+  full_join(COX01_202402)
 
 
 all_SNE <- NEFSC_NS08_202211 %>%
   full_join(NEFSC_NS08_202304) %>%
   full_join(NEFSC_NS08_202309) %>%
+  full_join(NEFSC_NS08_202402) %>%
   full_join(NEFSC_NS05_202211) %>%
   full_join(NEFSC_NS05_202304) %>%
   full_join(NEFSC_NS05_202309) %>%
+  full_join(NEFSC_NS05_202401) %>%
   full_join(NEFSC_NS03_202211) %>%
   full_join(NEFSC_NS03_202304) %>%
   full_join(NEFSC_NS03_202309) %>%
+  full_join(NEFSC_NS03_202402) %>%
   full_join(COX01)
 
-runSoundscapeExplorer(COX01)
+#runSoundscapeExplorer(COX01)
 
 plotLTSA(x=all_SNE, facet= 'site', units= expression(paste("dB re 1 \u00b5Pa" ^ "2", "/Hz"))) +
   facet_grid(factor(site, levels = c('COX01', 'NS08', 'NS03', 'NS05'))~.)+
@@ -222,8 +237,8 @@ plotPSD(x=CB02_CVOW_PWN, style='quantile', q=0, by='month', facet='site')+
         legend.title= element_text(size= 13.5),
         strip.text= element_text(size= 12))
 
-allSites_LTSA = plotLTSA(x=CB02_CVOW_PWN, facet= 'site', units= expression(paste("dB re 1 \u00b5Pa" ^ "2", "/Hz"))) +
-  facet_grid(factor(site, levels = c( 'CB02', 'CVOW01', 'PWNVA01'))~.)+
+plotLTSA(x=CB02_CVOW_PWN, facet= 'site', units= expression(paste("dB re 1 \u00b5Pa" ^ "2", "/Hz"))) +
+  facet_grid(factor(site, levels = c('CVOW01', 'PWNVA01', 'CB02'))~.)+
   theme_bw()
 
 plot(allSites_LTSA)
@@ -425,7 +440,34 @@ plotPSD(x=During_data_VY, style='quantile', q=0, by='month', facet='site')+
         strip.text= element_text(size= 12))
 
 #AFTER####
-After_data_SNE <- 
+After_data_SNE <- COX01_202402 %>%
+  full_join(NEFSC_NS03_202402) %>%
+  full_join(NEFSC_NS08_202402) %>%
+  full_join(NEFSC_NS05_202401)
+
+After_data_SNE$site = factor(After_data_SNE$site,
+                                        levels= c('COX01', 'NS08', 'NS03', 'NS05'),
+                                        labels= c('COX01', 'NS08', 'NS03', 'NS05'))
+plotPSD(x=After_data_SNE, style='quantile', q=0, by='hour', facet='site')+
+  theme_bw()+
+  guides(color= guide_legend(title= "Hour (UTC)"))+
+  labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
+  theme(axis.text= element_text(size= 12),
+        axis.title= element_text(size= 14),
+        legend.text = element_text(size= 13),
+        legend.title= element_text(size= 13.5),
+        strip.text= element_text(size= 12))
+
+plotPSD(x=After_data_SNE, style='quantile', q=0, by='month', facet='site')+
+  theme_bw()+
+  guides(color= guide_legend(title= "Month"))+
+  labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
+  theme(axis.text= element_text(size= 12),
+        axis.title= element_text(size= 14),
+        legend.text = element_text(size= 13),
+        legend.title= element_text(size= 13.5),
+        strip.text= element_text(size= 12))
+
 ```
 #Pile driving activity
 ```{r}
