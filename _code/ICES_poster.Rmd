@@ -396,19 +396,19 @@ before_during$site = factor(before_during$site,
                                         labels= c('CVOW01', 'CB02'))
 
 
-plotPSD(x=before_during, style='quantile', q= 0.1, by='period', facet="site", quantileBorder= TRUE)+
+before_during = plotPSD(x=before_during, style='quantile', q= 0.1, by='period', facet="site", quantileBorder= TRUE)+
    labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
-  theme(axis.text= element_text(size= 12),
-        axis.title= element_text(size= 14),
-        legend.text = element_text(size= 15),
-        legend.title= element_text(size= 15.5),
-        strip.text= element_text(size= 14))+
+     theme_bw()+
+  theme(axis.text= element_text(size= 20),
+        axis.title= element_text(size= 24),
+        legend.text = element_text(size= 20),
+        legend.title= element_text(size= 24),
+        strip.text= element_text(size= 24))+
   scale_color_manual(labels= c("Before", "During"), values= c("#51127CFF", "#FB8861FF"))+
   scale_fill_manual(values= c("#51127CFF", "#FB8861FF"))+
-  theme_bw()+
   guides(color= guide_legend(title= "Period of Pile Driving"))
 
-
+ggsave(here("_figs", "before_during_mid.png"), before_during, width= 42, height= 32, units= "in")
 
 ```
 #Before, during, and after PSDs: SNE
