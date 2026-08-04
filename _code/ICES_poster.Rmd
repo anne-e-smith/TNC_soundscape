@@ -241,6 +241,7 @@ plotPSD(x=CB02_CVOW_PWN, style='quantile', q=0, by='month', facet='site')+
 all_atl_LTSA <- plotLTSA(x=all_atl, facet= 'site', units= expression(paste("dB re 1 \u00b5Pa" ^ "2", "/Hz"))) +
   facet_grid(factor(site, levels = c('CVOW01', 'PWNVA01', 'CB02'))~.)+
   theme_bw()
+plot(all_atl_LTSA)
 
 ggsave(here("_figs", "atl_LTSA.png"), all_atl_LTSA, width= 24, height= 14, units= "in")
 
@@ -430,7 +431,7 @@ plotPSD(x=During_data_VY, style='quantile', q=0, by='hour', facet='site')+
         legend.title= element_text(size= 13.5),
         strip.text= element_text(size= 12))
 
-plotPSD(x=During_data_VY, style='quantile', q=0, by='month', facet='site')+
+plotPSD(x=During_data_SNE, style='quantile', q=0, by='month', facet='site')+
   theme_bw()+
   guides(color= guide_legend(title= "Month"))+
   labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
