@@ -31,20 +31,27 @@ library(paletteer)
 ```
 #Loading in data: mid-atlantic
 ```{r}
-#CB02: 202212-202504
-NEFSC_CB02_202306 <- read.csv(here("_data/ICES_data/CB02_202306_hourlyHMD.csv"))
-NEFSC_CB02_202306$UTC <- as.POSIXct(NEFSC_CB02_202306$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
-NEFSC_CB02_202306$site <- "CB02"
-NEFSC_CB02_202311 <- read.csv(here("_data/ICES_data/CB02_202311_hourlyHMD.csv"))
-NEFSC_CB02_202311$UTC <- as.POSIXct(NEFSC_CB02_202311$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
-NEFSC_CB02_202311$site <- "CB02"
-NEFSC_CB02_202405 <- read.csv(here("_data/ICES_data/CB02_202405_hourlyHMD.csv"))
-NEFSC_CB02_202405$UTC <- as.POSIXct(NEFSC_CB02_202405$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
-NEFSC_CB02_202405$site <- "CB02"
+
+#CB02: 202206-202411
+CB02_202206_202411 <- read.csv(here("_data/ICES_data/dataCB02_HMD.csv"))
+CB02_202206_202411$UTC <- as.POSIXct(CB02_202206_202411$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
+CB02_202206_202411$site <- "CB02"
+#NEFSC_CB02_202306 <- read.csv(here("_data/ICES_data/CB02_202306_hourlyHMD.csv"))
+#NEFSC_CB02_202306$UTC <- as.POSIXct(NEFSC_CB02_202306$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
+#NEFSC_CB02_202306$site <- "CB02"
+#NEFSC_CB02_202311 <- read.csv(here("_data/ICES_data/CB02_202311_hourlyHMD.csv"))
+#NEFSC_CB02_202311$UTC <- as.POSIXct(NEFSC_CB02_202311$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
+#NEFSC_CB02_202311$site <- "CB02"
+#NEFSC_CB02_202405 <- read.csv(here("_data/ICES_data/CB02_202405_hourlyHMD.csv"))
+#NEFSC_CB02_202405$UTC <- as.POSIXct(NEFSC_CB02_202405$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
+#NEFSC_CB02_202405$site <- "CB02"
 NEFSC_CB02_202411 <- read.csv(here("_data/ICES_data/CB02_202411_hourlyHMD.csv"))
 NEFSC_CB02_202411$UTC <- as.POSIXct(NEFSC_CB02_202411$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
 NEFSC_CB02_202411$site <- "CB02"
 NEFSC_CB02_202411 <- NEFSC_CB02_202411[-c(2:11)]
+
+CB02_202206_202504 <- CB02_202206_202411 %>%
+  full_join(NEFSC_CB02_202411)
 
 #CVOW01
 TNC_VA_CVOW01_202410 <- read.csv(here("_data/ICES_data/CVOW01_202410_hourlyHMD.csv"))
@@ -121,7 +128,12 @@ NEFSC_NS05_202401$UTC <- as.POSIXct(NEFSC_NS05_202401$UTC, format = "%Y-%m-%dT%H
 NEFSC_NS05_202401$site <- "NS05"
 NEFSC_NS05_202401<- NEFSC_NS05_202401[-c(2:11)]
 
-#NS03
+NS05_202211_202407 <- NEFSC_NS05_202211 %>%
+  full_join(NEFSC_NS05_202304) %>%
+  full_join(NEFSC_NS05_202309) %>%
+  full_join(NEFSC_NS05_202401)
+  
+  #NS03
 NEFSC_NS03_202211 <- read.csv(here("_data/ICES_data/NS03_202211_hourlyHMD.csv"))
 NEFSC_NS03_202211$UTC <- as.POSIXct(NEFSC_NS03_202211$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
 NEFSC_NS03_202211$site <- "NS03"
@@ -156,6 +168,12 @@ COX01_202402 <- read.csv(here("_data/ICES_data/COX01_202402_hourlyHMD.csv"))
 COX01_202402$UTC <- as.POSIXct(COX01_202402$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
 COX01_202402$site <- "COX01"
 COX01_202402<- COX01_202402[-c(2:11)]
+
+COX01_202211_202406 <- COX01_202211 %>%
+  full_join(COX01_202302) %>%
+  full_join(COX01_202304) %>%
+  full_join(COX01_202309) %>%
+  full_join(COX01_202402)
 
 #COX01 data loading####
 COX01_202211_Folder <- paste0("Z:/DETECTOR_OUTPUT/PYTHON_SOUNDSCAPE_PYPAM/Raw/NEFSC_MA-RI/NEFSC_MA-RI_202211_COX01/NC")
@@ -282,9 +300,16 @@ plotPSD(x=all_SNE, style='quantile', q=0, by='month', facet='site')+
 ```
 #Before, during, and after PSDs: mid-atlantic
 ```{r}
-#BEFORE####
-Before_data <- NEFSC_CB02_202306 %>%
-  full_join(NEFSC_CB02_202311) %>%
+#BEFORE: 06/2022- 05/21/2024####
+
+CB02_before <- format(seq(ymd_hms("2022-06-10 00:00:00"), ymd_hms("2024-05-21 23:00:00"), by = "1 hour"))
+CB02_beforedf <- data.frame(UTC= CB02_before)
+CB02_beforedf$UTC <- as.POSIXct(CB02_beforedf$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
+CB02_beforedf <- CB02_beforedf %>%
+  left_join(CB02_202206_202504)
+
+
+Before_data <- CB02_beforedf %>%
   full_join(TNC_VA_CVOW01_202402)
 
 Before_data$site = factor(Before_data$site,
@@ -324,9 +349,21 @@ plotPSD(x=Before_data, style='quantile', q=0, by='month', facet='site')+
 runSoundscapeExplorer(Before_data)
 
 #DURING####
-During_data <- NEFSC_CB02_202405 %>%
-#  full_join(PWNVA01_202404) %>%
-  full_join(TNC_VA_CVOW01_202406)
+
+CB02_during <- format(seq(ymd_hms("2024-05-22 00:00:00"), ymd_hms("2024-09-23 23:00:00"), by = "1 hour"))
+CB02_duringdf <- data.frame(UTC= CB02_during)
+CB02_duringdf$UTC <- as.POSIXct(CB02_duringdf$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
+CB02_duringdf <- CB02_duringdf %>%
+  left_join(CB02_202206_202504)
+
+CVOW_during <- format(seq(ymd_hms("2024-05-22 00:00:00"), ymd_hms("2024-09-23 23:00:00"), by = "1 hour"))
+CVOW_duringdf <- data.frame(UTC= CVOW_during)
+CVOW_duringdf$UTC <- as.POSIXct(CVOW_duringdf$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
+CVOW_duringdf <- CVOW_duringdf %>%
+  left_join(TNC_VA_CVOW01_202406)
+
+During_data <- CB02_duringdf %>%
+  full_join(CVOW_duringdf)
 
 During_data$site = factor(During_data$site,
                                         levels= c('CVOW01', 'CB02'),
@@ -364,8 +401,24 @@ plotPSD(x=During_data, style='quantile', q=0, by='month', facet='site')+
 runSoundscapeExplorer(During_data)
 
 #AFTER####
-After_data <- TNC_VA_CVOW01_202410 %>%
-  full_join(NEFSC_CB02_202411)
+TNC_VA_CVOW01_after <- TNC_VA_CVOW01_202406 %>%
+  full_join(TNC_VA_CVOW01_202410)
+
+
+CB02_after <- format(seq(ymd_hms("2024-09-24 00:00:00"), ymd_hms("2025-04-23 23:00:00"), by = "1 hour"))
+CB02_afterdf <- data.frame(UTC= CB02_after)
+CB02_afterdf$UTC <- as.POSIXct(CB02_afterdf$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
+CB02_afterdf <- CB02_afterdf %>%
+  left_join(CB02_202206_202504)
+
+CVOW_after <- format(seq(ymd_hms("2024-09-24 00:00:00"), ymd_hms("2025-04-23 23:00:00"), by = "1 hour"))
+CVOW_afterdf <- data.frame(UTC= CVOW_after)
+CVOW_afterdf$UTC <- as.POSIXct(CVOW_afterdf$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
+CVOW_afterdf <- CVOW_afterdf %>%
+  left_join(TNC_VA_CVOW01_after)
+
+After_data <- CB02_afterdf %>%
+  full_join(CVOW_afterdf)
 
 After_data$site = factor(After_data$site,
                                         levels= c('CVOW01', 'CB02'),
@@ -391,21 +444,26 @@ plotPSD(x=After_data, style='quantile', q=0, by='month', facet='site')+
         legend.title= element_text(size= 13.5),
         strip.text= element_text(size= 12))
 
-runSoundscapeExplorer(After_data)
 
-#Before & during on same PSD
+
+#Before, during. & after on same PSD####
 Before_data$period <- "Before"
 During_data$period <- "During"
+After_data$period <- "After"
 
-before_during <- Before_data %>%
-  full_join(During_data)
+before_during_after <- Before_data %>%
+  full_join(During_data) %>%
+  full_join(After_data)
 
-before_during$site = factor(before_during$site,
+before_during_after$site = factor(before_during_after$site,
                                         levels= c('CVOW01', 'CB02'),
                                         labels= c('CVOW01', 'CB02'))
+before_during_after$period = factor(before_during_after$period ,
+                                        levels= c("Before", "During", "After"),
+                                        labels= c("Before", "During", "After"))
+#runSoundscapeExplorer(before_during_after)
 
-
-before_during = plotPSD(x=before_during, style='quantile',  dbRange = 30:130, q= 0.1, by='period', facet="site", quantileBorder= TRUE)+
+before_during_after = plotPSD(x=before_during_after, style='quantile',  dbRange = 30:130, q= 0.1, by='period', facet="site")+
    labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
      theme_bw()+
    theme(axis.text= element_text(size= 12),
@@ -413,19 +471,35 @@ before_during = plotPSD(x=before_during, style='quantile',  dbRange = 30:130, q=
         legend.text = element_text(size= 13),
         legend.title= element_text(size= 13.5),
         strip.text= element_text(size= 12))+
-  scale_color_manual(labels= c("Before", "During"), values= c("#51127CFF", "#FB8861FF"))+
-  scale_fill_manual(values= c("#51127CFF", "#FB8861FF"))+
+  scale_color_manual(labels= c("Before", "During", "After"), values= c("#51127CFF","#21908CFF", "#FB8861FF"))+
+  scale_fill_manual(values= c("#51127CFF", "#21908CFF", "#FB8861FF"))+
   guides(color= guide_legend(title= "Period of Construction"))
 
+
+
+plot(PSD_before_after)
 ggsave(here("_figs", "before_during_mid.png"), before_during, width= 16, height= 10, units= "in")
 
 ```
 #Before, during, and after PSDs: SNE
 ```{r}
 #BEFORE####
-Before_data_SNE <-NEFSC_NS05_202211 %>%
-  full_join(COX01_202211) %>%
-  full_join(COX01_202302)
+
+NS05_before <- format(seq(ymd_hms("2022-11-10 00:00:00"), ymd_hms("2023-06-05 23:00:00"), by = "1 hour"))
+NS05_beforedf <- data.frame(UTC= NS05_before)
+NS05_beforedf$UTC <- as.POSIXct(NS05_beforedf$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
+NS05_beforedf <- NS05_beforedf %>%
+  left_join(NS05_202211_202407)
+
+COX01_before <- format(seq(ymd_hms("2022-11-10 00:00:00"), ymd_hms("2023-06-05 23:00:00"), by = "1 hour"))
+COX01_beforedf <- data.frame(UTC= COX01_before)
+COX01_beforedf$UTC <- as.POSIXct(COX01_beforedf$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
+COX01_beforedf <- COX01_beforedf %>%
+  left_join(COX01_202211_202406)
+
+
+Before_data_SNE <-NS05_beforedf %>%
+  full_join(COX01_beforedf)
 
 Before_data_SNE$site = factor(Before_data_SNE$site,
                                         levels= c('COX01', 'NS05'),
@@ -465,24 +539,26 @@ runSoundscapeExplorer(Before_data)
 
 
 #DURING####
-During_data_VY <- NEFSC_NS08_202304 %>%
-  full_join(NEFSC_NS03_202304) %>%
-  full_join(NEFSC_NS05_202304) %>%
-  full_join(COX01_202304) %>%
-  full_join(NEFSC_NS03_202309) %>% 
-  full_join(NEFSC_NS05_202309) %>% #this also includes periods after (January-Feb 2024)
-  full_join(NEFSC_NS08_202309) %>%
-  full_join(COX01_202309)
 
-#runSoundscapeExplorer(NEFSC_NS05_202304)
+NS05_during <- format(seq(ymd_hms("2023-06-06 00:00:00"), ymd_hms("2023-12-28 23:00:00"), by = "1 hour"))
+NS05_duringdf <- data.frame(UTC= NS05_during)
+NS05_duringdf$UTC <- as.POSIXct(NS05_duringdf$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
+NS05_duringdf <- NS05_duringdf %>%
+  left_join(NS05_202211_202407)
 
-During_data_SNE <-NEFSC_NS05_202304 %>%
-  full_join(COX01_202304)
-  
+COX01_during <- format(seq(ymd_hms("2023-06-06 00:00:00"), ymd_hms("2023-12-28 23:00:00"), by = "1 hour"))
+COX01_duringdf <- data.frame(UTC= COX01_during)
+COX01_duringdf$UTC <- as.POSIXct(COX01_duringdf$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
+COX01_duringdf <- COX01_duringdf %>%
+  left_join(COX01_202211_202406)
+
+
+During_data_SNE <-NS05_duringdf %>%
+  full_join(COX01_duringdf)
+
 During_data_SNE$site = factor(During_data_SNE$site,
-                                        levels= c('COX01','NS05'),
+                                        levels= c('COX01', 'NS05'),
                                         labels= c('COX01', 'NS05'))
-
 
 plotPSD(x=During_data_SNE, style='quantile', q=0.1, facet='site')+
   theme_bw()+
@@ -514,6 +590,28 @@ plotPSD(x=During_data_SNE, style='quantile', q=0, by='month', facet='site')+
         strip.text= element_text(size= 12))
 
 #AFTER####
+
+NS05_after <- format(seq(ymd_hms("2023-12-29 00:00:00"), ymd_hms("2024-05-10 23:00:00"), by = "1 hour"))
+NS05_afterdf <- data.frame(UTC= NS05_after)
+NS05_afterdf$UTC <- as.POSIXct(NS05_afterdf$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
+NS05_afterdf <- NS05_afterdf %>%
+  left_join(NS05_202211_202407)
+
+COX01_after <- format(seq(ymd_hms("2023-12-29 00:00:00"), ymd_hms("2024-05-10 23:00:00"), by = "1 hour"))
+COX01_afterdf <- data.frame(UTC= COX01_after)
+COX01_afterdf$UTC <- as.POSIXct(COX01_afterdf$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
+COX01_afterdf <- COX01_afterdf %>%
+  left_join(COX01_202211_202406)
+
+
+After_data_SNE <-NS05_afterdf %>%
+  full_join(COX01_afterdf)
+
+After_data_SNE$site = factor(After_data_SNE$site,
+                                        levels= c('COX01', 'NS05'),
+                                        labels= c('COX01', 'NS05'))
+
+
 After_data_SNE <- COX01_202402 %>%
   full_join(NEFSC_NS03_202402) %>%
   full_join(NEFSC_NS08_202402) %>%
@@ -542,43 +640,26 @@ plotPSD(x=After_data_SNE, style='quantile', q=0, by='month', facet='site')+
         legend.title= element_text(size= 13.5),
         strip.text= element_text(size= 12))
 
-#Before & during on same PSD
+#Before & during on same PSD####
+
 Before_data_SNE$period <- "Before"
 During_data_SNE$period <- "During"
+After_data_SNE$period <- "After"
 
-before_during_SNE <- Before_data_SNE %>%
-  full_join(During_data_SNE)
+before_during_after_SNE <- Before_data_SNE %>%
+  full_join(During_data_SNE) %>%
+  full_join(After_data_SNE)
 
-before_during_SNE$site = factor(before_during_SNE$site,
+before_during_after_SNE$site = factor(before_during_after_SNE$site,
                                         levels= c('COX01', 'NS05'),
                                         labels= c('COX01', 'NS05'))
 
-
-plotPSD(x=before_during_SNE, style='quantile', q= 0.1, by='period', facet="site", quantileBorder= TRUE)+
-   labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
-  theme(axis.text= element_text(size= 12),
-        axis.title= element_text(size= 14),
-        legend.text = element_text(size= 15),
-        legend.title= element_text(size= 15.5),
-        strip.text= element_text(size= 14))+
-  scale_color_manual(labels= c("Before", "During"), values= c("#51127CFF", "#FB8861FF"))+
-  scale_fill_manual(values= c("#51127CFF", "#FB8861FF"))+
-  theme_bw()+
-  guides(color= guide_legend(title= "Period of Pile Driving"))
-
-#Before & during on same PSD
-Before_data_SNE$period <- "Before"
-During_data_SNE$period <- "During"
-
-before_during_SNE <- Before_data_SNE %>%
-  full_join(During_data_SNE)
-
-before_during_SNE$site = factor(before_during_SNE$site,
-                                        levels= c('COX01', 'NS05'),
-                                        labels= c('COX01', 'NS05'))
-
-
-before_during_SNE = plotPSD(x=before_during_SNE, style='quantile', dbRange = 30:130, q= 0.1, by='period', facet="site", quantileBorder= TRUE)+
+before_during_after_SNE$period = factor(before_during_after_SNE$period ,
+                                        levels= c("Before", "During", "After"),
+                                        labels= c("Before", "During", "After"))
+#before_during_SNE = 
+  
+  plotPSD(x=before_during_after_SNE, style='quantile', dbRange = 30:130, q= 0.1, by='period', facet="site", quantileBorder= TRUE)+
    labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
      theme_bw()+
    theme(axis.text= element_text(size= 12),
@@ -586,11 +667,12 @@ before_during_SNE = plotPSD(x=before_during_SNE, style='quantile', dbRange = 30:
         legend.text = element_text(size= 13),
         legend.title= element_text(size= 13.5),
         strip.text= element_text(size= 12))+
-  scale_color_manual(labels= c("Before", "During"), values= c("#51127CFF", "#FB8861FF"))+
-  scale_fill_manual(values= c("#51127CFF", "#FB8861FF"))+
+ scale_color_manual(labels= c("Before", "During", "After"), values= c("#51127CFF","#21908CFF", "#FB8861FF"))+
+  scale_fill_manual(values= c("#51127CFF", "#21908CFF", "#FB8861FF"))+
   guides(color= guide_legend(title= "Period of Construction"))
 
 ggsave(here("_figs", "before_during_SNE.png"), before_during_SNE, width= 16, height= 10, units= "in")
+
 ```
 #Pile driving activity
 ```{r}
