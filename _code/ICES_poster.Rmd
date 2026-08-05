@@ -107,15 +107,19 @@ NEFSC_NS08_202402$site <- "NS08"
 NEFSC_NS05_202211 <- read.csv(here("_data/ICES_data/NS05_202211_hourlyHMD.csv"))
 NEFSC_NS05_202211$UTC <- as.POSIXct(NEFSC_NS05_202211$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
 NEFSC_NS05_202211$site <- "NS05"
+NEFSC_NS05_202211<- NEFSC_NS05_202211[-c(2:11)]
 NEFSC_NS05_202304 <- read.csv(here("_data/ICES_data/NS05_202304_hourlyHMD.csv"))
 NEFSC_NS05_202304$UTC <- as.POSIXct(NEFSC_NS05_202304$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
 NEFSC_NS05_202304$site <- "NS05"
+NEFSC_NS05_202304<- NEFSC_NS05_202304[-c(2:11)]
 NEFSC_NS05_202309 <- read.csv(here("_data/ICES_data/NS05_202309_hourlyHMD.csv"))
 NEFSC_NS05_202309$UTC <- as.POSIXct(NEFSC_NS05_202309$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
 NEFSC_NS05_202309$site <- "NS05"
+NEFSC_NS05_202309<- NEFSC_NS05_202309[-c(2:11)]
 NEFSC_NS05_202401 <- read.csv(here("_data/ICES_data/NS05_202401_hourlyHMD.csv"))
 NEFSC_NS05_202401$UTC <- as.POSIXct(NEFSC_NS05_202401$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
 NEFSC_NS05_202401$site <- "NS05"
+NEFSC_NS05_202401<- NEFSC_NS05_202401[-c(2:11)]
 
 #NS03
 NEFSC_NS03_202211 <- read.csv(here("_data/ICES_data/NS03_202211_hourlyHMD.csv"))
@@ -135,18 +139,23 @@ NEFSC_NS03_202402$site <- "NS03"
 COX01_202211 <- read.csv(here("_data/ICES_data/COX01_202211_hourlyHMD.csv"))
 COX01_202211$UTC <- as.POSIXct(COX01_202211$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
 COX01_202211$site <- "COX01"
+COX01_202211<- COX01_202211[-c(2:11)]
 COX01_202302 <- read.csv(here("_data/ICES_data/COX01_202302_hourlyHMD.csv"))
 COX01_202302$UTC <- as.POSIXct(COX01_202302$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
 COX01_202302$site <- "COX01"
+COX01_202302<- COX01_202302[-c(2:11)]
 COX01_202304 <- read.csv(here("_data/ICES_data/COX01_202304_hourlyHMD.csv"))
 COX01_202304$UTC <- as.POSIXct(COX01_202304$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
 COX01_202304$site <- "COX01"
+COX01_202304<- COX01_202304[-c(2:11)]
 COX01_202309 <- read.csv(here("_data/ICES_data/COX01_202309_hourlyHMD.csv"))
 COX01_202309$UTC <- as.POSIXct(COX01_202309$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
 COX01_202309$site <- "COX01"
+COX01_202309<- COX01_202309[-c(2:11)]
 COX01_202402 <- read.csv(here("_data/ICES_data/COX01_202402_hourlyHMD.csv"))
 COX01_202402$UTC <- as.POSIXct(COX01_202402$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
 COX01_202402$site <- "COX01"
+COX01_202402<- COX01_202402[-c(2:11)]
 
 #COX01 data loading####
 COX01_202211_Folder <- paste0("Z:/DETECTOR_OUTPUT/PYTHON_SOUNDSCAPE_PYPAM/Raw/NEFSC_MA-RI/NEFSC_MA-RI_202211_COX01/NC")
@@ -396,19 +405,19 @@ before_during$site = factor(before_during$site,
                                         labels= c('CVOW01', 'CB02'))
 
 
-before_during = plotPSD(x=before_during, style='quantile', q= 0.1, by='period', facet="site", quantileBorder= TRUE)+
+before_during = plotPSD(x=before_during, style='quantile',  dbRange = 30:130, q= 0.1, by='period', facet="site", quantileBorder= TRUE)+
    labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
      theme_bw()+
-  theme(axis.text= element_text(size= 20),
-        axis.title= element_text(size= 24),
-        legend.text = element_text(size= 20),
-        legend.title= element_text(size= 24),
-        strip.text= element_text(size= 24))+
+   theme(axis.text= element_text(size= 12),
+        axis.title= element_text(size= 14),
+        legend.text = element_text(size= 13),
+        legend.title= element_text(size= 13.5),
+        strip.text= element_text(size= 12))+
   scale_color_manual(labels= c("Before", "During"), values= c("#51127CFF", "#FB8861FF"))+
   scale_fill_manual(values= c("#51127CFF", "#FB8861FF"))+
-  guides(color= guide_legend(title= "Period of Pile Driving"))
+  guides(color= guide_legend(title= "Period of Construction"))
 
-ggsave(here("_figs", "before_during_mid.png"), before_during, width= 42, height= 32, units= "in")
+ggsave(here("_figs", "before_during_mid.png"), before_during, width= 16, height= 10, units= "in")
 
 ```
 #Before, during, and after PSDs: SNE
@@ -419,8 +428,8 @@ Before_data_SNE <-NEFSC_NS05_202211 %>%
   full_join(COX01_202302)
 
 Before_data_SNE$site = factor(Before_data_SNE$site,
-                                        levels= c('COX01', 'NS08', 'NS03', 'NS05'),
-                                        labels= c('COX01', 'NS08', 'NS03', 'NS05'))
+                                        levels= c('COX01', 'NS05'),
+                                        labels= c('COX01', 'NS05'))
 
 plotPSD(x=Before_data_SNE, style='quantile', q=0.1, facet='site')+
   theme_bw()+
@@ -465,7 +474,8 @@ During_data_VY <- NEFSC_NS08_202304 %>%
   full_join(NEFSC_NS08_202309) %>%
   full_join(COX01_202309)
 
-runSoundscapeExplorer(NEFSC_NS05_202304)
+#runSoundscapeExplorer(NEFSC_NS05_202304)
+
 During_data_SNE <-NEFSC_NS05_202304 %>%
   full_join(COX01_202304)
   
@@ -556,6 +566,31 @@ plotPSD(x=before_during_SNE, style='quantile', q= 0.1, by='period', facet="site"
   theme_bw()+
   guides(color= guide_legend(title= "Period of Pile Driving"))
 
+#Before & during on same PSD
+Before_data_SNE$period <- "Before"
+During_data_SNE$period <- "During"
+
+before_during_SNE <- Before_data_SNE %>%
+  full_join(During_data_SNE)
+
+before_during_SNE$site = factor(before_during_SNE$site,
+                                        levels= c('COX01', 'NS05'),
+                                        labels= c('COX01', 'NS05'))
+
+
+before_during_SNE = plotPSD(x=before_during_SNE, style='quantile', dbRange = 30:130, q= 0.1, by='period', facet="site", quantileBorder= TRUE)+
+   labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
+     theme_bw()+
+   theme(axis.text= element_text(size= 12),
+        axis.title= element_text(size= 14),
+        legend.text = element_text(size= 13),
+        legend.title= element_text(size= 13.5),
+        strip.text= element_text(size= 12))+
+  scale_color_manual(labels= c("Before", "During"), values= c("#51127CFF", "#FB8861FF"))+
+  scale_fill_manual(values= c("#51127CFF", "#FB8861FF"))+
+  guides(color= guide_legend(title= "Period of Construction"))
+
+ggsave(here("_figs", "before_during_SNE.png"), before_during_SNE, width= 16, height= 10, units= "in")
 ```
 #Pile driving activity
 ```{r}
@@ -594,17 +629,19 @@ During_data_PD$site = factor(During_data_PD$site,
                                         levels= c('CVOW01', 'CB02'),
                                         labels= c('CVOW01','CB02'))
 
-plotPSD(x=During_data_PD, style='quantile', q= 0.1, by='pileDriving', facet="site", quantileBorder= TRUE)+
+PD_mid= plotPSD(x=During_data_PD, style='quantile',dbRange = 30:130, q= 0.1, by='pileDriving', facet="site", quantileBorder= TRUE)+
    labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
-  theme(axis.text= element_text(size= 12),
+ theme(axis.text= element_text(size= 12),
         axis.title= element_text(size= 14),
-        legend.text = element_text(size= 15),
-        legend.title= element_text(size= 15.5),
-        strip.text= element_text(size= 14))+
+        legend.text = element_text(size= 13),
+        legend.title= element_text(size= 13.5),
+        strip.text= element_text(size= 12))+
   scale_color_manual(labels= c("Inactive", "Active"), values= c("#5495CF","#F5AF4d"))+
   scale_fill_manual(values= c("#5495CF","#F5AF4d"))+
   theme_bw()+
   guides(color= guide_legend(title= "Impact Pile Driving"))
+
+ggsave(here("_figs", "PD_mid.png"), PD_mid, width= 16, height= 10, units= "in")
 
 #SNE: south fork####
 SouthFork_PD <- read.csv(here("_data/ICES_data/South_Fork_PileDriving_Dates_Times.csv"))
@@ -668,9 +705,9 @@ During_data_SNE_PD$site = factor(During_data_SNE_PD$site,
                                         levels= c('COX01', 'NS05'),
                                         labels= c('COX01', 'NS05'))
 
-plotPSD(x=During_data_SNE_PD, style='quantile', q= 0.1, by='SF_PD', facet="site")+
+PD_SNE = plotPSD(x=During_data_SNE_PD, style='quantile', dbRange = 30:130, q= 0.1, by='SF_PD', facet="site")+
   labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
-  theme(axis.text= element_text(size= 10),
+  theme(axis.text= element_text(size= 12),
         axis.title= element_text(size= 14),
         legend.text = element_text(size= 13),
         legend.title= element_text(size= 13.5),
@@ -681,7 +718,10 @@ plotPSD(x=During_data_SNE_PD, style='quantile', q= 0.1, by='SF_PD', facet="site"
   guides(color= guide_legend(title= "Impact Pile Driving"))+
   ggtitle("South Fork Pile Driving")
 
-runSoundscapeExplorer(During_data_SNE_PD)
+ggsave(here("_figs", "PD_SNE.png"), PD_SNE, width= 16, height= 10, units= "in")
+
+
+#runSoundscapeExplorer(During_data_SNE_PD)
 
 #SNE: Vineyard wind####
 Vineyard_PD <- read.csv(here("_data/ICES_data/Vineyard_Wind_PileDriving_Dates_Times.csv"))
