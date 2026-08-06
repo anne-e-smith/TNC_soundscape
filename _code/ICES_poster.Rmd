@@ -591,13 +591,13 @@ plotPSD(x=During_data_SNE, style='quantile', q=0, by='month', facet='site')+
 
 #AFTER####
 
-NS05_after <- format(seq(ymd_hms("2023-12-29 00:00:00"), ymd_hms("2024-05-10 23:00:00"), by = "1 hour"))
+NS05_after <- format(seq(ymd_hms("2023-12-29 00:00:00"), ymd_hms("2024-05-09 23:00:00"), by = "1 hour"))
 NS05_afterdf <- data.frame(UTC= NS05_after)
 NS05_afterdf$UTC <- as.POSIXct(NS05_afterdf$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
 NS05_afterdf <- NS05_afterdf %>%
   left_join(NS05_202211_202407)
 
-COX01_after <- format(seq(ymd_hms("2023-12-29 00:00:00"), ymd_hms("2024-05-10 23:00:00"), by = "1 hour"))
+COX01_after <- format(seq(ymd_hms("2023-12-29 00:00:00"), ymd_hms("2024-05-09 23:00:00"), by = "1 hour"))
 COX01_afterdf <- data.frame(UTC= COX01_after)
 COX01_afterdf$UTC <- as.POSIXct(COX01_afterdf$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
 COX01_afterdf <- COX01_afterdf %>%
@@ -709,7 +709,10 @@ all_BDA$period = factor(all_BDA$period ,
                                         levels= c("Before", "During", "After"),
                                         labels= c("Before", "During", "After"))
 
- allSite_BDA = plotPSD(x=all_BDA, style='quantile', dbRange = 30:130, q= 0.1, by='period', facet="site", quantileBorder= TRUE)+
+plotPSD(x=all_BDA, style='quantile', dbRange = 30:130, q= 0.1, by='period', facet="site", quantileBorder= TRUE, referenceLevel = 'Before')
+
+
+plotPSD(x=all_BDA, style='quantile', dbRange = 30:130, q= 0.1, by='period', facet="site", quantileBorder= TRUE, referenceLevel = 'Before')+
    labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
      theme_bw()+
    theme(axis.text= element_text(size= 12),
@@ -721,9 +724,11 @@ all_BDA$period = factor(all_BDA$period ,
   scale_fill_manual(values= c("#51127CFF", "#21908CFF", "#FB8861FF"))+
   guides(color= guide_legend(title= "Period of Construction"))
  
+ plot(allSite_BDA)
 ggsave(here("_figs", "allSite_BDA.png"), allSite_BDA, width= 16, height= 10, units= "in")
 
 
+runSoundscapeExplorer(all_BDA)
 ```
 #Pile driving activity
 ```{r}
