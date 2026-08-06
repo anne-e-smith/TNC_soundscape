@@ -669,9 +669,31 @@ before_during_after_SNE$period = factor(before_during_after_SNE$period ,
         strip.text= element_text(size= 12))+
  scale_color_manual(labels= c("Before", "During", "After"), values= c("#51127CFF","#21908CFF", "#FB8861FF"))+
   scale_fill_manual(values= c("#51127CFF", "#21908CFF", "#FB8861FF"))+
-  guides(color= guide_legend(title= "Period of Construction"))
+  guides(color= guide_legend(title= "Period of Construction"))+
+    ggtitle("South Fork & VYW- 'during' is 6/19-8/7/2023")
 
 ggsave(here("_figs", "before_during_SNE.png"), before_during_SNE, width= 16, height= 10, units= "in")
+
+
+#testing SF vs VYW during periods of PD####
+NS05_during <- format(seq(ymd_hms("2023-06-19 00:00:00"), ymd_hms("2023-08-07 23:00:00"), by = "1 hour"))
+NS05_duringdf <- data.frame(UTC= NS05_during)
+NS05_duringdf$UTC <- as.POSIXct(NS05_duringdf$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
+NS05_duringdf <- NS05_duringdf %>%
+  left_join(NS05_202211_202407)
+
+COX01_during <- format(seq(ymd_hms("2023-06-19 00:00:00"), ymd_hms("2023-08-07 23:00:00"), by = "1 hour"))
+COX01_duringdf <- data.frame(UTC= COX01_during)
+COX01_duringdf$UTC <- as.POSIXct(COX01_duringdf$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
+COX01_duringdf <- COX01_duringdf %>%
+  left_join(COX01_202211_202406)
+
+During_data_SNE <-NS05_duringdf %>%
+  full_join(COX01_duringdf)
+
+During_data_SNE$site = factor(During_data_SNE$site,
+                                        levels= c('COX01', 'NS05'),
+                                        labels= c('COX01', 'NS05'))
 
 ```
 #Pile driving activity
