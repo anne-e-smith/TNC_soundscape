@@ -696,6 +696,35 @@ During_data_SNE$site = factor(During_data_SNE$site,
                                         labels= c('COX01', 'NS05'))
 
 ```
+#combining plots- 4 paneled figure before, during, after construction
+```{r}
+all_BDA <- before_during_after %>%
+  full_join(before_during_after_SNE)
+
+all_BDA$site = factor(all_BDA$site,
+                                        levels= c('COX01', 'NS05', 'CVOW01', 'CB02'),
+                                        labels= c('SNE A','SNE B', 'Mid-Atl A', 'Mid-Atl B'))
+
+all_BDA$period = factor(all_BDA$period ,
+                                        levels= c("Before", "During", "After"),
+                                        labels= c("Before", "During", "After"))
+
+ allSite_BDA = plotPSD(x=all_BDA, style='quantile', dbRange = 30:130, q= 0.1, by='period', facet="site", quantileBorder= TRUE)+
+   labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
+     theme_bw()+
+   theme(axis.text= element_text(size= 12),
+        axis.title= element_text(size= 14),
+        legend.text = element_text(size= 13),
+        legend.title= element_text(size= 13.5),
+        strip.text= element_text(size= 12))+
+ scale_color_manual(labels= c("Before", "During", "After"), values= c("#51127CFF","#21908CFF", "#FB8861FF"))+
+  scale_fill_manual(values= c("#51127CFF", "#21908CFF", "#FB8861FF"))+
+  guides(color= guide_legend(title= "Period of Construction"))
+ 
+ggsave(here("_figs", "allSite_BDA.png"), allSite_BDA, width= 16, height= 10, units= "in")
+
+
+```
 #Pile driving activity
 ```{r}
 #PD_minute = read.csv(here("_data/202406_pile-driving_minute.csv"), header= TRUE)
@@ -745,6 +774,7 @@ PD_mid= plotPSD(x=During_data_PD, style='quantile',dbRange = 30:130, q= 0.1, by=
   theme_bw()+
   guides(color= guide_legend(title= "Impact Pile Driving"))
 
+plot(PD_mid)
 ggsave(here("_figs", "PD_mid.png"), PD_mid, width= 16, height= 10, units= "in")
 
 #SNE: south fork####
@@ -798,6 +828,9 @@ SFPD_hours$SF_PD <- sapply(SFPD_hours$UTC, function(time) {
 SFPD_hours$SF_PD = case_when(SFPD_hours$SF_PD == "character(0)" ~ 0,
                                  SFPD_hours$SF_PD == 1 ~ 1)
 
+SFPD_hours$WEA <- "South Fork"
+colnames(SFPD_hours)[2] <- "PD"
+
 During_data_SNE_PD<- During_data_SNE  %>%
   full_join(SFPD_hours, join_by(UTC))
 During_data_SNE_PD$SF_PD = case_when(During_data_SNE_PD$SF_PD == 1 ~ "on",
@@ -822,6 +855,7 @@ PD_SNE = plotPSD(x=During_data_SNE_PD, style='quantile', dbRange = 30:130, q= 0.
   guides(color= guide_legend(title= "Impact Pile Driving"))+
   ggtitle("South Fork Pile Driving")
 
+plot(PD_SNE)
 ggsave(here("_figs", "PD_SNE.png"), PD_SNE, width= 16, height= 10, units= "in")
 
 
@@ -878,6 +912,8 @@ VYPD_hours$VY_PD <- sapply(VYPD_hours$UTC, function(time) {
 VYPD_hours$VY_PD <- as.character(VYPD_hours$VY_PD)
 VYPD_hours$VY_PD = case_when(VYPD_hours$VY_PD == "character(0)" ~ 0,
                                  VYPD_hours$VY_PD == 1 ~ 1)
+VYPD_hours$WEA <- "Vineyard Wind"
+colnames(VYPD_hours)[2] <- "PD"
 
 During_data_VY_PD<- During_data_VY  %>%
   full_join(VYPD_hours, join_by(UTC))
@@ -904,6 +940,56 @@ plotPSD(x=During_data_VY_PD, style='quantile', q= 0.1, by='VY_PD', facet="site")
   ggtitle("Vineyard Wind Pile Driving")
 
 runSoundscapeExplorer(During_data_VY_PD)
+
+
+#All ####
+
+SNE_PD_hours <- SFPD_hours %>% #get both of these from the groups above, don't join with 'during' data until here
+  full_join(VYPD_hours)
+
+During_data_SNE_PD<- During_data_SNE  %>%
+  full_join(SNE_PD_hours, join_by(UTC))
+During_data_SNE_PD$PD = case_when(During_data_SNE_PD$PD == 1 ~ "on",
+                                     During_data_SNE_PD$PD == 0 ~ "off")
+During_data_SNE_PD <- During_data_SNE_PD %>%
+  replace_na(list(PD = "off"))
+
+During_data_SNE_PD$site = factor(During_data_SNE_PD$site,
+                                        levels= c('COX01', 'NS05'),
+                                        labels= c('COX01','NS05'))
+colnames(During_data_SNE_PD)[2164] <- "pileDriving"
+
+#looking at difference btwn SF and VY at COX01 only####
+COX01_during_PD <- COX01_duringdf %>%
+  full_join(SNE_PD_hours)
+COX01_during_PD$PD = case_when(COX01_during_PD$PD == 1 ~ "on",
+                                     COX01_during_PD$PD == 0 ~ "off")
+COX01_during_PD <-COX01_during_PD %>%
+  replace_na(list(PD = "off"))
+runSoundscapeExplorer(COX01_during_PD)
+
+
+#combining with mid-Atl####
+all_during_PD <- During_data_PD %>%
+  full_join(During_data_SNE_PD)
+
+all_during_PD$site = factor(all_during_PD$site,
+                                        levels= c('COX01', 'NS05', 'CVOW01', 'CB02'),
+                                        labels= c('SNE A','SNE B', 'Mid-Atl A', 'Mid-Atl B'))
+
+allSite_PD <- plotPSD(x=all_during_PD, style='quantile', q= 0.1, by='pileDriving', facet="site")+
+  labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
+ theme(axis.text= element_text(size= 12),
+        axis.title= element_text(size= 14),
+        legend.text = element_text(size= 13),
+        legend.title= element_text(size= 13.5),
+        strip.text= element_text(size= 12))+
+  scale_color_manual(labels= c("Inactive", "Active"), values= c("#5495CF","#F5AF4d"))+
+  scale_fill_manual(values= c("#5495CF","#F5AF4d"))+
+  theme_bw()+
+  guides(color= guide_legend(title= "Impact Pile Driving"))
+
+ggsave(here("_figs", "allSite_PD.png"), allSite_PD, width= 16, height= 10, units= "in")
 
 
 ```
