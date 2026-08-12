@@ -688,23 +688,51 @@ plotPSD(x=During_data_SNE, style='quantile', q=0, by='month', facet='site')+
 
 #AFTER####
 
-NS05_after <- format(seq(ymd_hms("2023-12-29 00:00:00"), ymd_hms("2024-05-09 23:00:00"), by = "1 hour"))
-NS05_afterdf <- data.frame(UTC= NS05_after)
-NS05_afterdf$UTC <- as.POSIXct(NS05_afterdf$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
-NS05_afterdf <- NS05_afterdf %>%
+NS05_after_1 <- format(seq(ymd_hms("2023-12-29 00:00:00"), ymd_hms("2024-05-09 23:00:00"), by = "1 hour"))
+NS05_after_1df <- data.frame(UTC= NS05_after_1)
+NS05_after_1df$UTC <- as.POSIXct(NS05_after_1df$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
+NS05_after_1df$after <- "first"
+NS05_after_2 <- format(seq(ymd_hms("2024-10-22 00:00:00"), ymd_hms("2025-04-30 23:00:00"), by = "1 hour"))
+NS05_after_2df <- data.frame(UTC= NS05_after_2)
+NS05_after_2df$UTC <- as.POSIXct(NS05_after_2df$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
+NS05_after_2df$after <- "second"
+NS05_after_3 <- format(seq(ymd_hms("2025-08-15 00:00:00"), ymd_hms("2026-03-11 23:00:00"), by = "1 hour"))
+NS05_after_3df <- data.frame(UTC= NS05_after_3)
+NS05_after_3df$UTC <- as.POSIXct(NS05_after_3df$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
+NS05_after_3df$after <- "third"
+
+NS05_after_123df <- NS05_after_1df %>%
+  full_join(NS05_after_2df) %>%
+  full_join(NS05_after_3df)
+
+NS05_after_123df <- NS05_after_123df %>%
   left_join(NS05_202211_202603)
 
-COX01_after <- format(seq(ymd_hms("2023-12-29 00:00:00"), ymd_hms("2024-05-09 23:00:00"), by = "1 hour"))
-COX01_afterdf <- data.frame(UTC= COX01_after)
-COX01_afterdf$UTC <- as.POSIXct(COX01_afterdf$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
-COX01_afterdf <- COX01_afterdf %>%
+COX01_after_1 <- format(seq(ymd_hms("2023-12-29 00:00:00"), ymd_hms("2024-05-09 23:00:00"), by = "1 hour"))
+COX01_after_1df <- data.frame(UTC= COX01_after_1)
+COX01_after_1df$UTC <- as.POSIXct(COX01_after_1df$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
+COX01_after_1df$after <- "first"
+COX01_after_2 <- format(seq(ymd_hms("2024-10-22 00:00:00"), ymd_hms("2025-04-30 23:00:00"), by = "1 hour"))
+COX01_after_2df <- data.frame(UTC= COX01_after_2)
+COX01_after_2df$UTC <- as.POSIXct(COX01_after_2df$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
+COX01_after_2df$after <- "second"
+COX01_after_3 <- format(seq(ymd_hms("2025-08-15 00:00:00"), ymd_hms("2026-03-24 23:00:00"), by = "1 hour"))
+COX01_after_3df <- data.frame(UTC= COX01_after_3)
+COX01_after_3df$UTC <- as.POSIXct(COX01_after_3df$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
+COX01_after_3df$after <- "third"
+
+COX01_after_123df <- COX01_after_1df %>%
+  full_join(COX01_after_2df) %>%
+  full_join(COX01_after_3df)
+
+COX01_after_123df <- COX01_after_123df %>%
   left_join(COX01_202211_202603)
 
 #COX01_afterdf$period <- "After"
 #NS05_afterdf$period <- "After"
 
-After_data_SNE <-NS05_afterdf %>%
-  full_join(COX01_afterdf)
+After_data_SNE <-NS05_after_123df %>%
+  full_join(COX01_after_123df)
 
 After_data_SNE$site = factor(After_data_SNE$site,
                                         levels= c('COX01', 'NS05'),
@@ -728,10 +756,11 @@ plotPSD(x=After_data_SNE, style='quantile', q=0, by='hour', facet='site')+
         legend.text = element_text(size= 13),
         legend.title= element_text(size= 13.5),
         strip.text= element_text(size= 12))
+runSoundscapeExplorer(After_data_SNE)
 
-plotPSD(x=After_data_SNE, style='quantile', q=0, by='month', facet='site')+
+plotPSD(x=After_data_SNE, style='quantile', q=0, by= 'after', referenceLevel= 'first',  facet='site')+
   theme_bw()+
-  guides(color= guide_legend(title= "Month"))+
+  guides(color= guide_legend(title= "Year after contruction periods"))+
   labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
   theme(axis.text= element_text(size= 12),
         axis.title= element_text(size= 14),
@@ -817,7 +846,20 @@ COX01_BDA$period = factor(COX01_BDA$period ,
                                         labels= c("Before", "During", "After"))
 
 
-plotPSD(x=COX01_BDA, style='quantile', q= 0.1, by='period', referenceLevel = 'Before',  quantileBorder= TRUE)
+#plotPSD(x=COX01_BDA, style='quantile', q= 0.1, by='period', referenceLevel = 'Before',  quantileBorder= TRUE)
+
+plotPSD(x=all_BDA, style='quantile', q= 0.1, by='period', facet="site", quantileBorder= TRUE, lwd=1.5, borderLwd=.5, alpha= 0.05)+
+   labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
+     theme_bw()+
+   theme(axis.text= element_text(size= 12),
+        axis.title= element_text(size= 14),
+        legend.text = element_text(size= 13),
+        legend.title= element_text(size= 13.5),
+        strip.text= element_text(size= 12))+
+ scale_color_manual(labels= c("Before", "During", "After"), values= c("#51127CFF","#21908CFF", "#FB8861FF"))+
+  scale_fill_manual(values= c("#51127CFF", "#21908CFF", "#FB8861FF"))+
+  guides(color= guide_legend(title= "Pile Driving Season"))
+
 
 
 plotPSD(x=all_BDA, style='quantile', q= 0.1, by='period', referenceLevel= 'Before', facet="site", quantileBorder= TRUE, lwd=1.5, borderLwd=.5, alpha= 0.05)+
@@ -1129,5 +1171,14 @@ CVOW_PD_boxplot <- ggplot(data = CVOW_06_OL_PD,
         axis.text= element_text(size= 11),
         legend.position= "none",
         strip.text= element_text(size= 12))
+
+```
+#Octave bands and box plots
+```{r}
+all_BDA_OL <- createOctaveLevel(all_BDA, type= 'ol')
+
+
+
+
 
 ```
