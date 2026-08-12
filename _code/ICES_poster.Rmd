@@ -201,6 +201,38 @@ COX01_202402_Files <- list.files(COX01_202402_Folder, pattern='nc$', full.names=
 COX01_202402 = loadSoundscapeData(COX01_202402_Files, timeBin= "1hour")
 write_csv(COX01_202402, file= paste0("C:/Users/pam_user/Documents/GitHub/TNC_soundscape/_data/ICES_data/COX01_202402_hourlyHMD.csv"))
 
+COX01_202407_Folder <- paste0("Z:/DETECTOR_OUTPUT/PYTHON_SOUNDSCAPE_PYPAM/Raw/NEFSC_MA-RI/NEFSC_MA-RI_202407_COX01_/NC")
+COX01_202407_Files <- list.files(COX01_202407_Folder, pattern='nc$', full.names=TRUE)
+COX01_202407 = loadSoundscapeData(COX01_202407_Files, timeBin= "1hour", keepQuals= c(1,2))
+write_csv(COX01_202407, file= paste0("C:/Users/pam_user/Documents/GitHub/TNC_soundscape/_data/ICES_data/COX01_202407_hourlyHMD.csv"))
+
+COX01_202412_Folder <- paste0("Z:/DETECTOR_OUTPUT/PYTHON_SOUNDSCAPE_PYPAM/Raw/NEFSC_MA-RI/NEFSC_MA-RI_202412_COX01_/NC")
+COX01_202412_Files <- list.files(COX01_202412_Folder, pattern='nc$', full.names=TRUE)
+COX01_202412 = loadSoundscapeData(COX01_202412_Files, timeBin= "1hour", keepQuals= c(1,2))
+write_csv(COX01_202412, file= paste0("C:/Users/pam_user/Documents/GitHub/TNC_soundscape/_data/ICES_data/COX01_202412_hourlyHMD.csv"))
+
+COX01_202510_Folder <- paste0("Z:/DETECTOR_OUTPUT/PYTHON_SOUNDSCAPE_PYPAM/Raw/NEFSC_MA-RI/NEFSC_MA-RI_202510_COX01_/NC")
+COX01_202510_Files <- list.files(COX01_202510_Folder, pattern='nc$', full.names=TRUE)
+COX01_202510 = loadSoundscapeData(COX01_202510_Files, timeBin= "1hour", keepQuals= c(1,2))
+write_csv(COX01_202510, file= paste0("C:/Users/pam_user/Documents/GitHub/TNC_soundscape/_data/ICES_data/COX01_202510_hourlyHMD.csv"))
+
+#NS05 data loading####
+
+NS05_202412_Folder <- paste0("Z:/DETECTOR_OUTPUT/PYTHON_SOUNDSCAPE_PYPAM/Raw/NEFSC_MA-RI/NEFSC_MA-RI_202412_NS05_/NC")
+NS05_202412_Files <- list.files(NS05_202412_Folder, pattern='nc$', full.names=TRUE)
+NS05_202412 = loadSoundscapeData(NS05_202412_Files, timeBin= "1hour", keepQuals= c(1,2))
+write_csv(NS05_202412, file= paste0("C:/Users/pam_user/Documents/GitHub/TNC_soundscape/_data/ICES_data/NS05_202412_hourlyHMD.csv"))
+
+NS05_202505_Folder <- paste0("Z:/DETECTOR_OUTPUT/PYTHON_SOUNDSCAPE_PYPAM/Raw/NEFSC_MA-RI/NEFSC_MA-RI_202505_NS05_/NC")
+NS05_202505_Files <- list.files(NS05_202505_Folder, pattern='nc$', full.names=TRUE)
+NS05_202505 = loadSoundscapeData(NS05_202505_Files, timeBin= "1hour", keepQuals= c(1,2))
+write_csv(NS05_202505, file= paste0("C:/Users/pam_user/Documents/GitHub/TNC_soundscape/_data/ICES_data/NS05_202505_hourlyHMD.csv"))
+
+NS05_202510_Folder <- paste0("Z:/DETECTOR_OUTPUT/PYTHON_SOUNDSCAPE_PYPAM/Raw/NEFSC_MA-RI/NEFSC_MA-RI_202510_NS05_/NC")
+NS05_202510_Files <- list.files(NS05_202510_Folder, pattern='nc$', full.names=TRUE)
+NS05_202510 = loadSoundscapeData(NS05_202510_Files, timeBin= "1hour", keepQuals= c(1,2))
+write_csv(NS05_202510, file= paste0("C:/Users/pam_user/Documents/GitHub/TNC_soundscape/_data/ICES_data/NS05_202510_hourlyHMD.csv"))
+
 #joining data####
 
 COX01 <- COX01_202211 %>%
