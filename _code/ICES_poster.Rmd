@@ -1073,6 +1073,6 @@ CVOW_PD_boxplot <- ggplot(data = CVOW_06_OL_PD,
   theme(axis.title= element_text(size= 12),
         axis.text= element_text(size= 11),
         legend.position= "none",
-        strip.text= element_text(size= 12)
+        strip.text= element_text(size= 12))
 
 ```
