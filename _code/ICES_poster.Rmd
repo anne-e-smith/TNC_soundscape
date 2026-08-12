@@ -31,7 +31,7 @@ library(paletteer)
 ```
 #Loading in data: mid-atlantic
 ```{r}
-
+#CB02 & CVOW####
 #CB02: 202206-202411
 CB02_202206_202411 <- read.csv(here("_data/ICES_data/dataCB02_HMD.csv"))
 CB02_202206_202411$UTC <- as.POSIXct(CB02_202206_202411$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
@@ -64,7 +64,7 @@ TNC_VA_CVOW01_202406 <- read.csv(here("_data/CVOW01_06_HMD.csv"))
 TNC_VA_CVOW01_202406$UTC <- as.POSIXct(TNC_VA_CVOW01_202406$UTC, format = "%m/%e/%Y %H:%M", tz = "GMT")
 TNC_VA_CVOW01_202406$site <- "CVOW01"
 
-#PWN
+#PWN####
 PWNVA01_202404 <- read.csv(here("_data/pwnva01_HMD_1hour.csv"))
 PWNVA01_202404$site <- "PWNVA01"
 
@@ -86,7 +86,7 @@ PWNVA01_202404$UTC <- paste(PWNVA01_202404$UTC_date, PWNVA01_202404$UTC_hour, se
 PWNVA01_202404$UTC <- as.POSIXct(PWNVA01_202404$UTC, format = "%Y-%m-%d %H:%M:%S", tz= "GMT")
 
 
-#cloud path to CB02
+#cloud path to CB02####
 #CB02_202411_Folder <- paste0("Z:/DETECTOR_OUTPUT/PYTHON_SOUNDSCAPE_PYPAM/Raw/NEFSC_VA/NEFSC_VA_202411_CB02_/nc")
 #CB02_202411_Files <- list.files(CB02_202411_Folder, pattern='nc$', full.names=TRUE)
 #CB02_202411 = loadSoundscapeData(CB02_202411_Files, keepQuals= c(1,2), timeBin= "1hour")
@@ -96,20 +96,6 @@ PWNVA01_202404$UTC <- as.POSIXct(PWNVA01_202404$UTC, format = "%Y-%m-%d %H:%M:%S
 #Loading in data: SNE
 ```{r}
 #SNE data ####
-#NS08
-NEFSC_NS08_202211 <- read.csv(here("_data/ICES_data/NS08_202211_hourlyHMD.csv"))
-NEFSC_NS08_202211$UTC <- as.POSIXct(NEFSC_NS08_202211$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
-NEFSC_NS08_202211$site <- "NS08"
-NEFSC_NS08_202304 <- read.csv(here("_data/ICES_data/NS08_202304_hourlyHMD.csv"))
-NEFSC_NS08_202304$UTC <- as.POSIXct(NEFSC_NS08_202304$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
-NEFSC_NS08_202304$site <- "NS08"
-NEFSC_NS08_202309 <- read.csv(here("_data/ICES_data/NS08_202309_hourlyHMD.csv"))
-NEFSC_NS08_202309$UTC <- as.POSIXct(NEFSC_NS08_202309$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
-NEFSC_NS08_202309$site <- "NS08"
-NEFSC_NS08_202402 <- read.csv(here("_data/ICES_data/NS08_202402_hourlyHMD.csv"))
-NEFSC_NS08_202402$UTC <- as.POSIXct(NEFSC_NS08_202402$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
-NEFSC_NS08_202402$site <- "NS08"
-
 #NS05
 NEFSC_NS05_202211 <- read.csv(here("_data/ICES_data/NS05_202211_hourlyHMD.csv"))
 NEFSC_NS05_202211$UTC <- as.POSIXct(NEFSC_NS05_202211$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
@@ -127,25 +113,27 @@ NEFSC_NS05_202401 <- read.csv(here("_data/ICES_data/NS05_202401_hourlyHMD.csv"))
 NEFSC_NS05_202401$UTC <- as.POSIXct(NEFSC_NS05_202401$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
 NEFSC_NS05_202401$site <- "NS05"
 NEFSC_NS05_202401<- NEFSC_NS05_202401[-c(2:11)]
+NEFSC_NS05_202412 <- read.csv(here("_data/ICES_data/NS05_202412_hourlyHMD.csv"))
+NEFSC_NS05_202412$UTC <- as.POSIXct(NEFSC_NS05_202412$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
+NEFSC_NS05_202412$site <- "NS05"
+NEFSC_NS05_202412<- NEFSC_NS05_202412[-c(2:11)]
+NEFSC_NS05_202505 <- read.csv(here("_data/ICES_data/NS05_202505_hourlyHMD.csv"))
+NEFSC_NS05_202505$UTC <- as.POSIXct(NEFSC_NS05_202505$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
+NEFSC_NS05_202505$site <- "NS05"
+NEFSC_NS05_202505<- NEFSC_NS05_202505[-c(2:11)]
+NEFSC_NS05_202510 <- read.csv(here("_data/ICES_data/NS05_202510_hourlyHMD.csv"))
+NEFSC_NS05_202510$UTC <- as.POSIXct(NEFSC_NS05_202510$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
+NEFSC_NS05_202510$site <- "NS05"
+NEFSC_NS05_202510<- NEFSC_NS05_202510[-c(2:11)]
 
-NS05_202211_202407 <- NEFSC_NS05_202211 %>%
+
+NS05_202211_202603 <- NEFSC_NS05_202211 %>%
   full_join(NEFSC_NS05_202304) %>%
   full_join(NEFSC_NS05_202309) %>%
-  full_join(NEFSC_NS05_202401)
-  
-  #NS03
-NEFSC_NS03_202211 <- read.csv(here("_data/ICES_data/NS03_202211_hourlyHMD.csv"))
-NEFSC_NS03_202211$UTC <- as.POSIXct(NEFSC_NS03_202211$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
-NEFSC_NS03_202211$site <- "NS03"
-NEFSC_NS03_202304 <- read.csv(here("_data/ICES_data/NS03_202304_hourlyHMD.csv"))
-NEFSC_NS03_202304$UTC <- as.POSIXct(NEFSC_NS03_202304$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
-NEFSC_NS03_202304$site <- "NS03"
-NEFSC_NS03_202309 <- read.csv(here("_data/ICES_data/NS03_202309_hourlyHMD.csv"))
-NEFSC_NS03_202309$UTC <- as.POSIXct(NEFSC_NS03_202309$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
-NEFSC_NS03_202309$site <- "NS03"
-NEFSC_NS03_202402 <- read.csv(here("_data/ICES_data/NS03_202402_hourlyHMD.csv"))
-NEFSC_NS03_202402$UTC <- as.POSIXct(NEFSC_NS03_202402$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
-NEFSC_NS03_202402$site <- "NS03"
+  full_join(NEFSC_NS05_202401) %>%
+  full_join(NEFSC_NS05_202412) %>%
+  full_join(NEFSC_NS05_202505) %>%
+  full_join(NEFSC_NS05_202510)
 
 #COX01
 COX01_202211 <- read.csv(here("_data/ICES_data/COX01_202211_hourlyHMD.csv"))
@@ -168,13 +156,56 @@ COX01_202402 <- read.csv(here("_data/ICES_data/COX01_202402_hourlyHMD.csv"))
 COX01_202402$UTC <- as.POSIXct(COX01_202402$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
 COX01_202402$site <- "COX01"
 COX01_202402<- COX01_202402[-c(2:11)]
+COX01_202407 <- read.csv(here("_data/ICES_data/COX01_202407_hourlyHMD.csv"))
+COX01_202407$UTC <- as.POSIXct(COX01_202407$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
+COX01_202407$site <- "COX01"
+COX01_202407<- COX01_202407[-c(2:11)]
+COX01_202412 <- read.csv(here("_data/ICES_data/COX01_202412_hourlyHMD.csv"))
+COX01_202412$UTC <- as.POSIXct(COX01_202412$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
+COX01_202412$site <- "COX01"
+COX01_202412<- COX01_202412[-c(2:11)]
+COX01_202510 <- read.csv(here("_data/ICES_data/COX01_202510_hourlyHMD.csv"))
+COX01_202510$UTC <- as.POSIXct(COX01_202510$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
+COX01_202510$site <- "COX01"
+COX01_202510<- COX01_202510[-c(2:11)]
 
-COX01_202211_202406 <- COX01_202211 %>%
+COX01_202211_202603<- COX01_202211 %>%
   full_join(COX01_202302) %>%
   full_join(COX01_202304) %>%
   full_join(COX01_202309) %>%
-  full_join(COX01_202402)
+  full_join(COX01_202402) %>%
+  full_join(COX01_202407) %>%
+  full_join(COX01_202412) %>%
+  full_join(COX01_202510)
+  
 
+#other NS sites####
+ #NS08
+NEFSC_NS08_202211 <- read.csv(here("_data/ICES_data/NS08_202211_hourlyHMD.csv"))
+NEFSC_NS08_202211$UTC <- as.POSIXct(NEFSC_NS08_202211$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
+NEFSC_NS08_202211$site <- "NS08"
+NEFSC_NS08_202304 <- read.csv(here("_data/ICES_data/NS08_202304_hourlyHMD.csv"))
+NEFSC_NS08_202304$UTC <- as.POSIXct(NEFSC_NS08_202304$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
+NEFSC_NS08_202304$site <- "NS08"
+NEFSC_NS08_202309 <- read.csv(here("_data/ICES_data/NS08_202309_hourlyHMD.csv"))
+NEFSC_NS08_202309$UTC <- as.POSIXct(NEFSC_NS08_202309$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
+NEFSC_NS08_202309$site <- "NS08"
+NEFSC_NS08_202402 <- read.csv(here("_data/ICES_data/NS08_202402_hourlyHMD.csv"))
+NEFSC_NS08_202402$UTC <- as.POSIXct(NEFSC_NS08_202402$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
+NEFSC_NS08_202402$site <- "NS08" 
+  #NS03
+NEFSC_NS03_202211 <- read.csv(here("_data/ICES_data/NS03_202211_hourlyHMD.csv"))
+NEFSC_NS03_202211$UTC <- as.POSIXct(NEFSC_NS03_202211$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
+NEFSC_NS03_202211$site <- "NS03"
+NEFSC_NS03_202304 <- read.csv(here("_data/ICES_data/NS03_202304_hourlyHMD.csv"))
+NEFSC_NS03_202304$UTC <- as.POSIXct(NEFSC_NS03_202304$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
+NEFSC_NS03_202304$site <- "NS03"
+NEFSC_NS03_202309 <- read.csv(here("_data/ICES_data/NS03_202309_hourlyHMD.csv"))
+NEFSC_NS03_202309$UTC <- as.POSIXct(NEFSC_NS03_202309$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
+NEFSC_NS03_202309$site <- "NS03"
+NEFSC_NS03_202402 <- read.csv(here("_data/ICES_data/NS03_202402_hourlyHMD.csv"))
+NEFSC_NS03_202402$UTC <- as.POSIXct(NEFSC_NS03_202402$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
+NEFSC_NS03_202402$site <- "NS03"
 #COX01 data loading####
 COX01_202211_Folder <- paste0("Z:/DETECTOR_OUTPUT/PYTHON_SOUNDSCAPE_PYPAM/Raw/NEFSC_MA-RI/NEFSC_MA-RI_202211_COX01/NC")
 COX01_202211_Files <- list.files(COX01_202211_Folder, pattern='nc$', full.names=TRUE)
@@ -527,13 +558,13 @@ NS05_before <- format(seq(ymd_hms("2022-11-10 00:00:00"), ymd_hms("2023-06-05 23
 NS05_beforedf <- data.frame(UTC= NS05_before)
 NS05_beforedf$UTC <- as.POSIXct(NS05_beforedf$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
 NS05_beforedf <- NS05_beforedf %>%
-  left_join(NS05_202211_202407)
+  left_join(NS05_202211_202603)
 
 COX01_before <- format(seq(ymd_hms("2022-11-10 00:00:00"), ymd_hms("2023-06-05 23:00:00"), by = "1 hour"))
 COX01_beforedf <- data.frame(UTC= COX01_before)
 COX01_beforedf$UTC <- as.POSIXct(COX01_beforedf$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
 COX01_beforedf <- COX01_beforedf %>%
-  left_join(COX01_202211_202406)
+  left_join(COX01_202211_202603)
 
 #COX01_beforedf$period <- "Before"
 #NS05_beforedf$period <- "Before"
@@ -580,27 +611,51 @@ runSoundscapeExplorer(Before_data)
 
 #DURING####
 
-NS05_during <- format(seq(ymd_hms("2023-06-06 00:00:00"), ymd_hms("2023-12-28 23:00:00"), by = "1 hour"))
-NS05_duringdf <- data.frame(UTC= NS05_during)
-NS05_duringdf$UTC <- as.POSIXct(NS05_duringdf$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
-NS05_duringdf <- NS05_duringdf %>%
-  left_join(NS05_202211_202407)
+NS05_during_1 <- format(seq(ymd_hms("2023-06-06 00:00:00"), ymd_hms("2023-12-28 23:00:00"), by = "1 hour"))
+NS05_during_1df <- data.frame(UTC= NS05_during_1)
+NS05_during_1df$UTC <- as.POSIXct(NS05_during_1df$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
+NS05_during_2 <- format(seq(ymd_hms("2024-05-10 00:00:00"), ymd_hms("2024-10-21 23:00:00"), by= "1 hour"))
+NS05_during_2df <- data.frame(UTC= NS05_during_2)
+NS05_during_2df$UTC <- as.POSIXct(NS05_during_2df$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
+NS05_during_3 <- format(seq(ymd_hms("2025-05-01 00:00:00"), ymd_hms("2025-08-14 23:00:00"), by = "1 hour"))
+NS05_during_3df <- data.frame(UTC= NS05_during_3)
+NS05_during_3df$UTC <- as.POSIXct(NS05_during_3df$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
 
-COX01_during <- format(seq(ymd_hms("2023-06-06 00:00:00"), ymd_hms("2023-12-28 23:00:00"), by = "1 hour"))
-COX01_duringdf <- data.frame(UTC= COX01_during)
-COX01_duringdf$UTC <- as.POSIXct(COX01_duringdf$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
-COX01_duringdf <- COX01_duringdf %>%
-  left_join(COX01_202211_202406)
+NS05_during_123df <- NS05_during_1df %>%
+  full_join(NS05_during_2df) %>%
+  full_join(NS05_during_3df)
+
+NS05_during_123df <- NS05_during_123df %>%
+    left_join(NS05_202211_202603)
+
+
+COX01_during_1 <- format(seq(ymd_hms("2023-06-06 00:00:00"), ymd_hms("2023-12-28 23:00:00"), by = "1 hour"))
+COX01_during_1df <- data.frame(UTC= COX01_during_1)
+COX01_during_1df$UTC <- as.POSIXct(COX01_during_1df$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
+COX01_during_2 <- format(seq(ymd_hms("2024-05-10 00:00:00"), ymd_hms("2024-10-21 23:00:00"), by= "1 hour"))
+COX01_during_2df <- data.frame(UTC= COX01_during_2)
+COX01_during_2df$UTC <- as.POSIXct(COX01_during_2df$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
+COX01_during_3 <- format(seq(ymd_hms("2025-05-01 00:00:00"), ymd_hms("2025-08-14 23:00:00"), by = "1 hour"))
+COX01_during_3df <- data.frame(UTC= COX01_during_3)
+COX01_during_3df$UTC <- as.POSIXct(COX01_during_3df$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
+
+COX01_during_123df <- COX01_during_1df %>%
+  full_join(COX01_during_2df) %>%
+  full_join(COX01_during_3df)
+
+COX01_during_123df <- COX01_during_123df %>%
+    left_join(COX01_202211_202603)
 
 #COX01_duringdf$period <- "During"
 #NS05_duringdf$period <- "During"
 
-During_data_SNE <-NS05_duringdf %>%
-  full_join(COX01_duringdf)
+During_data_SNE <-NS05_during_123df %>%
+  full_join(COX01_during_123df)
 
 During_data_SNE$site = factor(During_data_SNE$site,
                                         levels= c('COX01', 'NS05'),
                                         labels= c('COX01', 'NS05'))
+runSoundscapeExplorer(During_data_SNE)
 
 plotPSD(x=During_data_SNE, style='quantile', q=0.1, facet='site')+
   theme_bw()+
@@ -637,13 +692,13 @@ NS05_after <- format(seq(ymd_hms("2023-12-29 00:00:00"), ymd_hms("2024-05-09 23:
 NS05_afterdf <- data.frame(UTC= NS05_after)
 NS05_afterdf$UTC <- as.POSIXct(NS05_afterdf$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
 NS05_afterdf <- NS05_afterdf %>%
-  left_join(NS05_202211_202407)
+  left_join(NS05_202211_202603)
 
 COX01_after <- format(seq(ymd_hms("2023-12-29 00:00:00"), ymd_hms("2024-05-09 23:00:00"), by = "1 hour"))
 COX01_afterdf <- data.frame(UTC= COX01_after)
 COX01_afterdf$UTC <- as.POSIXct(COX01_afterdf$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
 COX01_afterdf <- COX01_afterdf %>%
-  left_join(COX01_202211_202406)
+  left_join(COX01_202211_202603)
 
 #COX01_afterdf$period <- "After"
 #NS05_afterdf$period <- "After"
