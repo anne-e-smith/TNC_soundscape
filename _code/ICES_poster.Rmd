@@ -50,7 +50,7 @@ NEFSC_CB02_202411$UTC <- as.POSIXct(NEFSC_CB02_202411$UTC, format = "%Y-%m-%dT%H
 NEFSC_CB02_202411$site <- "CB02"
 NEFSC_CB02_202411 <- NEFSC_CB02_202411[-c(2:11)]
 
-CB02_202206_202504 <- CB02_202206_202411 %>%
+CB02_fullEffort <- CB02_202206_202411 %>%
   full_join(NEFSC_CB02_202411)
 
 #CVOW01
@@ -63,6 +63,9 @@ TNC_VA_CVOW01_202402$site <- "CVOW01"
 TNC_VA_CVOW01_202406 <- read.csv(here("_data/CVOW01_06_HMD.csv"))
 TNC_VA_CVOW01_202406$UTC <- as.POSIXct(TNC_VA_CVOW01_202406$UTC, format = "%m/%e/%Y %H:%M", tz = "GMT")
 TNC_VA_CVOW01_202406$site <- "CVOW01"
+CVOW01_fullEffort <- TNC_VA_CVOW01_202402 %>%
+  full_join(TNC_VA_CVOW01_202406) %>%
+  full_join(TNC_VA_CVOW01_202410)
 
 #PWN####
 PWNVA01_202404 <- read.csv(here("_data/pwnva01_HMD_1hour.csv"))
@@ -127,7 +130,7 @@ NEFSC_NS05_202510$site <- "NS05"
 NEFSC_NS05_202510<- NEFSC_NS05_202510[-c(2:11)]
 
 
-NS05_202211_202603 <- NEFSC_NS05_202211 %>%
+NS05_fullEffort <- NEFSC_NS05_202211 %>%
   full_join(NEFSC_NS05_202304) %>%
   full_join(NEFSC_NS05_202309) %>%
   full_join(NEFSC_NS05_202401) %>%
@@ -169,7 +172,7 @@ COX01_202510$UTC <- as.POSIXct(COX01_202510$UTC, format = "%Y-%m-%dT%H:%M:%SZ", 
 COX01_202510$site <- "COX01"
 COX01_202510<- COX01_202510[-c(2:11)]
 
-COX01_202211_202603<- COX01_202211 %>%
+COX01_fullEffort<- COX01_202211 %>%
   full_join(COX01_202302) %>%
   full_join(COX01_202304) %>%
   full_join(COX01_202309) %>%
@@ -425,7 +428,7 @@ CB02_duringdf$UTC <- as.POSIXct(CB02_duringdf$UTC, format= "%Y-%m-%d %H:%M:%S", 
 CB02_duringdf <- CB02_duringdf %>%
   left_join(CB02_202206_202504)
 
-CVOW_during <- format(seq(ymd_hms("2024-05-22 00:00:00"), ymd_hms("2024-09-23 23:00:00"), by = "1 hour"))
+CVOW_during <- format(seq(ymd_hms("2024-06-04 00:00:00"), ymd_hms("2024-09-23 23:00:00"), by = "1 hour"))
 CVOW_duringdf <- data.frame(UTC= CVOW_during)
 CVOW_duringdf$UTC <- as.POSIXct(CVOW_duringdf$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
 CVOW_duringdf <- CVOW_duringdf %>%
@@ -560,7 +563,7 @@ NS05_beforedf$UTC <- as.POSIXct(NS05_beforedf$UTC, format= "%Y-%m-%d %H:%M:%S", 
 NS05_beforedf <- NS05_beforedf %>%
   left_join(NS05_202211_202603)
 
-COX01_before <- format(seq(ymd_hms("2022-11-10 00:00:00"), ymd_hms("2023-06-05 23:00:00"), by = "1 hour"))
+COX01_before <- format(seq(ymd_hms("2022-11-03 00:00:00"), ymd_hms("2023-06-05 23:00:00"), by = "1 hour"))
 COX01_beforedf <- data.frame(UTC= COX01_before)
 COX01_beforedf$UTC <- as.POSIXct(COX01_beforedf$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
 COX01_beforedf <- COX01_beforedf %>%
@@ -897,12 +900,12 @@ PD_hourly <- PD_hourly %>%
 PD_hourly$UTC <- as.POSIXct(PD_hourly$UTC, format = "%m/%d/%Y %H:%M", tz= "GMT")
 
 
-NEFSC_CB02_202405_PD <- NEFSC_CB02_202405 %>%
-  full_join(PD_hourly, join_by(UTC))
-NEFSC_CB02_202405_PD$pileDriving = case_when(NEFSC_CB02_202405_PD$pileDriving == 1 ~ "on",
-                                                   NEFSC_CB02_202405_PD$pileDriving == 2 ~ "off")
-NEFSC_CB02_202405_PD <- NEFSC_CB02_202405_PD %>%
-  replace_na(list(pileDriving = "off"))
+#NEFSC_CB02_202405_PD <- NEFSC_CB02_202405 %>%
+#  full_join(PD_hourly, join_by(UTC))
+#NEFSC_CB02_202405_PD$pileDriving = case_when(NEFSC_CB02_202405_PD$pileDriving == 1 ~ "on",
+  #                                                 NEFSC_CB02_202405_PD$pileDriving == 2 ~ "off")
+#NEFSC_CB02_202405_PD <- NEFSC_CB02_202405_PD %>%
+#  replace_na(list(pileDriving = "off"))
 
 #runSoundscapeExplorer(During_data_PD)
 
@@ -982,10 +985,10 @@ SFPD_hours$SF_PD <- sapply(SFPD_hours$UTC, function(time) {
 
 SFPD_hours$SF_PD = case_when(SFPD_hours$SF_PD == "character(0)" ~ 0,
                                  SFPD_hours$SF_PD == 1 ~ 1)
-
-SFPD_hours$WEA <- "South Fork"
 colnames(SFPD_hours)[2] <- "PD"
+SFPD_hours$WEA <- "South Fork"
 
+#STOP HERE
 During_data_SNE_PD<- During_data_SNE  %>%
   full_join(SFPD_hours, join_by(UTC))
 During_data_SNE_PD$SF_PD = case_when(During_data_SNE_PD$SF_PD == 1 ~ "on",
@@ -1034,7 +1037,7 @@ Vineyard_PD$Start_datetime <- as.POSIXct(Vineyard_PD$Start_datetime, format = "%
 Vineyard_PD$End_datetime <- as.POSIXct(Vineyard_PD$End_datetime, format = "%d-%b-%y %H:%M:%S")
 Vineyard_PD$Start_datetime <- with_tz(Vineyard_PD$Start_datetime, "GMT")
 Vineyard_PD$End_datetime <- with_tz(Vineyard_PD$End_datetime, "GMT")
-
+Vineyard_PD$End_date = date(Vineyard_PD$End_datetime)
 
 Vineyard_PD <- Vineyard_PD %>%
   mutate(Start_hour =  hour(Start_datetime)) %>%
@@ -1042,8 +1045,8 @@ Vineyard_PD <- Vineyard_PD %>%
 
 Vineyard_PD$Start_datetime <- paste(Vineyard_PD$Start_Date, Vineyard_PD$Start_hour, sep = " ")
 Vineyard_PD$Start_datetime <- as.POSIXct(Vineyard_PD$Start_datetime, format = "%d-%b-%y %H", tz= "GMT")
-Vineyard_PD$End_datetime <- paste(Vineyard_PD$Start_Date, Vineyard_PD$End_hour, sep = " ")
-Vineyard_PD$End_datetime <- as.POSIXct(Vineyard_PD$End_datetime, format = "%d-%b-%y %H", tz= "GMT")
+Vineyard_PD$End_datetime <- paste(Vineyard_PD$End_date, Vineyard_PD$End_hour, sep = " ")
+Vineyard_PD$End_datetime <- as.POSIXct(Vineyard_PD$End_datetime, format = "%Y-%m-%d %H", tz= "GMT")
 
 Vineyard_PD$POS_hours <- "1"
 
@@ -1070,6 +1073,7 @@ VYPD_hours$VY_PD = case_when(VYPD_hours$VY_PD == "character(0)" ~ 0,
 VYPD_hours$WEA <- "Vineyard Wind"
 colnames(VYPD_hours)[2] <- "PD"
 
+#STOP HERE
 During_data_VY_PD<- During_data_VY  %>%
   full_join(VYPD_hours, join_by(UTC))
 During_data_VY_PD$VY_PD = case_when(During_data_VY_PD$VY_PD == 1 ~ "on",
@@ -1144,10 +1148,68 @@ allSite_PD <- plotPSD(x=all_during_PD, style='quantile', q= 0.1, by='pileDriving
   theme_bw()+
   guides(color= guide_legend(title= "Impact Pile Driving"))
 
+plot(allSite_PD)
 ggsave(here("_figs", "allSite_PD.png"), allSite_PD, width= 16, height= 10, units= "in")
 
-#box plots
-get_box_stats_OL <- function(y, upper_limit = max(CVOW_06_OL_PD$OL_125) * 1.15) {
+
+```
+#Octave bands and box plots
+```{r}
+all_BDA_OL <- createOctaveLevel(all_BDA, type= 'ol')
+
+all_BDA_OLMed <- all_BDA_OL %>%
+  group_by(period, site) %>%
+  summarise(
+    med_63 = median(OL_63, na.rm= TRUE),
+    med_125= median(OL_125, na.rm= TRUE), 
+    med_250= median(OL_250, na.rm= TRUE),
+    med_500= median(OL_500, na.rm= TRUE),
+    med_1000= median(OL_1000, na.rm= TRUE),
+    med_4000= median(OL_4000, na.rm= TRUE))
+
+all_BDA_OLMed <- all_BDA_OLMed %>%
+  pivot_longer(
+    cols= !(period:site),
+    names_to= c(".value", "OL_band"),
+    names_sep = "_",
+    values_drop_na = TRUE
+  ) 
+
+quants= c(0.25, 0.75)
+
+all_BDA_OLQuants <- all_BDA_OL %>%
+  group_by(period, site) %>%
+  summarize(quant25_63 = quantile(OL_63, probs= quants[1], na.rm= TRUE),
+            quant75_63 = quantile(OL_63, probs= quants[2], na.rm= TRUE),
+            quant25_125 = quantile(OL_125, probs= quants[1], na.rm= TRUE),
+            quant75_125 = quantile(OL_125, probs= quants[2], na.rm= TRUE),
+            quant25_250 = quantile(OL_250, probs= quants[1], na.rm= TRUE),
+            quant75_250 = quantile(OL_250, probs= quants[2], na.rm= TRUE),
+            quant25_500 = quantile(OL_500, probs= quants[1], na.rm= TRUE),
+            quant75_500 = quantile(OL_500, probs= quants[2], na.rm= TRUE),
+            quant25_1000 = quantile(OL_1000, probs= quants[1], na.rm= TRUE),
+            quant75_1000 = quantile(OL_1000, probs= quants[2], na.rm= TRUE),
+            quant25_4000 = quantile(OL_4000, probs= quants[1], na.rm= TRUE),
+            quant75_4000 = quantile(OL_4000, probs= quants[2], na.rm= TRUE))
+
+all_BDA_OLQuants <- all_BDA_OLQuants %>%
+  pivot_longer(
+    cols= !(period:site),
+    names_to= c(".value", "OL_band"),
+    names_sep = "_",
+    values_drop_na = TRUE
+  ) 
+
+long_all_BDA_OL <- all_BDA_OLMed %>%
+  full_join(all_BDA_OLQuants)
+
+
+ggplot(long_all_BDA_OL, aes(x= site, y= med, fill= period, color= period))+
+  geom_boxplot()+
+  facet_wrap(~OL_band, scale= "free")
+
+
+get_box_stats_OL <- function(y, upper_limit = max(all_BDA_OL$OL_63) * 1.15) {
   return(data.frame(
     y = 0.95 * upper_limit,
     label = paste(
@@ -1156,29 +1218,163 @@ get_box_stats_OL <- function(y, upper_limit = max(CVOW_06_OL_PD$OL_125) * 1.15) 
   ))
 }
 
-CVOW_PD_boxplot <- ggplot(data = CVOW_06_OL_PD,
-       aes(x= pile_drivingActive, y= OL_125, fill= pile_drivingActive))+
-  stat_boxplot(geom = "errorbar", width = 0.6)+
-  geom_boxplot(width = 0.9)+
-  stat_summary(fun.data = get_box_stats_OL, geom = "text", hjust = 0.5, vjust = 0.5)+
-  labs(x= "Impact Pile Driving",
-       y= expression(paste("Median 125Hz Octave Level SPL (db re 1 \u00b5Pa)")))+
-  scale_x_discrete(labels = c("Inactive", "Active"))+
-  scale_fill_manual(values= c("#5495CF","#F5AF4d"))+
+
+long_all_BDA_OL$period = factor(long_all_BDA_OL$period,
+                                        levels= c("Before", "During", "After"),
+                                        labels= c("Before", "During", "After"))
+
+long_all_BDA_OL$OL_band = factor(long_all_BDA_OL$OL_band,
+                                        levels= c("63", "125", "250", "500", "1000", "4000"),
+                                        labels= c("63", "125", "250", "500", "1000", "4000"))
+
+long_all_BDA_OL$site = factor(long_all_BDA_OL$site,
+                                        levels= c("SNE A", "SNE B", "Mid-Atl A", "Mid-Atl B"),
+                                        labels= c("SNE A", "SNE B", "Mid-Atl A", "Mid-Atl B"))
+
+ggplot(data = long_all_BDA_OL, aes(x= factor(site), fill= factor(period)))+
+  geom_boxplot(aes(
+    lower= quant25,
+    middle= med,
+    upper= quant75,
+    ymin= quant25,
+    ymax= quant75),
+  stat= "identity",
+  position= position_dodge(width= 0.8),
+  width= 0.5)+
   theme_bw()+
-  facet_wrap(~platform)+
+  facet_wrap(~OL_band)+
+  scale_fill_manual(values= c("#e0ecf4", "#8856a7", "#9ebcda"))+
   theme(axis.title= element_text(size= 12),
         axis.text= element_text(size= 11),
-        legend.position= "none",
         strip.text= element_text(size= 12))
 
+
+ggplot(data = all_BDA_OL, aes(x= factor(site), y= OL_4000, fill= factor(period)))+
+  geom_boxplot()+
+  theme_bw()+
+#  facet_wrap(~OL_63)+
+  theme(axis.title= element_text(size= 12),
+        axis.text= element_text(size= 11),
+        strip.text= element_text(size= 12))
+
+
+
 ```
-#Octave bands and box plots
+#Overlapping before & after dates
 ```{r}
-all_BDA_OL <- createOctaveLevel(all_BDA, type= 'ol')
+#Mid-Atl
+CVOW01_BA_1 <- format(seq(ymd_hms("2024-02-04 00:00:00"), ymd_hms("2024-02-25 23:00:00"), by = "1 hour"))
+CVOW01_BA_1df <- data.frame(UTC= CVOW01_BA_1)
+CVOW01_BA_1df$UTC <- as.POSIXct(CVOW01_BA_1df$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
+CVOW01_BA_1df$BA <- "before"
+CVOW01_BA_2 <- format(seq(ymd_hms("2025-02-04 00:00:00"), ymd_hms("2025-02-25 23:00:00"), by = "1 hour"))
+CVOW01_BA_2df <- data.frame(UTC= CVOW01_BA_2)
+CVOW01_BA_2df$UTC <- as.POSIXct(CVOW01_BA_2df$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
+CVOW01_BA_2df$BA <- "after"
+
+CVOW01_BA_12df <- CVOW01_BA_1df %>%
+  full_join(CVOW01_BA_2df) 
+CVOW01_BA_12df <- CVOW01_BA_12df %>%
+  left_join(CVOW01_fullEffort)
+
+CB02_BA_1 <- format(seq(ymd_hms("2022-09-24 00:00:00"), ymd_hms("2023-04-23 23:00:00"), by = "1 hour"))
+CB02_BA_1df <- data.frame(UTC= CB02_BA_1)
+CB02_BA_1df$UTC <- as.POSIXct(CB02_BA_1df$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
+CB02_BA_1df$BA <- "before"
+CB02_BA_2 <- format(seq(ymd_hms("2023-09-24 00:00:00"), ymd_hms("2024-04-23 23:00:00"), by = "1 hour"))
+CB02_BA_2df <- data.frame(UTC= CB02_BA_2)
+CB02_BA_2df$UTC <- as.POSIXct(CB02_BA_2df$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
+CB02_BA_2df$BA <- "after"
+CB02_BA_3 <- format(seq(ymd_hms("2024-09-24 00:00:00"), ymd_hms("2025-04-23 23:00:00"), by = "1 hour"))
+CB02_BA_3df <- data.frame(UTC= CB02_BA_3)
+CB02_BA_3df$UTC <- as.POSIXct(CB02_BA_3df$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
+CB02_BA_3df$BA <- "after"
+
+CB02_BA_123df <- CB02_BA_1df %>%
+  full_join(CB02_BA_2df) %>%
+  full_join(CB02_BA_3df)
+CB02_BA_123df <- CB02_BA_123df %>%
+  left_join(CB02_fullEffort)
 
 
+midAtl_BA <- CVOW01_BA_12df %>%
+  full_join(CB02_BA_123df)
 
 
+runSoundscapeExplorer(NS05_BA_1234df)
+
+COX01_BA_1 <- format(seq(ymd_hms("2022-12-29 00:00:00"), ymd_hms("2023-04-30 23:00:00"), by = "1 hour"))
+COX01_BA_1df <- data.frame(UTC= COX01_BA_1)
+COX01_BA_1df$UTC <- as.POSIXct(COX01_BA_1df$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
+COX01_BA_1df$BA <- "before"
+COX01_BA_2 <- format(seq(ymd_hms("2023-12-29 00:00:00"), ymd_hms("2024-04-30 23:00:00"), by = "1 hour"))
+COX01_BA_2df <- data.frame(UTC= COX01_BA_2)
+COX01_BA_2df$UTC <- as.POSIXct(COX01_BA_2df$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
+COX01_BA_2df$BA <- "after"
+COX01_BA_3 <- format(seq(ymd_hms("2024-12-29 00:00:00"), ymd_hms("2025-04-30 23:00:00"), by = "1 hour"))
+COX01_BA_3df <- data.frame(UTC= COX01_BA_3)
+COX01_BA_3df$UTC <- as.POSIXct(COX01_BA_3df$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
+COX01_BA_3df$BA <- "after"
+COX01_BA_4 <- format(seq(ymd_hms("2025-12-29 00:00:00"), ymd_hms("2026-04-30 23:00:00"), by = "1 hour"))
+COX01_BA_4df <- data.frame(UTC= COX01_BA_4)
+COX01_BA_4df$UTC <- as.POSIXct(COX01_BA_4df$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
+COX01_BA_4df$BA <- "after"
+
+COX01_BA_1234df <- COX01_BA_1df %>%
+  full_join(COX01_BA_2df) %>%
+  full_join(COX01_BA_3df)%>%
+  full_join(COX01_BA_4df)
+COX01_BA_1234df <- COX01_BA_1234df %>%
+  left_join(COX01_fullEffort)
+
+NS05_BA_1 <- format(seq(ymd_hms("2022-12-29 00:00:00"), ymd_hms("2023-04-30 23:00:00"), by = "1 hour"))
+NS05_BA_1df <- data.frame(UTC= NS05_BA_1)
+NS05_BA_1df$UTC <- as.POSIXct(NS05_BA_1df$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
+NS05_BA_1df$BA <- "before"
+NS05_BA_2 <- format(seq(ymd_hms("2023-12-29 00:00:00"), ymd_hms("2024-04-30 23:00:00"), by = "1 hour"))
+NS05_BA_2df <- data.frame(UTC= NS05_BA_2)
+NS05_BA_2df$UTC <- as.POSIXct(NS05_BA_2df$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
+NS05_BA_2df$BA <- "after"
+NS05_BA_3 <- format(seq(ymd_hms("2024-12-29 00:00:00"), ymd_hms("2025-04-30 23:00:00"), by = "1 hour"))
+NS05_BA_3df <- data.frame(UTC= NS05_BA_3)
+NS05_BA_3df$UTC <- as.POSIXct(NS05_BA_3df$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
+NS05_BA_3df$BA <- "after"
+NS05_BA_4 <- format(seq(ymd_hms("2025-12-29 00:00:00"), ymd_hms("2026-04-30 23:00:00"), by = "1 hour"))
+NS05_BA_4df <- data.frame(UTC= NS05_BA_4)
+NS05_BA_4df$UTC <- as.POSIXct(NS05_BA_4df$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
+NS05_BA_4df$BA <- "after"
+
+NS05_BA_1234df <- NS05_BA_1df %>%
+  full_join(NS05_BA_2df) %>%
+  full_join(NS05_BA_3df)%>%
+  full_join(NS05_BA_4df)
+NS05_BA_1234df <- NS05_BA_1234df %>%
+  left_join(NS05_fullEffort)
+
+SNE_BA <- COX01_BA_1234df %>%
+  full_join(NS05_BA_1234df)
+
+allSite_BA <- SNE_BA %>%
+  full_join(midAtl_BA)
+
+allSite_BA$site = factor(allSite_BA$site,
+                                        levels= c('COX01', 'NS05', 'CVOW01', 'CB02'),
+                                        labels= c('SNE A','SNE B', 'Mid-Atl A', 'Mid-Atl B'))
+
+allSite_BA$BA = factor(allSite_BA$BA ,
+                                        levels= c("before", "after"),
+                                        labels= c("Before", "After"))
+
+plotPSD(x=allSite_BA, style='quantile', q= 0.1, by='BA', facet="site", quantileBorder= TRUE, lwd=1.5, borderLwd=.5, alpha= 0.05)+
+   labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
+     theme_bw()+
+   theme(axis.text= element_text(size= 12),
+        axis.title= element_text(size= 14),
+        legend.text = element_text(size= 13),
+        legend.title= element_text(size= 13.5),
+        strip.text= element_text(size= 12))+
+ scale_color_manual(labels= c("Before", "After"), values= c("#e0ecf4",  "#9ebcda"))+
+  scale_fill_manual(values= c("#e0ecf4", "#9ebcda"))+
+  guides(color= guide_legend(title= "Period"))
 
 ```
