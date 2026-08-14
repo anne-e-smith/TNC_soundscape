@@ -378,7 +378,7 @@ CB02_before <- format(seq(ymd_hms("2022-06-10 00:00:00"), ymd_hms("2024-05-21 23
 CB02_beforedf <- data.frame(UTC= CB02_before)
 CB02_beforedf$UTC <- as.POSIXct(CB02_beforedf$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
 CB02_beforedf <- CB02_beforedf %>%
-  left_join(CB02_202206_202504)
+  left_join(CB02_fullEffort)
 
 
 Before_data <- CB02_beforedf %>%
@@ -426,7 +426,7 @@ CB02_during <- format(seq(ymd_hms("2024-05-22 00:00:00"), ymd_hms("2024-09-23 23
 CB02_duringdf <- data.frame(UTC= CB02_during)
 CB02_duringdf$UTC <- as.POSIXct(CB02_duringdf$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
 CB02_duringdf <- CB02_duringdf %>%
-  left_join(CB02_202206_202504)
+  left_join(CB02_fullEffort)
 
 CVOW_during <- format(seq(ymd_hms("2024-06-04 00:00:00"), ymd_hms("2024-09-23 23:00:00"), by = "1 hour"))
 CVOW_duringdf <- data.frame(UTC= CVOW_during)
@@ -481,7 +481,7 @@ CB02_after <- format(seq(ymd_hms("2024-09-24 00:00:00"), ymd_hms("2025-04-23 23:
 CB02_afterdf <- data.frame(UTC= CB02_after)
 CB02_afterdf$UTC <- as.POSIXct(CB02_afterdf$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
 CB02_afterdf <- CB02_afterdf %>%
-  left_join(CB02_202206_202504)
+  left_join(CB02_fullEffort)
 
 CVOW_after <- format(seq(ymd_hms("2024-09-24 00:00:00"), ymd_hms("2025-04-23 23:00:00"), by = "1 hour"))
 CVOW_afterdf <- data.frame(UTC= CVOW_after)
@@ -561,13 +561,13 @@ NS05_before <- format(seq(ymd_hms("2022-11-10 00:00:00"), ymd_hms("2023-06-05 23
 NS05_beforedf <- data.frame(UTC= NS05_before)
 NS05_beforedf$UTC <- as.POSIXct(NS05_beforedf$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
 NS05_beforedf <- NS05_beforedf %>%
-  left_join(NS05_202211_202603)
+  left_join(NS05_fullEffort)
 
 COX01_before <- format(seq(ymd_hms("2022-11-03 00:00:00"), ymd_hms("2023-06-05 23:00:00"), by = "1 hour"))
 COX01_beforedf <- data.frame(UTC= COX01_before)
 COX01_beforedf$UTC <- as.POSIXct(COX01_beforedf$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
 COX01_beforedf <- COX01_beforedf %>%
-  left_join(COX01_202211_202603)
+  left_join(COX01_fullEffort)
 
 #COX01_beforedf$period <- "Before"
 #NS05_beforedf$period <- "Before"
@@ -629,7 +629,7 @@ NS05_during_123df <- NS05_during_1df %>%
   full_join(NS05_during_3df)
 
 NS05_during_123df <- NS05_during_123df %>%
-    left_join(NS05_202211_202603)
+    left_join(NS05_fullEffort)
 
 
 COX01_during_1 <- format(seq(ymd_hms("2023-06-06 00:00:00"), ymd_hms("2023-12-28 23:00:00"), by = "1 hour"))
@@ -647,7 +647,7 @@ COX01_during_123df <- COX01_during_1df %>%
   full_join(COX01_during_3df)
 
 COX01_during_123df <- COX01_during_123df %>%
-    left_join(COX01_202211_202603)
+    left_join(COX01_fullEffort)
 
 #COX01_duringdf$period <- "During"
 #NS05_duringdf$period <- "During"
@@ -709,7 +709,7 @@ NS05_after_123df <- NS05_after_1df %>%
   full_join(NS05_after_3df)
 
 NS05_after_123df <- NS05_after_123df %>%
-  left_join(NS05_202211_202603)
+  left_join(NS05_fullEffort)
 
 COX01_after_1 <- format(seq(ymd_hms("2023-12-29 00:00:00"), ymd_hms("2024-05-09 23:00:00"), by = "1 hour"))
 COX01_after_1df <- data.frame(UTC= COX01_after_1)
@@ -729,7 +729,7 @@ COX01_after_123df <- COX01_after_1df %>%
   full_join(COX01_after_3df)
 
 COX01_after_123df <- COX01_after_123df %>%
-  left_join(COX01_202211_202603)
+  left_join(COX01_fullEffort)
 
 #COX01_afterdf$period <- "After"
 #NS05_afterdf$period <- "After"
@@ -840,17 +840,6 @@ all_BDA$period = factor(all_BDA$period ,
                                         levels= c("Before", "During", "After"),
                                         labels= c("Before", "During", "After"))
 
-COX01_BDA <- COX01_beforedf %>%
-  full_join(COX01_duringdf) %>%
-  full_join(COX01_afterdf)
-
-COX01_BDA$period = factor(COX01_BDA$period ,
-                                        levels= c("Before", "During", "After"),
-                                        labels= c("Before", "During", "After"))
-
-
-#plotPSD(x=COX01_BDA, style='quantile', q= 0.1, by='period', referenceLevel = 'Before',  quantileBorder= TRUE)
-
 plotPSD(x=all_BDA, style='quantile', q= 0.1, by='period', facet="site", quantileBorder= TRUE, lwd=1.5, borderLwd=.5, alpha= 0.05)+
    labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
      theme_bw()+
@@ -859,10 +848,9 @@ plotPSD(x=all_BDA, style='quantile', q= 0.1, by='period', facet="site", quantile
         legend.text = element_text(size= 13),
         legend.title= element_text(size= 13.5),
         strip.text= element_text(size= 12))+
- scale_color_manual(labels= c("Before", "During", "After"), values= c("#51127CFF","#21908CFF", "#FB8861FF"))+
-  scale_fill_manual(values= c("#51127CFF", "#21908CFF", "#FB8861FF"))+
+ scale_color_manual(labels= c("Before", "During", "After"), values= c("#b3cde3", "#8856a7" ,"#8c96c6"))+
+  scale_fill_manual(values= c("#b3cde3", "#8856a7" ,"#8c96c6"))+
   guides(color= guide_legend(title= "Pile Driving Season"))
-
 
 
 plotPSD(x=all_BDA, style='quantile', q= 0.1, by='period', referenceLevel= 'Before', facet="site", quantileBorder= TRUE, lwd=1.5, borderLwd=.5, alpha= 0.05)+
@@ -873,17 +861,30 @@ plotPSD(x=all_BDA, style='quantile', q= 0.1, by='period', referenceLevel= 'Befor
         legend.text = element_text(size= 13),
         legend.title= element_text(size= 13.5),
         strip.text= element_text(size= 12))+
- scale_color_manual(labels= c("Before", "During", "After"), values= c("#51127CFF","#21908CFF", "#FB8861FF"))+
-  scale_fill_manual(values= c("#51127CFF", "#21908CFF", "#FB8861FF"))+
+ scale_color_manual(labels= c("Before", "During", "After"), values= c("#b3cde3", "#8856a7" ,"#8c96c6"))+
+  scale_fill_manual(values= c("#b3cde3", "#8856a7" ,"#8c96c6"))+
   guides(color= guide_legend(title= "Pile Driving Season"))
  
  #plot(allSite_BDA)
 ggsave(here("_figs", "allSite_BDA.png"), allSite_BDA, width= 16, height= 10, units= "in")
 
 
+
+
+
+COX01_BDA <- COX01_beforedf %>%
+  full_join(COX01_duringdf) %>%
+  full_join(COX01_afterdf)
+
+COX01_BDA$period = factor(COX01_BDA$period ,
+                                        levels= c("Before", "During", "After"),
+                                        labels= c("Before", "During", "After"))
+
+
+#plotPSD(x=COX01_BDA, style='quantile', q= 0.1, by='period', referenceLevel = 'Before',  quantileBorder= TRUE)
 runSoundscapeExplorer(all_BDA)
 ```
-#Pile driving activity
+#Pile driving activity- data loading and PSD
 ```{r}
 #PD_minute = read.csv(here("_data/202406_pile-driving_minute.csv"), header= TRUE)
 #PD_minute <- PD_minute %>%
@@ -915,6 +916,7 @@ During_data_PD$pileDriving = case_when(During_data_PD$pileDriving == 1 ~ "on",
                                                    During_data_PD$pileDriving == 2 ~ "off")
 During_data_PD <- During_data_PD %>%
   replace_na(list(pileDriving = "off"))
+During_data_PD$WEA <- "CVOW"
 
 During_data_PD$site = factor(During_data_PD$site,
                                         levels= c('CVOW01', 'CB02'),
@@ -1101,10 +1103,66 @@ plotPSD(x=During_data_VY_PD, style='quantile', q= 0.1, by='VY_PD', facet="site")
 runSoundscapeExplorer(During_data_VY_PD)
 
 
-#All ####
+#SNE: Rev Wind####
+Rev_PD <- read.csv(here("_data/ICES_data/Revolution_Wind_Pile_Driving_Dates_Times.csv"))
+Rev_PD<- Rev_PD[-c(1,2,3, 7:13)]
+Rev_PD= Rev_PD[-2,]
+Rev_PD= Rev_PD[-1,]
+Rev_PD= Rev_PD[-8,]
+Rev_PD= Rev_PD[-14,]
+Rev_PD= Rev_PD[-20,]
+Rev_PD= Rev_PD[-22,]
+Rev_PD= Rev_PD[-49,]
+
+Rev_PD <- Rev_PD %>%
+  rename(Start_Date = X.2)
+Rev_PD <- Rev_PD %>%
+  rename(Start_Time = X.3)
+Rev_PD <- Rev_PD %>%
+  rename(End_Time = X.4)
+
+Rev_PD$Start_datetime <- paste(Rev_PD$Start_Date, Rev_PD$Start_Time, sep = " ")
+Rev_PD$End_datetime <- paste(Rev_PD$Start_Date, Rev_PD$End_Time, sep = " ")
+Rev_PD$Start_datetime <- as.POSIXct(Rev_PD$Start_datetime, format = "%d-%b-%y %H:%M:%S", tz= "GMT")
+Rev_PD$End_datetime <- as.POSIXct(Rev_PD$End_datetime, format = "%d-%b-%y %H:%M:%S", tz= "GMT")
+
+Rev_PD <- Rev_PD %>%
+  mutate(Start_hour =  hour(Start_datetime)) %>%
+  mutate(End_hour =  hour(End_datetime))
+
+Rev_PD$Start_datetime <- paste(Rev_PD$Start_Date, Rev_PD$Start_hour, sep = " ")
+Rev_PD$Start_datetime <- as.POSIXct(Rev_PD$Start_datetime, format = "%d-%b-%y %H", tz= "GMT")
+Rev_PD$End_datetime <- paste(Rev_PD$Start_Date, Rev_PD$End_hour, sep = " ")
+Rev_PD$End_datetime <- as.POSIXct(Rev_PD$End_datetime, format = "%d-%b-%y %H", tz= "GMT")
+
+Rev_PD$POS_hours <- "1"
+
+PD_hours <- function(startDate="05-10-2024 00:00:00", endDate="08-14-2025 23:00:00", #change per PD event
+                         format="%m-%d-%Y %H:%M:%S") {
+  out <- seq(as.POSIXct(startDate, format=format), 
+             as.POSIXct(endDate, format=format), by="hour")  
+  format(out, format)
+}
+
+RWPD_hours <- PD_hours(startDate="05-10-2024 00:00:00", endDate="08-14-2025 23:00:00")
+RWPD_hours <- data.frame(UTC= RWPD_hours)
+RWPD_hours$UTC <- as.POSIXct(RWPD_hours$UTC, format = "%m-%d-%Y %H:%M:%S", tz= "GMT")
+
+
+RWPD_hours$RW_PD <- sapply(RWPD_hours$UTC, function(time) {
+    matches <- which(time >= Rev_PD$Start_datetime & time <= Rev_PD$End_datetime)
+    Rev_PD$POS_hours[matches]
+})
+
+RWPD_hours$RW_PD = case_when(RWPD_hours$RW_PD == "character(0)" ~ 0,
+                                 RWPD_hours$RW_PD == 1 ~ 1)
+colnames(RWPD_hours)[2] <- "PD"
+RWPD_hours$WEA <- "Revolution Wind"
+#All SNE ####
 
 SNE_PD_hours <- SFPD_hours %>% #get both of these from the groups above, don't join with 'during' data until here
-  full_join(VYPD_hours)
+  full_join(VYPD_hours) %>%
+  full_join(RWPD_hours)
 
 During_data_SNE_PD<- During_data_SNE  %>%
   full_join(SNE_PD_hours, join_by(UTC))
@@ -1116,7 +1174,7 @@ During_data_SNE_PD <- During_data_SNE_PD %>%
 During_data_SNE_PD$site = factor(During_data_SNE_PD$site,
                                         levels= c('COX01', 'NS05'),
                                         labels= c('COX01','NS05'))
-colnames(During_data_SNE_PD)[2164] <- "pileDriving"
+colnames(During_data_SNE_PD)[2163] <- "pileDriving"
 
 #looking at difference btwn SF and VY at COX01 only####
 COX01_during_PD <- COX01_duringdf %>%
@@ -1153,63 +1211,16 @@ ggsave(here("_figs", "allSite_PD.png"), allSite_PD, width= 16, height= 10, units
 
 
 ```
-#Octave bands and box plots
+#Pile driving activity- box plots
 ```{r}
-all_BDA_OL <- createOctaveLevel(all_BDA, type= 'ol')
 
-all_BDA_OLMed <- all_BDA_OL %>%
-  group_by(period, site) %>%
-  summarise(
-    med_63 = median(OL_63, na.rm= TRUE),
-    med_125= median(OL_125, na.rm= TRUE), 
-    med_250= median(OL_250, na.rm= TRUE),
-    med_500= median(OL_500, na.rm= TRUE),
-    med_1000= median(OL_1000, na.rm= TRUE),
-    med_4000= median(OL_4000, na.rm= TRUE))
+all_during_PD_OL <- createOctaveLevel(all_during_PD, type= "ol")
+all_during_PD_BB <- createOctaveLevel(all_during_PD, type= "bb", freqRange= c(20, 24000))
+colnames(all_during_PD_BB)[21] <- "BB"
+all_during_PD_OLBB <- all_during_PD_OL %>%
+  full_join(all_during_PD_BB)
 
-all_BDA_OLMed <- all_BDA_OLMed %>%
-  pivot_longer(
-    cols= !(period:site),
-    names_to= c(".value", "OL_band"),
-    names_sep = "_",
-    values_drop_na = TRUE
-  ) 
-
-quants= c(0.25, 0.75)
-
-all_BDA_OLQuants <- all_BDA_OL %>%
-  group_by(period, site) %>%
-  summarize(quant25_63 = quantile(OL_63, probs= quants[1], na.rm= TRUE),
-            quant75_63 = quantile(OL_63, probs= quants[2], na.rm= TRUE),
-            quant25_125 = quantile(OL_125, probs= quants[1], na.rm= TRUE),
-            quant75_125 = quantile(OL_125, probs= quants[2], na.rm= TRUE),
-            quant25_250 = quantile(OL_250, probs= quants[1], na.rm= TRUE),
-            quant75_250 = quantile(OL_250, probs= quants[2], na.rm= TRUE),
-            quant25_500 = quantile(OL_500, probs= quants[1], na.rm= TRUE),
-            quant75_500 = quantile(OL_500, probs= quants[2], na.rm= TRUE),
-            quant25_1000 = quantile(OL_1000, probs= quants[1], na.rm= TRUE),
-            quant75_1000 = quantile(OL_1000, probs= quants[2], na.rm= TRUE),
-            quant25_4000 = quantile(OL_4000, probs= quants[1], na.rm= TRUE),
-            quant75_4000 = quantile(OL_4000, probs= quants[2], na.rm= TRUE))
-
-all_BDA_OLQuants <- all_BDA_OLQuants %>%
-  pivot_longer(
-    cols= !(period:site),
-    names_to= c(".value", "OL_band"),
-    names_sep = "_",
-    values_drop_na = TRUE
-  ) 
-
-long_all_BDA_OL <- all_BDA_OLMed %>%
-  full_join(all_BDA_OLQuants)
-
-
-ggplot(long_all_BDA_OL, aes(x= site, y= med, fill= period, color= period))+
-  geom_boxplot()+
-  facet_wrap(~OL_band, scale= "free")
-
-
-get_box_stats_OL <- function(y, upper_limit = max(all_BDA_OL$OL_63) * 1.15) {
+get_box_stats_OL <- function(y, upper_limit = max(all_during_PD_OL$OL_125) * 1.15) {
   return(data.frame(
     y = 0.95 * upper_limit,
     label = paste(
@@ -1218,20 +1229,79 @@ get_box_stats_OL <- function(y, upper_limit = max(all_BDA_OL$OL_63) * 1.15) {
   ))
 }
 
+all_during_PD_OL <- all_during_PD_OL %>%
+  drop_na(site)
+ggplot(data = all_during_PD_OL,
+       aes(x= pileDriving, y= OL_125, fill= pileDriving))+
+  stat_boxplot(geom = "errorbar", width = 0.6)+
+  geom_boxplot(width = 0.9)+
+  stat_summary(fun.data = get_box_stats_OL, geom = "text", hjust = 0.5, vjust = 0.5)+
+  labs(x= "Impact Pile Driving",
+       y= expression(paste("Median 125Hz Octave Level SPL (db re 1 \u00b5Pa)")))+
+  scale_x_discrete(labels = c("Inactive", "Active"))+
+  scale_fill_manual(values= c("#5495CF","#F5AF4d"))+
+  theme_bw()+
+  facet_wrap(~site)+
+  theme(axis.title= element_text(size= 12),
+        axis.text= element_text(size= 11),
+        legend.position= "none",
+        strip.text= element_text(size= 12)
+  )
 
-long_all_BDA_OL$period = factor(long_all_BDA_OL$period,
-                                        levels= c("Before", "During", "After"),
-                                        labels= c("Before", "During", "After"))
 
-long_all_BDA_OL$OL_band = factor(long_all_BDA_OL$OL_band,
-                                        levels= c("63", "125", "250", "500", "1000", "4000"),
-                                        labels= c("63", "125", "250", "500", "1000", "4000"))
+all_during_PD_OLBBMed <- all_during_PD_OLBB %>%
+  group_by(pileDriving, site) %>%
+  summarise(
+    med_125= median(OL_125, na.rm= TRUE), 
+    med_250= median(OL_250, na.rm= TRUE),
+    med_4000= median(OL_4000, na.rm= TRUE),
+    med_BB = median(BB, na.rm= TRUE))
 
-long_all_BDA_OL$site = factor(long_all_BDA_OL$site,
+all_during_PD_OLBBMed <- all_during_PD_OLBBMed %>%
+  pivot_longer(
+    cols= !(pileDriving:site),
+    names_to= c(".value", "OL_band"),
+    names_sep = "_",
+    values_drop_na = TRUE
+  ) 
+
+quants= c(0.25, 0.75)
+
+all_during_PD_OLBBQuants <- all_during_PD_OLBB %>%
+  group_by(pileDriving, site) %>%
+  summarize(
+            quant25_125 = quantile(OL_125, probs= quants[1], na.rm= TRUE),
+            quant75_125 = quantile(OL_125, probs= quants[2], na.rm= TRUE),
+            quant25_250 = quantile(OL_250, probs= quants[1], na.rm= TRUE),
+            quant75_250 = quantile(OL_250, probs= quants[2], na.rm= TRUE),
+            quant25_4000 = quantile(OL_4000, probs= quants[1], na.rm= TRUE),
+            quant75_4000 = quantile(OL_4000, probs= quants[2], na.rm= TRUE),
+            quant25_BB = quantile(BB, probs= quants[1], na.rm= TRUE),
+            quant75_BB= quantile(BB, probs= quants[2], na.rm= TRUE))
+
+all_during_PD_OLBBQuants <- all_during_PD_OLBBQuants %>%
+  pivot_longer(
+    cols= !(pileDriving:site),
+    names_to= c(".value", "OL_band"),
+    names_sep = "_",
+    values_drop_na = TRUE
+  ) 
+
+long_all_during_PD_OLBB <- all_during_PD_OLBBMed %>%
+  full_join(all_during_PD_OLBBQuants)
+
+long_all_during_PD_OLBB$pileDriving = factor(long_all_during_PD_OLBB$pileDriving,
+                                        levels= c("off", "on"),
+                                        labels= c("Inactive", "Active"))
+
+long_all_BDA_OLBB$OL_band = factor(long_all_BDA_OLBB$OL_band,
+                                        levels= c( "125", "250", "4000", "BB"),
+                                        labels= c("125 Hz OL", "250 Hz OL", "4000 Hz OL", "Broadband"))
+long_all_during_PD_OLBB$site = factor(long_all_during_PD_OLBB$site,
                                         levels= c("SNE A", "SNE B", "Mid-Atl A", "Mid-Atl B"),
                                         labels= c("SNE A", "SNE B", "Mid-Atl A", "Mid-Atl B"))
 
-ggplot(data = long_all_BDA_OL, aes(x= factor(site), fill= factor(period)))+
+duringPD_boxplot <- ggplot(data = long_all_during_PD_OLBB, aes(x= factor(OL_band), fill= factor(pileDriving)))+
   geom_boxplot(aes(
     lower= quant25,
     middle= med,
@@ -1242,21 +1312,117 @@ ggplot(data = long_all_BDA_OL, aes(x= factor(site), fill= factor(period)))+
   position= position_dodge(width= 0.8),
   width= 0.5)+
   theme_bw()+
-  facet_wrap(~OL_band)+
-  scale_fill_manual(values= c("#e0ecf4", "#8856a7", "#9ebcda"))+
-  theme(axis.title= element_text(size= 12),
-        axis.text= element_text(size= 11),
-        strip.text= element_text(size= 12))
+  facet_wrap(~site, ncol= 2)+
+  scale_fill_manual(values= c("#5495CF","#F5AF4d"))+
+  labs(x= "Site",
+       y= expression(paste('Median SPL db re 1 \u00b5Pa)' )))+
+  theme(axis.title= element_text(size= 16),
+        axis.text= element_text(size= 14),
+        strip.text= element_text(size= 16),
+        legend.title= element_text(size= 16),
+        legend.text = element_text(size= 15))
+plot(duringPD_boxplot)
+
+runSoundscapeExplorer(all_during_PD_OL)
+
+```
+#Octave bands and before/during/after box plots
+```{r}
+all_BDA_OL <- createOctaveLevel(all_BDA, type= 'ol')
+all_BDA_BB <- createOctaveLevel(all_BDA, type= "bb", freqRange= c(20, 24000))
+colnames(all_BDA_BB)[19] <- "BB"
+all_BDA_OLBB <- all_BDA_OL %>%
+  full_join(all_BDA_BB)
 
 
-ggplot(data = all_BDA_OL, aes(x= factor(site), y= OL_4000, fill= factor(period)))+
-  geom_boxplot()+
+all_BDA_OLBBMed <- all_BDA_OLBB %>%
+  group_by(period, site) %>%
+  summarise(
+#    med_63 = median(OL_63, na.rm= TRUE),
+    med_125= median(OL_125, na.rm= TRUE), 
+    med_250= median(OL_250, na.rm= TRUE),
+ #  med_500= median(OL_500, na.rm= TRUE),
+#    med_1000= median(OL_1000, na.rm= TRUE),
+    med_4000= median(OL_4000, na.rm= TRUE),
+  #  med_8000= median(OL_8000, na.rm= TRUE),
+    med_BB = median(BB, na.rm= TRUE))
+
+all_BDA_OLBBMed <- all_BDA_OLBBMed %>%
+  pivot_longer(
+    cols= !(period:site),
+    names_to= c(".value", "OL_band"),
+    names_sep = "_",
+    values_drop_na = TRUE
+  ) 
+
+quants= c(0.25, 0.75)
+
+all_BDA_OLBBQuants <- all_BDA_OLBB %>%
+  group_by(period, site) %>%
+  summarize(#quant25_63 = quantile(OL_63, probs= quants[1], na.rm= TRUE),
+            #quant75_63 = quantile(OL_63, probs= quants[2], na.rm= TRUE),
+            quant25_125 = quantile(OL_125, probs= quants[1], na.rm= TRUE),
+            quant75_125 = quantile(OL_125, probs= quants[2], na.rm= TRUE),
+            quant25_250 = quantile(OL_250, probs= quants[1], na.rm= TRUE),
+            quant75_250 = quantile(OL_250, probs= quants[2], na.rm= TRUE),
+            #quant25_500 = quantile(OL_500, probs= quants[1], na.rm= TRUE),
+           # quant75_500 = quantile(OL_500, probs= quants[2], na.rm= TRUE),
+          #  quant25_1000 = quantile(OL_1000, probs= quants[1], na.rm= TRUE),
+          #  quant75_1000 = quantile(OL_1000, probs= quants[2], na.rm= TRUE),
+            quant25_4000 = quantile(OL_4000, probs= quants[1], na.rm= TRUE),
+            quant75_4000 = quantile(OL_4000, probs= quants[2], na.rm= TRUE),
+           # quant25_8000 = quantile(OL_8000, probs= quants[1], na.rm= TRUE),
+           # quant75_8000= quantile(OL_8000, probs= quants[2], na.rm= TRUE),
+            quant25_BB = quantile(BB, probs= quants[1], na.rm= TRUE),
+            quant75_BB= quantile(BB, probs= quants[2], na.rm= TRUE))
+
+all_BDA_OLBBQuants <- all_BDA_OLBBQuants %>%
+  pivot_longer(
+    cols= !(period:site),
+    names_to= c(".value", "OL_band"),
+    names_sep = "_",
+    values_drop_na = TRUE
+  ) 
+
+long_all_BDA_OLBB <- all_BDA_OLBBMed %>%
+  full_join(all_BDA_OLBBQuants)
+
+long_all_BDA_OLBB$period = factor(long_all_BDA_OLBB$period,
+                                        levels= c("Before", "During", "After"),
+                                        labels= c("Before", "During", "After"))
+
+long_all_BDA_OLBB$OL_band = factor(long_all_BDA_OLBB$OL_band,
+                                        levels= c( "125", "250", "4000", "BB"),
+                                        labels= c("125 Hz OL", "250 Hz OL", "4000 Hz OL", "Broadband"))
+
+long_all_BDA_OLBB$site = factor(long_all_BDA_OLBB$site,
+                                        levels= c("SNE A", "SNE B", "Mid-Atl A", "Mid-Atl B"),
+                                        labels= c("SNE A", "SNE B", "Mid-Atl A", "Mid-Atl B"))
+
+BDA_boxplot <- ggplot(data = long_all_BDA_OLBB, aes(x= factor(OL_band), fill= factor(period)))+
+  geom_boxplot(aes(
+    lower= quant25,
+    middle= med,
+    upper= quant75,
+    ymin= quant25,
+    ymax= quant75),
+  stat= "identity",
+  position= position_dodge(width= 0.8),
+  width= 0.5)+
   theme_bw()+
-#  facet_wrap(~OL_63)+
-  theme(axis.title= element_text(size= 12),
-        axis.text= element_text(size= 11),
-        strip.text= element_text(size= 12))
+  facet_wrap(~site, ncol= 2)+
+  scale_fill_manual(values= c("#b3cde3", "#8856a7" ,"#8c96c6"))+
+  labs(x= "Frequency Band",
+       y= expression(paste('Median SPL db re 1 \u00b5Pa)' )))+
+  guides(fill= guide_legend(title= "Period of pile driving season"))+
+  theme(axis.title= element_text(size= 16),
+        axis.text= element_text(size= 14),
+        strip.text= element_text(size= 16),
+        legend.title= element_text(size= 16),
+        legend.text = element_text(size= 15))
+plot(BDA_boxplot)
 
+ggsave(here("_figs", "BDA_boxplot.png"), BDA_boxplot, width= 18, height= 14, units= "in")
 
 
 ```
@@ -1301,7 +1467,7 @@ midAtl_BA <- CVOW01_BA_12df %>%
   full_join(CB02_BA_123df)
 
 
-runSoundscapeExplorer(NS05_BA_1234df)
+#runSoundscapeExplorer(NS05_BA_1234df)
 
 COX01_BA_1 <- format(seq(ymd_hms("2022-12-29 00:00:00"), ymd_hms("2023-04-30 23:00:00"), by = "1 hour"))
 COX01_BA_1df <- data.frame(UTC= COX01_BA_1)
@@ -1365,16 +1531,19 @@ allSite_BA$BA = factor(allSite_BA$BA ,
                                         levels= c("before", "after"),
                                         labels= c("Before", "After"))
 
-plotPSD(x=allSite_BA, style='quantile', q= 0.1, by='BA', facet="site", quantileBorder= TRUE, lwd=1.5, borderLwd=.5, alpha= 0.05)+
+BA_PSD <- plotPSD(x=allSite_BA, style='quantile', q= 0.1, by='BA', facet="site", quantileBorder= TRUE, lwd=1.5, borderLwd=.5, alpha= 0.05)+
    labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
      theme_bw()+
-   theme(axis.text= element_text(size= 12),
-        axis.title= element_text(size= 14),
-        legend.text = element_text(size= 13),
-        legend.title= element_text(size= 13.5),
-        strip.text= element_text(size= 12))+
- scale_color_manual(labels= c("Before", "After"), values= c("#e0ecf4",  "#9ebcda"))+
-  scale_fill_manual(values= c("#e0ecf4", "#9ebcda"))+
+   theme(axis.text= element_text(size= 15),
+        axis.title= element_text(size= 16),
+        legend.text = element_text(size= 15),
+        legend.title= element_text(size= 16),
+        strip.text= element_text(size= 16))+
+ scale_color_manual(labels= c("Before", "After"), values= c("#b3cde3",  "#8c96c6"))+
+  scale_fill_manual(values= c("#b3cde3", "#8c96c6"))+
   guides(color= guide_legend(title= "Period"))
+
+ggsave(here("_figs", "BA_PSD.png"), BA_PSD, width= 18, height= 14, units= "in")
+
 
 ```
