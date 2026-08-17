@@ -12,8 +12,7 @@ Deployment_data$REGION <- factor(Deployment_data$REGION, levels = c("SNE", "Mid-
 Status_order <- c("SUCCESS", "ERROR", "NOT RECOVERED", "Pile Driving")
 
 # plot - used by Annie
-deployment_timelines <- ggplot(Deployment_data, aes(y= SITE_NAME, facet= "REGION")) +
-  facet_grid(factor(REGION, levels= c("SNE", "Mid-Atl"))~.)+
+deployment_timelines <- ggplot(Deployment_data, aes(y= SITE_NAME)) +
   geom_dumbbell(size=3,
                 aes(x = as.Date(START_USABLE_DATE_UTC, format = "%m/%d/%Y"),
                     xend = as.Date(END_USABLE_DATE_UTC, format = "%m/%d/%Y"), 

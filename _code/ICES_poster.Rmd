@@ -63,10 +63,10 @@ TNC_VA_CVOW01_202402$site <- "CVOW01"
 TNC_VA_CVOW01_202406 <- read.csv(here("_data/CVOW01_06_HMD.csv"))
 TNC_VA_CVOW01_202406$UTC <- as.POSIXct(TNC_VA_CVOW01_202406$UTC, format = "%m/%e/%Y %H:%M", tz = "GMT")
 TNC_VA_CVOW01_202406$site <- "CVOW01"
-TNC_VA_CVOW01_202502 <- read.csv(here("_data/CVOW01_202502_hourlyHMD.csv"))
+TNC_VA_CVOW01_202502 <- read.csv(here("_data/ICES_data/CVOW01_202502_hourlyHMD.csv"))
 TNC_VA_CVOW01_202502$UTC <- as.POSIXct(TNC_VA_CVOW01_202502$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
 TNC_VA_CVOW01_202502$site <- "CVOW01"
-TNC_VA_CVOW01_202507 <- read.csv(here("_data/CVOW01_202507_hourlyHMD.csv"))
+TNC_VA_CVOW01_202507 <- read.csv(here("_data/ICES_data/CVOW01_202507_hourlyHMD.csv"))
 TNC_VA_CVOW01_202507$UTC <- as.POSIXct(TNC_VA_CVOW01_202507$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
 TNC_VA_CVOW01_202507$site <- "CVOW01"
 
@@ -437,14 +437,19 @@ CB02_duringdf$UTC <- as.POSIXct(CB02_duringdf$UTC, format= "%Y-%m-%d %H:%M:%S", 
 CB02_duringdf <- CB02_duringdf %>%
   left_join(CB02_fullEffort)
 
-CVOW_during <- format(seq(ymd_hms("2024-06-04 00:00:00"), ymd_hms("2024-09-23 23:00:00"), by = "1 hour"))
-CVOW_duringdf <- data.frame(UTC= CVOW_during)
-CVOW_duringdf$UTC <- as.POSIXct(CVOW_duringdf$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
-CVOW_duringdf <- CVOW_duringdf %>%
-  left_join(TNC_VA_CVOW01_202406)
+CVOW_during1 <- format(seq(ymd_hms("2024-06-04 00:00:00"), ymd_hms("2024-09-23 23:00:00"), by = "1 hour"))
+CVOW_during1df <- data.frame(UTC= CVOW_during1)
+CVOW_during1df$UTC <- as.POSIXct(CVOW_during1df$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
+CVOW_during2 <- format(seq(ymd_hms("2025-05-02 00:00:00"), ymd_hms("2025-10-07 23:00:00"), by = "1 hour"))
+CVOW_during2df <- data.frame(UTC= CVOW_during2)
+CVOW_during2df$UTC <- as.POSIXct(CVOW_during2df$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
+CVOW_during12df <- CVOW_during1df %>%
+  full_join(CVOW_during2df)
+CVOW_during12df <- CVOW_during12df %>%
+  left_join(CVOW01_fullEffort)
 
 During_data <- CB02_duringdf %>%
-  full_join(CVOW_duringdf)
+  full_join(CVOW_during12df)
 
 During_data$site = factor(During_data$site,
                                         levels= c('CVOW01', 'CB02'),
@@ -482,9 +487,6 @@ plotPSD(x=During_data, style='quantile', q=0, by='month', facet='site')+
 runSoundscapeExplorer(During_data)
 
 #AFTER####
-TNC_VA_CVOW01_after <- TNC_VA_CVOW01_202406 %>%
-  full_join(TNC_VA_CVOW01_202410)
-
 
 CB02_after <- format(seq(ymd_hms("2024-09-24 00:00:00"), ymd_hms("2025-04-23 23:00:00"), by = "1 hour"))
 CB02_afterdf <- data.frame(UTC= CB02_after)
@@ -492,14 +494,19 @@ CB02_afterdf$UTC <- as.POSIXct(CB02_afterdf$UTC, format= "%Y-%m-%d %H:%M:%S", tz
 CB02_afterdf <- CB02_afterdf %>%
   left_join(CB02_fullEffort)
 
-CVOW_after <- format(seq(ymd_hms("2024-09-24 00:00:00"), ymd_hms("2025-04-23 23:00:00"), by = "1 hour"))
-CVOW_afterdf <- data.frame(UTC= CVOW_after)
-CVOW_afterdf$UTC <- as.POSIXct(CVOW_afterdf$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
-CVOW_afterdf <- CVOW_afterdf %>%
-  left_join(TNC_VA_CVOW01_after)
+CVOW_after1 <- format(seq(ymd_hms("2024-09-24 00:00:00"), ymd_hms("2025-04-23 23:00:00"), by = "1 hour"))
+CVOW_after1df <- data.frame(UTC= CVOW_after1)
+CVOW_after1df$UTC <- as.POSIXct(CVOW_after1df$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
+CVOW_after2 <- format(seq(ymd_hms("2025-10-08 00:00:00"), ymd_hms("2026-01-13 23:00:00"), by = "1 hour"))
+CVOW_after2df <- data.frame(UTC= CVOW_after2)
+CVOW_after2df$UTC <- as.POSIXct(CVOW_after2df$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
+CVOW_after12df <- CVOW_after1df %>%
+  full_join(CVOW_after2df)
+CVOW_after12df <- CVOW_after12df %>%
+  left_join(CVOW01_fullEffort)
 
 After_data <- CB02_afterdf %>%
-  full_join(CVOW_afterdf)
+  full_join(CVOW_after12df)
 
 After_data$site = factor(After_data$site,
                                         levels= c('CVOW01', 'CB02'),
@@ -1335,7 +1342,7 @@ plot(duringPD_boxplot)
 runSoundscapeExplorer(all_during_PD_OL)
 
 ```
-#Octave bands and before/during/after box plots
+#Octave bands and before/during/after box plots & anomaly plot
 ```{r}
 all_BDA_OL <- createOctaveLevel(all_BDA, type= 'ol')
 all_BDA_BB <- createOctaveLevel(all_BDA, type= "bb", freqRange= c(20, 24000))
@@ -1343,6 +1350,7 @@ colnames(all_BDA_BB)[19] <- "BB"
 all_BDA_OLBB <- all_BDA_OL %>%
   full_join(all_BDA_BB)
 
+#MEDIANSS, QUANTILES, AND BOXPLOT
 
 all_BDA_OLBBMed <- all_BDA_OLBB %>%
   group_by(period, site) %>%
@@ -1405,7 +1413,7 @@ long_all_BDA_OLBB$OL_band = factor(long_all_BDA_OLBB$OL_band,
                                         labels= c("125 Hz OL", "250 Hz OL", "4000 Hz OL", "Broadband"))
 
 long_all_BDA_OLBB$site = factor(long_all_BDA_OLBB$site,
-                                        levels= c("SNE A", "SNE B", "Mid-Atl A", "Mid-Atl B"),
+                                        levels= c("COX01", "NS05", "CVOW01", "CB02"),
                                         labels= c("SNE A", "SNE B", "Mid-Atl A", "Mid-Atl B"))
 
 BDA_boxplot <- ggplot(data = long_all_BDA_OLBB, aes(x= factor(OL_band), fill= factor(period)))+
@@ -1434,15 +1442,41 @@ plot(BDA_boxplot)
 ggsave(here("_figs", "BDA_boxplot.png"), BDA_boxplot, width= 18, height= 14, units= "in")
 
 
+#ANOMALY PLOT
+
+all_BDA_OLBBMean <- all_BDA_OLBB %>%
+  group_by(period, site) %>%
+  summarise(
+    mean_125= mean(OL_125, na.rm= TRUE), 
+    mean_250= mean(OL_250, na.rm= TRUE),
+    mean_4000= mean(OL_4000, na.rm= TRUE),
+    mean_BB = mean(BB, na.rm= TRUE))%>%
+mutate(sd_lower125= mean_125- 0.5*(sd(mean_125)),
+       sd_upper125= mean_125 +0.5*(sd(mean_125)),
+       sd_lower250= mean_250- 0.5*(sd(mean_250)),
+       sd_upper250= mean_250 +0.5*(sd(mean_250)),
+       sd_lower4000= mean_4000- 0.5*(sd(mean_4000)),
+       sd_upper4000= mean_4000 +0.5*(sd(mean_4000)),
+       sd_lowerBB= mean_BB- 0.5*(sd(mean_BB)),
+       sd_upperBB= mean_BB +0.5*(sd(mean_BB)))
+
+
+runSoundscapeExplorer(all_BDA_OLBB)
+plotPSD(x=all_BDA_OLBB, style='quantile', q=0, by='period', facet='site', referenceLevel = 'Before')
+
+ggplot(all_BDA_OLBB, aes(x= UTC, y= OL_125, by= period, facet= site))+
+  geom_line()+
+  
+
 ```
 #Overlapping before & after dates
 ```{r}
 #Mid-Atl
-CVOW01_BA_1 <- format(seq(ymd_hms("2024-02-04 00:00:00"), ymd_hms("2024-02-25 23:00:00"), by = "1 hour"))
+CVOW01_BA_1 <- format(seq(ymd_hms("2024-02-04 00:00:00"), ymd_hms("2024-04-19 23:00:00"), by = "1 hour"))
 CVOW01_BA_1df <- data.frame(UTC= CVOW01_BA_1)
 CVOW01_BA_1df$UTC <- as.POSIXct(CVOW01_BA_1df$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
 CVOW01_BA_1df$BA <- "before"
-CVOW01_BA_2 <- format(seq(ymd_hms("2025-02-04 00:00:00"), ymd_hms("2025-02-25 23:00:00"), by = "1 hour"))
+CVOW01_BA_2 <- format(seq(ymd_hms("2025-02-04 00:00:00"), ymd_hms("2025-04-19 23:00:00"), by = "1 hour"))
 CVOW01_BA_2df <- data.frame(UTC= CVOW01_BA_2)
 CVOW01_BA_2df$UTC <- as.POSIXct(CVOW01_BA_2df$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
 CVOW01_BA_2df$BA <- "after"
@@ -1476,7 +1510,7 @@ midAtl_BA <- CVOW01_BA_12df %>%
   full_join(CB02_BA_123df)
 
 
-#runSoundscapeExplorer(NS05_BA_1234df)
+runSoundscapeExplorer(midAtl_BA)
 
 COX01_BA_1 <- format(seq(ymd_hms("2022-12-29 00:00:00"), ymd_hms("2023-04-30 23:00:00"), by = "1 hour"))
 COX01_BA_1df <- data.frame(UTC= COX01_BA_1)
@@ -1552,6 +1586,7 @@ BA_PSD <- plotPSD(x=allSite_BA, style='quantile', q= 0.1, by='BA', facet="site",
   scale_fill_manual(values= c("#b3cde3", "#8c96c6"))+
   guides(color= guide_legend(title= "Period"))
 
+plot(BA_PSD)
 ggsave(here("_figs", "BA_PSD.png"), BA_PSD, width= 18, height= 14, units= "in")
 
 
