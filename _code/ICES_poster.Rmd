@@ -1350,7 +1350,7 @@ colnames(all_BDA_BB)[19] <- "BB"
 all_BDA_OLBB <- all_BDA_OL %>%
   full_join(all_BDA_BB)
 
-#MEDIANSS, QUANTILES, AND BOXPLOT
+#MEDIANS, QUANTILES, AND BOXPLOT
 
 all_BDA_OLBBMed <- all_BDA_OLBB %>%
   group_by(period, site) %>%
@@ -1450,19 +1450,57 @@ all_BDA_OLBBMean <- all_BDA_OLBB %>%
     mean_125= mean(OL_125, na.rm= TRUE), 
     mean_250= mean(OL_250, na.rm= TRUE),
     mean_4000= mean(OL_4000, na.rm= TRUE),
-    mean_BB = mean(BB, na.rm= TRUE))%>%
-mutate(sd_lower125= mean_125- 0.5*(sd(mean_125)),
-       sd_upper125= mean_125 +0.5*(sd(mean_125)),
-       sd_lower250= mean_250- 0.5*(sd(mean_250)),
-       sd_upper250= mean_250 +0.5*(sd(mean_250)),
-       sd_lower4000= mean_4000- 0.5*(sd(mean_4000)),
-       sd_upper4000= mean_4000 +0.5*(sd(mean_4000)),
-       sd_lowerBB= mean_BB- 0.5*(sd(mean_BB)),
-       sd_upperBB= mean_BB +0.5*(sd(mean_BB)))
+    mean_BB = mean(BB, na.rm= TRUE))
+
+all_BDA_OLBBMean <- all_BDA_OLBBMean %>%
+  pivot_longer(
+    cols= !(period:site),
+    names_to= c(".value", "OL_band"),
+    names_sep = "_",
+    values_drop_na = TRUE
+  ) 
+
+all_meanSD <- all_BDA_OLBBMean %>%
+  group_by(period, site) %>%
+   mutate(man_sd_lower = mean - 0.5*(sd(mean)),
+         man_sd_upper = mean + 0.5*(sd(mean)),
+        is_anomaly = During:mean > Before:mean | During:mean < Before:mean)
 
 
-runSoundscapeExplorer(all_BDA_OLBB)
-plotPSD(x=all_BDA_OLBB, style='quantile', q=0, by='period', facet='site', referenceLevel = 'Before')
+ggplot() +
+  geom_linerange(data = all_meanSD, 
+                  aes(x = OL_band,
+                      y = mean,
+                      ymin = man_sd_lower,
+                      ymax = man_sd_upper,
+                      by= period),
+                  color = "black",                
+                  # size = 0.1,
+                  show.legend = FALSE
+  )+
+  geom_col(data = all_meanSD, 
+           aes(x = OL_band, 
+               y = mean,
+               fill = ifelse(man_sd_lower >= 0, 'over',
+                             ifelse(man_sd_upper <=0, 'under', 'center'))
+           ),
+           show.legend = FALSE)+ 
+  geom_hline(yintercept = 0, 
+             linetype = 3,
+             colour = "black") +
+  scale_fill_manual(values = c("over" = "deepskyblue", 
+                               "under" = "orange",
+                               "center" = "grey75"))+
+  labs(y = "",
+       x = "OL_band")+
+  facet_wrap(~site, ncol= 2)+
+  theme_bw()
+
+
+
+
+#runSoundscapeExplorer(all_BDA_OLBB)
+#plotPSD(x=all_BDA_OLBB, style='quantile', q=0, by='period', facet='site', referenceLevel = 'Before')
 
 ggplot(all_BDA_OLBB, aes(x= UTC, y= OL_125, by= period, facet= site))+
   geom_line()+
