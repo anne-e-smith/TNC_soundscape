@@ -63,9 +63,18 @@ TNC_VA_CVOW01_202402$site <- "CVOW01"
 TNC_VA_CVOW01_202406 <- read.csv(here("_data/CVOW01_06_HMD.csv"))
 TNC_VA_CVOW01_202406$UTC <- as.POSIXct(TNC_VA_CVOW01_202406$UTC, format = "%m/%e/%Y %H:%M", tz = "GMT")
 TNC_VA_CVOW01_202406$site <- "CVOW01"
+TNC_VA_CVOW01_202502 <- read.csv(here("_data/CVOW01_202502_hourlyHMD.csv"))
+TNC_VA_CVOW01_202502$UTC <- as.POSIXct(TNC_VA_CVOW01_202502$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
+TNC_VA_CVOW01_202502$site <- "CVOW01"
+TNC_VA_CVOW01_202507 <- read.csv(here("_data/CVOW01_202507_hourlyHMD.csv"))
+TNC_VA_CVOW01_202507$UTC <- as.POSIXct(TNC_VA_CVOW01_202507$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
+TNC_VA_CVOW01_202507$site <- "CVOW01"
+
 CVOW01_fullEffort <- TNC_VA_CVOW01_202402 %>%
   full_join(TNC_VA_CVOW01_202406) %>%
-  full_join(TNC_VA_CVOW01_202410)
+  full_join(TNC_VA_CVOW01_202410) %>%
+  full_join(TNC_VA_CVOW01_202502) %>%
+  full_join(TNC_VA_CVOW01_202507)
 
 #PWN####
 PWNVA01_202404 <- read.csv(here("_data/pwnva01_HMD_1hour.csv"))
