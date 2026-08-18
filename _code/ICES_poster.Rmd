@@ -636,7 +636,7 @@ NS05_during_1df$UTC <- as.POSIXct(NS05_during_1df$UTC, format= "%Y-%m-%d %H:%M:%
 NS05_during_2 <- format(seq(ymd_hms("2024-05-10 00:00:00"), ymd_hms("2024-10-21 23:00:00"), by= "1 hour"))
 NS05_during_2df <- data.frame(UTC= NS05_during_2)
 NS05_during_2df$UTC <- as.POSIXct(NS05_during_2df$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
-NS05_during_3 <- format(seq(ymd_hms("2025-05-01 00:00:00"), ymd_hms("2025-08-14 23:00:00"), by = "1 hour"))
+NS05_during_3 <- format(seq(ymd_hms("2025-05-01 00:00:00"), ymd_hms("2025-10-27 23:00:00"), by = "1 hour"))
 NS05_during_3df <- data.frame(UTC= NS05_during_3)
 NS05_during_3df$UTC <- as.POSIXct(NS05_during_3df$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
 
@@ -654,7 +654,7 @@ COX01_during_1df$UTC <- as.POSIXct(COX01_during_1df$UTC, format= "%Y-%m-%d %H:%M
 COX01_during_2 <- format(seq(ymd_hms("2024-05-10 00:00:00"), ymd_hms("2024-10-21 23:00:00"), by= "1 hour"))
 COX01_during_2df <- data.frame(UTC= COX01_during_2)
 COX01_during_2df$UTC <- as.POSIXct(COX01_during_2df$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
-COX01_during_3 <- format(seq(ymd_hms("2025-05-01 00:00:00"), ymd_hms("2025-08-14 23:00:00"), by = "1 hour"))
+COX01_during_3 <- format(seq(ymd_hms("2025-05-01 00:00:00"), ymd_hms("2025-10-27 23:00:00"), by = "1 hour"))
 COX01_during_3df <- data.frame(UTC= COX01_during_3)
 COX01_during_3df$UTC <- as.POSIXct(COX01_during_3df$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
 
@@ -665,46 +665,47 @@ COX01_during_123df <- COX01_during_1df %>%
 COX01_during_123df <- COX01_during_123df %>%
     left_join(COX01_fullEffort)
 
-#COX01_duringdf$period <- "During"
-#NS05_duringdf$period <- "During"
 
 During_data_SNE <-NS05_during_123df %>%
   full_join(COX01_during_123df)
 
-During_data_SNE$site = factor(During_data_SNE$site,
-                                        levels= c('COX01', 'NS05'),
-                                        labels= c('COX01', 'NS05'))
-runSoundscapeExplorer(During_data_SNE)
 
-plotPSD(x=During_data_SNE, style='quantile', q=0.1, facet='site')+
-  theme_bw()+
-  labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
-  theme(axis.text= element_text(size= 12),
-        axis.title= element_text(size= 14),
-        legend.text = element_text(size= 13),
-        legend.title= element_text(size= 13.5),
-        strip.text= element_text(size= 12))
+#COX01_duringdf$period <- "During"
+#NS05_duringdf$period <- "During"
+#During_data_SNE$site = factor(During_data_SNE$site,
+ #                                       levels= c('COX01', 'NS05'),
+ #                                       labels= c('COX01', 'NS05'))
+#runSoundscapeExplorer(During_data_SNE)
 
-plotPSD(x=During_data_VY, style='quantile', q=0, by='hour', facet='site')+
-  theme_bw()+
-  guides(color= guide_legend(title= "Hour (UTC)"))+
-  labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
-  theme(axis.text= element_text(size= 12),
-        axis.title= element_text(size= 14),
-        legend.text = element_text(size= 13),
-        legend.title= element_text(size= 13.5),
-        strip.text= element_text(size= 12))
+#plotPSD(x=During_data_SNE, style='quantile', q=0.1, facet='site')+
+#  theme_bw()+
+#  labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
+#  theme(axis.text= element_text(size= 12),
+#axis.title= element_text(size= 14),
+#        legend.text = element_text(size= 13),
+#        legend.title= element_text(size= 13.5),
+#        strip.text= element_text(size= 12))
+#
+#plotPSD(x=During_data_VY, style='quantile', q=0, by='hour', facet='site')+
+#  theme_bw()+
+#  guides(color= guide_legend(title= "Hour (UTC)"))+
+#  labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
+ # theme(axis.text= element_text(size= 12),
+  #      axis.title= element_text(size= 14),
+#        legend.text = element_text(size= 13),
+  #      legend.title= element_text(size= 13.5),
+ #       strip.text= element_text(size= 12))
 
-plotPSD(x=During_data_SNE, style='quantile', q=0, by='month', facet='site')+
-  theme_bw()+
-  guides(color= guide_legend(title= "Month"))+
-  labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
-  theme(axis.text= element_text(size= 12),
-        axis.title= element_text(size= 14),
-        legend.text = element_text(size= 13),
-        legend.title= element_text(size= 13.5),
-        strip.text= element_text(size= 12))
-
+#plotPSD(x=During_data_SNE, style='quantile', q=0, by='month', facet='site')+
+#  theme_bw()+
+#  guides(color= guide_legend(title= "Month"))+
+ # labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
+ # theme(axis.text= element_text(size= 12),
+#        axis.title= element_text(size= 14),
+#        legend.text = element_text(size= 13),
+#        legend.title= element_text(size= 13.5),
+  #      strip.text= element_text(size= 12))
+#
 #AFTER####
 
 NS05_after_1 <- format(seq(ymd_hms("2023-12-29 00:00:00"), ymd_hms("2024-05-09 23:00:00"), by = "1 hour"))
@@ -715,7 +716,7 @@ NS05_after_2 <- format(seq(ymd_hms("2024-10-22 00:00:00"), ymd_hms("2025-04-30 2
 NS05_after_2df <- data.frame(UTC= NS05_after_2)
 NS05_after_2df$UTC <- as.POSIXct(NS05_after_2df$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
 NS05_after_2df$after <- "second"
-NS05_after_3 <- format(seq(ymd_hms("2025-08-15 00:00:00"), ymd_hms("2026-03-11 23:00:00"), by = "1 hour"))
+NS05_after_3 <- format(seq(ymd_hms("2025-10-28 00:00:00"), ymd_hms("2026-03-11 23:00:00"), by = "1 hour"))
 NS05_after_3df <- data.frame(UTC= NS05_after_3)
 NS05_after_3df$UTC <- as.POSIXct(NS05_after_3df$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
 NS05_after_3df$after <- "third"
@@ -735,7 +736,7 @@ COX01_after_2 <- format(seq(ymd_hms("2024-10-22 00:00:00"), ymd_hms("2025-04-30 
 COX01_after_2df <- data.frame(UTC= COX01_after_2)
 COX01_after_2df$UTC <- as.POSIXct(COX01_after_2df$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
 COX01_after_2df$after <- "second"
-COX01_after_3 <- format(seq(ymd_hms("2025-08-15 00:00:00"), ymd_hms("2026-03-24 23:00:00"), by = "1 hour"))
+COX01_after_3 <- format(seq(ymd_hms("2025-10-28 00:00:00"), ymd_hms("2026-03-24 23:00:00"), by = "1 hour"))
 COX01_after_3df <- data.frame(UTC= COX01_after_3)
 COX01_after_3df$UTC <- as.POSIXct(COX01_after_3df$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
 COX01_after_3df$after <- "third"
@@ -747,9 +748,6 @@ COX01_after_123df <- COX01_after_1df %>%
 COX01_after_123df <- COX01_after_123df %>%
   left_join(COX01_fullEffort)
 
-#COX01_afterdf$period <- "After"
-#NS05_afterdf$period <- "After"
-
 After_data_SNE <-NS05_after_123df %>%
   full_join(COX01_after_123df)
 
@@ -758,34 +756,34 @@ After_data_SNE$site = factor(After_data_SNE$site,
                                         labels= c('COX01', 'NS05'))
 
 
-After_data_SNE <- COX01_202402 %>%
-  full_join(NEFSC_NS03_202402) %>%
-  full_join(NEFSC_NS08_202402) %>%
-  full_join(NEFSC_NS05_202401)
+# After_data_SNE <- COX01_202402 %>%
+#   full_join(NEFSC_NS03_202402) %>%
+#   full_join(NEFSC_NS08_202402) %>%
+#   full_join(NEFSC_NS05_202401)
 
-After_data_SNE$site = factor(After_data_SNE$site,
-                                        levels= c('COX01', 'NS08', 'NS03', 'NS05'),
-                                        labels= c('COX01', 'NS08', 'NS03', 'NS05'))
-plotPSD(x=After_data_SNE, style='quantile', q=0, by='hour', facet='site')+
-  theme_bw()+
-  guides(color= guide_legend(title= "Hour (UTC)"))+
-  labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
-  theme(axis.text= element_text(size= 12),
-        axis.title= element_text(size= 14),
-        legend.text = element_text(size= 13),
-        legend.title= element_text(size= 13.5),
-        strip.text= element_text(size= 12))
-runSoundscapeExplorer(After_data_SNE)
-
-plotPSD(x=After_data_SNE, style='quantile', q=0, by= 'after', referenceLevel= 'first',  facet='site')+
-  theme_bw()+
-  guides(color= guide_legend(title= "Year after contruction periods"))+
-  labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
-  theme(axis.text= element_text(size= 12),
-        axis.title= element_text(size= 14),
-        legend.text = element_text(size= 13),
-        legend.title= element_text(size= 13.5),
-        strip.text= element_text(size= 12))
+# After_data_SNE$site = factor(After_data_SNE$site,
+#                                         levels= c('COX01', 'NS08', 'NS03', 'NS05'),
+#                                         labels= c('COX01', 'NS08', 'NS03', 'NS05'))
+# plotPSD(x=After_data_SNE, style='quantile', q=0, by='hour', facet='site')+
+#   theme_bw()+
+#   guides(color= guide_legend(title= "Hour (UTC)"))+
+#   labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
+#   theme(axis.text= element_text(size= 12),
+#         axis.title= element_text(size= 14),
+#         legend.text = element_text(size= 13),
+#         legend.title= element_text(size= 13.5),
+#         strip.text= element_text(size= 12))
+# runSoundscapeExplorer(After_data_SNE)
+# 
+# plotPSD(x=After_data_SNE, style='quantile', q=0, by= 'after', referenceLevel= 'first',  facet='site')+
+#   theme_bw()+
+#   guides(color= guide_legend(title= "Year after contruction periods"))+
+#   labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
+#   theme(axis.text= element_text(size= 12),
+#         axis.title= element_text(size= 14),
+#         legend.text = element_text(size= 13),
+#         legend.title= element_text(size= 13.5),
+#         strip.text= element_text(size= 12))
 
 #Before & during on same PSD####
 
@@ -797,29 +795,29 @@ before_during_after_SNE <- Before_data_SNE %>%
   full_join(During_data_SNE) %>%
   full_join(After_data_SNE)
 
-before_during_after_SNE$site = factor(before_during_after_SNE$site,
-                                        levels= c('COX01', 'NS05'),
-                                        labels= c('COX01', 'NS05'))
-
-before_during_after_SNE$period = factor(before_during_after_SNE$period ,
-                                        levels= c("Before", "During", "After"),
-                                        labels= c("Before", "During", "After"))
-#before_during_SNE = 
-  
-  plotPSD(x=before_during_after_SNE, style='quantile', dbRange = 30:130, q= 0.1, by='period', facet="site", quantileBorder= TRUE)+
-   labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
-     theme_bw()+
-   theme(axis.text= element_text(size= 12),
-        axis.title= element_text(size= 14),
-        legend.text = element_text(size= 13),
-        legend.title= element_text(size= 13.5),
-        strip.text= element_text(size= 12))+
- scale_color_manual(labels= c("Before", "During", "After"), values= c("#51127CFF","#21908CFF", "#FB8861FF"))+
-  scale_fill_manual(values= c("#51127CFF", "#21908CFF", "#FB8861FF"))+
-  guides(color= guide_legend(title= "Period of Construction"))+
-    ggtitle("South Fork & VYW- 'during' is 6/19-8/7/2023")
-
-ggsave(here("_figs", "before_during_SNE.png"), before_during_SNE, width= 16, height= 10, units= "in")
+# before_during_after_SNE$site = factor(before_during_after_SNE$site,
+#                                         levels= c('COX01', 'NS05'),
+#                                         labels= c('COX01', 'NS05'))
+# 
+# before_during_after_SNE$period = factor(before_during_after_SNE$period ,
+#                                         levels= c("Before", "During", "After"),
+#                                         labels= c("Before", "During", "After"))
+# #before_during_SNE = 
+#   
+#   plotPSD(x=before_during_after_SNE, style='quantile', dbRange = 30:130, q= 0.1, by='period', facet="site", quantileBorder= TRUE)+
+#    labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
+#      theme_bw()+
+#    theme(axis.text= element_text(size= 12),
+#         axis.title= element_text(size= 14),
+#         legend.text = element_text(size= 13),
+#         legend.title= element_text(size= 13.5),
+#         strip.text= element_text(size= 12))+
+#  scale_color_manual(labels= c("Before", "During", "After"), values= c("#51127CFF","#21908CFF", "#FB8861FF"))+
+#   scale_fill_manual(values= c("#51127CFF", "#21908CFF", "#FB8861FF"))+
+#   guides(color= guide_legend(title= "Period of Construction"))+
+#     ggtitle("South Fork & VYW- 'during' is 6/19-8/7/2023")
+# 
+# ggsave(here("_figs", "before_during_SNE.png"), before_during_SNE, width= 16, height= 10, units= "in")
 
 
 #testing SF vs VYW during periods of PD####
@@ -1350,7 +1348,7 @@ colnames(all_BDA_BB)[19] <- "BB"
 all_BDA_OLBB <- all_BDA_OL %>%
   full_join(all_BDA_BB)
 
-#MEDIANS, QUANTILES, AND BOXPLOT
+#MEDIANS, QUANTILES, AND BOXPLOT####
 
 all_BDA_OLBBMed <- all_BDA_OLBB %>%
   group_by(period, site) %>%
@@ -1442,69 +1440,101 @@ plot(BDA_boxplot)
 ggsave(here("_figs", "BDA_boxplot.png"), BDA_boxplot, width= 18, height= 14, units= "in")
 
 
-#ANOMALY PLOT
+#ANOMALY PLOT####
 
-all_BDA_OLBBMean <- all_BDA_OLBB %>%
+all_BDA_OLBBmedian <- all_BDA_OLBB %>%
   group_by(period, site) %>%
   summarise(
-    mean_125= mean(OL_125, na.rm= TRUE), 
-    mean_250= mean(OL_250, na.rm= TRUE),
-    mean_4000= mean(OL_4000, na.rm= TRUE),
-    mean_BB = mean(BB, na.rm= TRUE))
+    med_125= median(OL_125, na.rm= TRUE), 
+    med_250= median(OL_250, na.rm= TRUE),
+    med_4000= median(OL_4000, na.rm= TRUE),
+    med_BB = median(BB, na.rm= TRUE))
 
-all_BDA_OLBBMean <- all_BDA_OLBBMean %>%
+all_before_median <- all_BDA_OLBBmedian %>%
+  filter(period== "Before")
+colnames(all_before_median)[3] <- "before_125"
+colnames(all_before_median)[4] <- "before_250"
+colnames(all_before_median)[5] <- "before_4000"
+colnames(all_before_median)[6] <- "before_BB"
+
+all_during_median <- all_BDA_OLBBmedian %>%
+  filter(period== "During")
+colnames(all_during_median)[3] <- "during_125"
+colnames(all_during_median)[4] <- "during_250"
+colnames(all_during_median)[5] <- "during_4000"
+colnames(all_during_median)[6] <- "during_BB"
+
+all_after_median <- all_BDA_OLBBmedian %>%
+  filter(period== "After")
+colnames(all_after_median)[3] <- "after_125"
+colnames(all_after_median)[4] <- "after_250"
+colnames(all_after_median)[5] <- "after_4000"
+colnames(all_after_median)[6] <- "after_BB"
+
+all_during_median$d_125 <-all_during_median$during_125 - all_before_median$before_125
+all_during_median$d_250 <-all_during_median$during_250 - all_before_median$before_250
+all_during_median$d_4000 <-all_during_median$during_4000 - all_before_median$before_4000
+all_during_median$d_BB <-all_during_median$during_BB - all_before_median$before_BB
+
+all_after_median$d_125 <-all_after_median$after_125 - all_before_median$before_125
+all_after_median$d_250 <-all_after_median$after_250 - all_before_median$before_250
+all_after_median$d_4000 <-all_after_median$after_4000 - all_before_median$before_4000
+all_after_median$d_BB <-all_after_median$after_BB - all_before_median$before_BB
+
+all_during_deltas <- all_during_median[-c(1,3:6)]
+all_during_deltas <- all_during_deltas %>%
   pivot_longer(
-    cols= !(period:site),
+    cols= !(site),
     names_to= c(".value", "OL_band"),
     names_sep = "_",
     values_drop_na = TRUE
   ) 
+all_during_deltas$period <- "During"
 
-all_meanSD <- all_BDA_OLBBMean %>%
-  group_by(period, site) %>%
-   mutate(man_sd_lower = mean - 0.5*(sd(mean)),
-         man_sd_upper = mean + 0.5*(sd(mean)),
-        is_anomaly = During:mean > Before:mean | During:mean < Before:mean)
+all_after_deltas <- all_after_median[-c(1,3:6)]
+all_after_deltas <- all_after_deltas %>%
+  pivot_longer(
+    cols= !(site),
+    names_to= c(".value", "OL_band"),
+    names_sep = "_",
+    values_drop_na = TRUE
+  ) 
+all_after_deltas$period <- "After"
+
+all_DA_deltas <-all_during_deltas %>%
+  full_join(all_after_deltas)
 
 
-ggplot() +
-  geom_linerange(data = all_meanSD, 
-                  aes(x = OL_band,
-                      y = mean,
-                      ymin = man_sd_lower,
-                      ymax = man_sd_upper,
-                      by= period),
-                  color = "black",                
-                  # size = 0.1,
-                  show.legend = FALSE
-  )+
-  geom_col(data = all_meanSD, 
-           aes(x = OL_band, 
-               y = mean,
-               fill = ifelse(man_sd_lower >= 0, 'over',
-                             ifelse(man_sd_upper <=0, 'under', 'center'))
-           ),
-           show.legend = FALSE)+ 
+all_DA_deltas$OL_band = factor(all_DA_deltas$OL_band,
+                                        levels= c( "125", "250", "4000", "BB"),
+                                        labels= c("125 Hz OL", "250 Hz OL", "4000 Hz OL", "Broadband"))
+all_DA_deltas$site = factor(all_DA_deltas$site,
+                                        levels= c("COX01", "NS05", "CVOW01", "CB02"),
+                                        labels= c("SNE A", "SNE B", "Mid-Atl A", "Mid-Atl B"))
+all_DA_deltas$period = factor(all_DA_deltas$period,
+                              levels= c("During", "After"))
+all_DA_deltas <- all_DA_deltas %>%
+  mutate_if(is.numeric, round, digits= 2)
+
+deltas_plot <- ggplot(all_DA_deltas, aes(x= OL_band, y= d, fill= period))+
+  geom_col(position= position_dodge(width= 1))+  
+  coord_cartesian(ylim= c(-4, 18))+
   geom_hline(yintercept = 0, 
-             linetype = 3,
+             linetype = 2,
+             linewidth= .75,
              colour = "black") +
-  scale_fill_manual(values = c("over" = "deepskyblue", 
-                               "under" = "orange",
-                               "center" = "grey75"))+
-  labs(y = "",
-       x = "OL_band")+
+  scale_fill_manual(values = c("During" = "#8856a7", 
+                               "After" =  "#8c96c6"))+
+
+  labs(y = "Relative dB difference",
+       x = "")+
   facet_wrap(~site, ncol= 2)+
-  theme_bw()
+  theme_bw()+
+  guides(fill= guide_legend(title= ""))
 
-
-
-
-#runSoundscapeExplorer(all_BDA_OLBB)
-#plotPSD(x=all_BDA_OLBB, style='quantile', q=0, by='period', facet='site', referenceLevel = 'Before')
-
-ggplot(all_BDA_OLBB, aes(x= UTC, y= OL_125, by= period, facet= site))+
-  geom_line()+
-  
+  deltas_plot+ geom_text(data= all_DA_deltas, aes(x= OL_band,  group= period,
+                                                  label = d),
+                         position= position_dodge(0.9), hjust= 0.5, vjust= 1)
 
 ```
 #Overlapping before & after dates

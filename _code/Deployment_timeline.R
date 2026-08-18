@@ -1,13 +1,14 @@
 library(ggplot2)
 library(ggalt)
 library(readxl)
-library(ggalt)
 
 #devtools::install_github("hrbrmstr/ggalt")
 # Read in spreadsheet with deployment dates 
 
 Deployment_data <- read.csv("_data/ICES_data/Deployment_timeline.csv")
-Deployment_data$SITE_NAME <- factor(Deployment_data$SITE_NAME, levels = c("COX01", "NS05", "South Fork", "Vineyard Wind", "Revolution Wind", "CVOW01", "CB02", "CVOW"))
+Deployment_data$SITE_NAME = factor(Deployment_data$SITE_NAME,
+                           levels= c("COX01", "NS05", "South Fork", "Vineyard Wind", "Revolution Wind", "CVOW01", "CB02", "CVOW"),
+                           labels= c("SNE A", "SNE B", "SNE WEA 1", "SNE WEA 2", "SNE WEA 3", "Mid-Atl A", "Mid-Atl B", "Mid-Atl WEA 1"))
 Deployment_data$REGION <- factor(Deployment_data$REGION, levels = c("SNE", "Mid-Atl"))
 Status_order <- c("SUCCESS", "ERROR", "NOT RECOVERED", "Pile Driving")
 
@@ -17,8 +18,8 @@ deployment_timelines <- ggplot(Deployment_data, aes(y= SITE_NAME)) +
                 aes(x = as.Date(START_USABLE_DATE_UTC, format = "%m/%d/%Y"),
                     xend = as.Date(END_USABLE_DATE_UTC, format = "%m/%d/%Y"), 
                     colour = factor(Status, level = Status_order)))+
-  scale_color_manual(name = "", values = c("SUCCESS" = "aquamarine3",
-                                           "Pile Driving" ="slategray3",
+  scale_color_manual(name = "", values = c("SUCCESS" = "#abd9e9",
+                                           "Pile Driving" ="#F5AF4d",
                                            "ERROR"= "#CC0000",
                                            "NOT RECOVERED" = "darkgrey")) +
   
