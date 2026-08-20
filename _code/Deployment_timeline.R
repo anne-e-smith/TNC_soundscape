@@ -139,6 +139,7 @@ COX01_full <- COX01_202211 %>%
   full_join(COX01_202304)%>%
   full_join(COX01_202309) %>%
   full_join(COX01_202402) %>%
+  full_join(COX01_202407) %>%
   full_join(COX01_202412) %>%
   full_join(COX01_202510)
 COX01_full$Region <- "SNE"
@@ -194,7 +195,7 @@ complete_timeline$VW <- as.factor(complete_timeline$VW)
 complete_timeline$RW1 <- as.factor(complete_timeline$RW1)
 complete_timeline$RW2 <- as.factor(complete_timeline$RW2)
   
-runDetectionExplorer(complete_timelineFormatted)
+#runDetectionExplorer(complete_timelineFormatted)
 complete_timelineFormatted <- loadDetectionData(x=complete_timeline, source='csv', detectionType='presence', wide=TRUE, 
                                              tz='UTC', presenceDuration='1day', extraCols=c('UTC1', 'site', 'Region'), 
                                              speciesCols=c('CB02', 'CVOW01', 'NS05', 'COX01', 'SF', 'VW', 'RW1', 'RW2', 'CVOW2', 'CVOW1'), detectedValues='1')
@@ -207,7 +208,7 @@ complete_timelineFormatted$Region <- factor(complete_timelineFormatted$Region, l
 plotAcousticScene(x=complete_timelineFormatted, by='Region', combineYears=FALSE, freqMap=data.frame(species=c('CB02', 'CVOW1', 'CVOW01', 'CVOW2', 'NS05', 'VW', 'SF', 'RW1', 'RW2', 'COX01'), freqMin=c(0, 0, 1.75, 0, 0, 0, 0, 0, 0, 1.75), freqMax=c(1.5, 3.25, 3.25, 3.25, 1.5, 3.25, 3.25, 3.25, 3.25, 3.25)), alpha= 0.75)+
 theme_bw()+
   ylim(0,3.25)+
-  scale_fill_manual(values= c("#4B8320", "#FFAB38","#4B8320",  "#FFAB38","#4B8320","#FFAB38","#FFAB38", "#FFAB38","#FFAB38","#4B8320" ))+
+  scale_fill_manual(values= c("#998ec3", "#FFAB38","#998ec3",  "#FFAB38","#998ec3","#FFAB38","#FFAB38", "#FFAB38","#FFAB38","#998ec3" ))+
   theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust=1, size= 16),
         axis.title= element_text(size= 18),
         axis.text.y= element_blank(),
