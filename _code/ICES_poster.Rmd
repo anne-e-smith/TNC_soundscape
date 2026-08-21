@@ -104,6 +104,23 @@ PWNVA01_202404$UTC <- as.POSIXct(PWNVA01_202404$UTC, format = "%Y-%m-%d %H:%M:%S
 #CB02_202411 = loadSoundscapeData(CB02_202411_Files, keepQuals= c(1,2), timeBin= "1hour")
 #write_csv(CB02_202411, file= paste0("C:/Users/pam_user/Documents/GitHub/TNC_soundscape/_data/ICES_data/CB02_202411_hourlyHMD.csv"))
 
+#CVOW25####
+CVOW25_202402_Folder <- paste0("Z:/DETECTOR_OUTPUT/PYTHON_SOUNDSCAPE_PYPAM/Raw/TNC_VA/TNC_VA_202402_CVOW25/nc")
+CVOW25_202402_Files <- list.files(CVOW25_202402_Folder, pattern='nc$', full.names=TRUE)
+CVOW25_202402 = loadSoundscapeData(CVOW25_202402_Files, keepQuals= c(1,2), timeBin= "1hour")
+write_csv(CVOW25_202402, file= paste0("C:/Users/pam_user/Documents/GitHub/TNC_soundscape/_data/ICES_data/CVOW25_202402_hourlyHMD.csv"))
+
+CVOW25_202410_Folder <- paste0("Z:/DETECTOR_OUTPUT/PYTHON_SOUNDSCAPE_PYPAM/Raw/TNC_VA/TNC_VA_202410_CVOW25/nc")
+CVOW25_202410_Files <- list.files(CVOW25_202410_Folder, pattern='nc$', full.names=TRUE)
+CVOW25_202410 = loadSoundscapeData(CVOW25_202410_Files, keepQuals= c(1,2), timeBin= "1hour")
+write_csv(CVOW25_202410, file= paste0("C:/Users/pam_user/Documents/GitHub/TNC_soundscape/_data/ICES_data/CVOW25_202410_hourlyHMD.csv"))
+
+CVOW25_202502_Folder <- paste0("Z:/DETECTOR_OUTPUT/PYTHON_SOUNDSCAPE_PYPAM/Raw/TNC_VA/TNC_VA_202502_CVOW25/nc")
+CVOW25_202502_Files <- list.files(CVOW25_202502_Folder, pattern='nc$', full.names=TRUE)
+CVOW25_202502 = loadSoundscapeData(CVOW25_202502_Files, keepQuals= c(1,2), timeBin= "1hour")
+write_csv(CVOW25_202502, file= paste0("C:/Users/pam_user/Documents/GitHub/TNC_soundscape/_data/ICES_data/CVOW25_202502_hourlyHMD.csv"))
+
+
 ```
 #Loading in data: SNE
 ```{r}
@@ -1657,5 +1674,44 @@ BA_PSD <- plotPSD(x=allSite_BA, style='quantile', q= 0.1, by='BA', facet="site",
 plot(BA_PSD)
 ggsave(here("_figs", "BA_PSD.png"), BA_PSD, width= 18, height= 14, units= "in")
 
+
+```
+#WIND PSDs
+```{r}
+TNC_VA_CVOW01_202410 <- read.csv(here("_data/ICES_data/CVOW01_202410_hourlyHMD.csv"))
+TNC_VA_CVOW01_202410$UTC <- as.POSIXct(TNC_VA_CVOW01_202410$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
+TNC_VA_CVOW01_202410$site <- "CVOW01"
+TNC_VA_CVOW01_202402 <- read.csv(here("_data/CVOW01_02_HMD.csv"))
+TNC_VA_CVOW01_202402$UTC <- as.POSIXct(TNC_VA_CVOW01_202402$UTC, format = "%m/%e/%Y %H:%M", tz = "GMT")
+TNC_VA_CVOW01_202402$site <- "CVOW01"
+TNC_VA_CVOW01_202502 <- read.csv(here("_data/ICES_data/CVOW01_202502_hourlyHMD.csv"))
+TNC_VA_CVOW01_202502$UTC <- as.POSIXct(TNC_VA_CVOW01_202502$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
+TNC_VA_CVOW01_202502$site <- "CVOW01"
+
+CVOW01_windPSD <- TNC_VA_CVOW01_202402 %>%
+  full_join(TNC_VA_CVOW01_202410) %>%
+  full_join(TNC_VA_CVOW01_202502)
+
+CVOW01_windPSD <- CVOW01_windPSD[-c(2163:2170)]
+
+TNC_VA_CVOW25_202402 <- read.csv(here("_data/ICES_data/CVOW25_202402_hourlyHMD.csv"))
+TNC_VA_CVOW25_202402$UTC <- as.POSIXct(TNC_VA_CVOW25_202402$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
+TNC_VA_CVOW25_202402$site <- "CVOW25"
+TNC_VA_CVOW25_202410 <- read.csv(here("_data/ICES_data/CVOW25_202410_hourlyHMD.csv"))
+TNC_VA_CVOW25_202410$UTC <- as.POSIXct(TNC_VA_CVOW25_202410$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
+TNC_VA_CVOW25_202410$site <- "CVOW25"
+TNC_VA_CVOW25_202502 <- read.csv(here("_data/ICES_data/CVOW25_202502_hourlyHMD.csv"))
+TNC_VA_CVOW25_202502$UTC <- as.POSIXct(TNC_VA_CVOW25_202502$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
+TNC_VA_CVOW25_202502$site <- "CVOW25"
+
+CVOW25_windPSD <- TNC_VA_CVOW25_202402 %>%
+  full_join(TNC_VA_CVOW25_202410) %>%
+  full_join(TNC_VA_CVOW25_202502)
+
+CVOW01_windPSD <- matchGFS(CVOW01_windPSD)
+TNC_VA_CVOW25_202402 <- matchGFS(TNC_VA_CVOW25_202402)
+
+install.packages("devtools")
+devtools::install_github('TaikiSan21/PAMscapes')
 
 ```
