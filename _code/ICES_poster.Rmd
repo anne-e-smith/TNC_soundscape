@@ -322,6 +322,57 @@ plotLTSA(x=all_SNE, facet= 'site', units= expression(paste("dB re 1 \u00b5Pa" ^ 
   facet_grid(factor(site, levels = c('COX01', 'NS08', 'NS03', 'NS05'))~.)+
   theme_bw()
 
+#NS08####
+# NS08_202211_Folder <- paste0("Z:/DETECTOR_OUTPUT/PYTHON_SOUNDSCAPE_PYPAM/Raw/NEFSC_MA-RI/NEFSC_MA-RI_202211_NS08/NC")
+# NS08_202211_Files <- list.files(NS08_202211_Folder, pattern='nc$', full.names=TRUE)
+# NS08_202211 = loadSoundscapeData(NS08_202211_Files, keepQuals= c(1,2), timeBin= "1hour")
+# write_csv(NS08_202211, file= paste0("C:/Users/pam_user/Documents/GitHub/TNC_soundscape/_data/ICES_data/NS08_202211_hourlyHMD.csv"))
+# 
+# NS08_202304_Folder <- paste0("Z:/DETECTOR_OUTPUT/PYTHON_SOUNDSCAPE_PYPAM/Raw/NEFSC_MA-RI/NEFSC_MA-RI_202304_NS08/NC")
+# NS08_202304_Files <- list.files(NS08_202304_Folder, pattern='nc$', full.names=TRUE)
+# NS08_202304 = loadSoundscapeData(NS08_202304_Files, keepQuals= c(1,2), timeBin= "1hour")
+# write_csv(NS08_202304, file= paste0("C:/Users/pam_user/Documents/GitHub/TNC_soundscape/_data/ICES_data/NS08_202304_hourlyHMD.csv"))
+# 
+# NS08_202309_Folder <- paste0("Z:/DETECTOR_OUTPUT/PYTHON_SOUNDSCAPE_PYPAM/Raw/NEFSC_MA-RI/NEFSC_MA-RI_202309_NS08/NC")
+# NS08_202309_Files <- list.files(NS08_202309_Folder, pattern='nc$', full.names=TRUE)
+# NS08_202309 = loadSoundscapeData(NS08_202309_Files, keepQuals= c(1,2), timeBin= "1hour")
+# write_csv(NS08_202309, file= paste0("C:/Users/pam_user/Documents/GitHub/TNC_soundscape/_data/ICES_data/NS08_202309_hourlyHMD.csv"))
+# 
+# NS08_202402_Folder <- paste0("Z:/DETECTOR_OUTPUT/PYTHON_SOUNDSCAPE_PYPAM/Raw/NEFSC_MA-RI/NEFSC_MA-RI_202402_NS08/NC")
+# NS08_202402_Files <- list.files(NS08_202402_Folder, pattern='nc$', full.names=TRUE)
+# NS08_202402 = loadSoundscapeData(NS08_202402_Files, keepQuals= c(1,2), timeBin= "1hour")
+# write_csv(NS08_202402, file= paste0("C:/Users/pam_user/Documents/GitHub/TNC_soundscape/_data/ICES_data/NS08_202402_hourlyHMD.csv"))
+# 
+# NS08_202412_Folder <- paste0("Z:/DETECTOR_OUTPUT/PYTHON_SOUNDSCAPE_PYPAM/Raw/NEFSC_MA-RI/NEFSC_MA-RI_202412_NS08/NC")
+# NS08_202412_Files <- list.files(NS08_202412_Folder, pattern='nc$', full.names=TRUE)
+# NS08_202412 = loadSoundscapeData(NS08_202412_Files, keepQuals= c(1,2), timeBin= "1hour")
+# write_csv(NS08_202412, file= paste0("C:/Users/pam_user/Documents/GitHub/TNC_soundscape/_data/ICES_data/NS08_202412_hourlyHMD.csv"))
+# 
+# NS08_202505_Folder <- paste0("Z:/DETECTOR_OUTPUT/PYTHON_SOUNDSCAPE_PYPAM/Raw/NEFSC_MA-RI/NEFSC_MA-RI_202505_NS08/NC")
+# NS08_202505_Files <- list.files(NS08_202505_Folder, pattern='nc$', full.names=TRUE)
+# NS08_202505 = loadSoundscapeData(NS08_202505_Files, keepQuals= c(1,2), timeBin= "1hour")
+# write_csv(NS08_202505, file= paste0("C:/Users/pam_user/Documents/GitHub/TNC_soundscape/_data/ICES_data/NS08_202505_hourlyHMD.csv"))
+# 
+# NS08_202510_Folder <- paste0("Z:/DETECTOR_OUTPUT/PYTHON_SOUNDSCAPE_PYPAM/Raw/NEFSC_MA-RI/NEFSC_MA-RI_202510_NS08/NC")
+# NS08_202510_Files <- list.files(NS08_202510_Folder, pattern='nc$', full.names=TRUE)
+# NS08_202510 = loadSoundscapeData(NS08_202510_Files, keepQuals= c(1,2), timeBin= "1hour")
+# write_csv(NS08_202510, file= paste0("C:/Users/pam_user/Documents/GitHub/TNC_soundscape/_data/ICES_data/NS08_202510_hourlyHMD.csv"))
+
+NS08_202211 <- read.csv(here("_data/ICES_data/NS08_202211_hourlyHMD.csv"))
+NS08_202304 <- read.csv(here("_data/ICES_data/NS08_202304_hourlyHMD.csv"))
+NS08_202309 <- read.csv(here("_data/ICES_data/NS08_202309_hourlyHMD.csv"))
+NS08_202402 <- read.csv(here("_data/ICES_data/NS08_202402_hourlyHMD.csv"))
+NS08_202505 <- read.csv(here("_data/ICES_data/NS08_202505_hourlyHMD.csv"))
+NS08_202510 <- read.csv(here("_data/ICES_data/NS08_202510_hourlyHMD.csv"))
+
+NS08_fullEffort <- NS08_202211 %>%
+  full_join(NS08_202304) %>%
+  full_join(NS08_202309) %>%
+  full_join(NS08_202402) %>%
+  full_join(NS08_202412) %>%
+  full_join(NS08_202505) %>%
+  full_join(NS08_202510)
+
 ```
 #PAMscapes: combining all data (mid-atl & SNE)
 ```{r}
@@ -1678,6 +1729,7 @@ ggsave(here("_figs", "BA_PSD.png"), BA_PSD, width= 18, height= 14, units= "in")
 ```
 #WIND PSDs
 ```{r}
+#data wrangling####
 TNC_VA_CVOW01_202410 <- read.csv(here("_data/ICES_data/CVOW01_202410_hourlyHMD.csv"))
 TNC_VA_CVOW01_202410$UTC <- as.POSIXct(TNC_VA_CVOW01_202410$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
 TNC_VA_CVOW01_202410$site <- "CVOW01"
@@ -1708,10 +1760,43 @@ CVOW25_windPSD <- TNC_VA_CVOW25_202402 %>%
   full_join(TNC_VA_CVOW25_202410) %>%
   full_join(TNC_VA_CVOW25_202502)
 
-CVOW01_windPSD <- matchGFS(CVOW01_windPSD)
-TNC_VA_CVOW25_202402 <- matchGFS(TNC_VA_CVOW25_202402)
+#CVOW01_windPSD <- matchGFS(CVOW01_windPSD)
+#CVOW25_windPSD <- matchGFS(CVOW25_windPSD)
+write.csv(CVOW01_windPSD, file= paste0("C:/Users/pam_user/Documents/GitHub/TNC_soundscape/_data/ICES_data/CVOW01_windHMD.csv"))
 
-install.packages("devtools")
-devtools::install_github('TaikiSan21/PAMscapes')
+#PSDs####
+CVOW_windPSD <- CVOW01_windPSD %>%
+  full_join(CVOW25_windPSD)
+CVOW_windPSD$windCategory <- cut(CVOW_windPSD$windMag, breaks=c(0, 5, 10, 40),
+                                  labels=c('Low Wind', 'Medium Wind', 'High Wind'))
+
+CVOW_wind <- format(seq(ymd_hms("2024-02-04 00:00:00"), ymd_hms("2024-06-03 23:00:00"), by = "1 hour"))
+CVOW_wind <- data.frame(UTC= CVOW_wind)
+CVOW_wind$UTC <- as.POSIXct(CVOW_wind$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
+CVOW_wind2 <- format(seq(ymd_hms("2024-09-24 00:00:00"), ymd_hms("2025-05-01 23:00:00"), by = "1 hour"))
+CVOW_wind2 <- data.frame(UTC= CVOW_wind2)
+CVOW_wind2$UTC <- as.POSIXct(CVOW_wind2$UTC, format= "%Y-%m-%d %H:%M:%S", tz = "GMT")
+CVOW_wind <- CVOW_wind %>%
+  full_join(CVOW_wind2)
+
+CVOW_wind <- CVOW_wind %>%
+  left_join(CVOW_windPSD)
+
+plotPSD(x=CVOW_wind, style='quantile', q=0.1, by='windCategory', facet= 'site', quantileBorder= TRUE, lwd=1.5, borderLwd=.5, alpha= 0.05)+
+  scale_color_manual(values=c("#1b9e77","#7570b3","#d95f02"))+
+  theme_bw()+
+  guides(color= guide_legend(title= "Wind Category"))
+  
+#runSoundscapeExplorer(NS08_fullEffort)
+
+plotPSD(x=NS08_fullEffort, style='quantile', q=0.1, by='year', quantileBorder= TRUE, lwd=1.5, borderLwd= .25, alpha= 0.05)+
+  theme_bw()+
+  scale_color_manual(values=c("#a6bddb", "#74a9cf", "#2b8cbe", "#045a8d", "#023858"))+
+  scale_fill_manual(values=c("#a6bddb", "#74a9cf", "#2b8cbe", "#045a8d", "#023858"))+
+  guides(color= guide_legend(title= "Year"))+
+  ggtitle("NS08")
+
+
+
 
 ```
