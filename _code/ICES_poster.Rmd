@@ -461,41 +461,41 @@ CB02_beforedf <- CB02_beforedf %>%
 Before_data <- CB02_beforedf %>%
   full_join(TNC_VA_CVOW01_202402)
 
-Before_data$site = factor(Before_data$site,
-                                        levels= c('CVOW01', 'CB02'),
-                                        labels= c('CVOW01', 'CB02'))
-
-plotPSD(x=Before_data, style='quantile', q=0.1, facet='site')+
-  theme_bw()+
-  labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
-  theme(axis.text= element_text(size= 12),
-        axis.title= element_text(size= 14),
-        legend.text = element_text(size= 13),
-        legend.title= element_text(size= 13.5),
-        strip.text= element_text(size= 12))
-
-
-plotPSD(x=Before_data, style='quantile', q=0, by='hour', facet='site')+
-  theme_bw()+
-  guides(color= guide_legend(title= "Hour (UTC)"))+
-  labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
-  theme(axis.text= element_text(size= 12),
-        axis.title= element_text(size= 14),
-        legend.text = element_text(size= 13),
-        legend.title= element_text(size= 13.5),
-        strip.text= element_text(size= 12))
-
-plotPSD(x=Before_data, style='quantile', q=0, by='month', facet='site')+
-  theme_bw()+
-  guides(color= guide_legend(title= "Month"))+
-  labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
-  theme(axis.text= element_text(size= 12),
-        axis.title= element_text(size= 14),
-        legend.text = element_text(size= 13),
-        legend.title= element_text(size= 13.5),
-        strip.text= element_text(size= 12))
-
-runSoundscapeExplorer(Before_data)
+# Before_data$site = factor(Before_data$site,
+#                                         levels= c('CVOW01', 'CB02'),
+#                                         labels= c('CVOW01', 'CB02'))
+# 
+# plotPSD(x=Before_data, style='quantile', q=0.1, facet='site')+
+#   theme_bw()+
+#   labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
+#   theme(axis.text= element_text(size= 12),
+#         axis.title= element_text(size= 14),
+#         legend.text = element_text(size= 13),
+#         legend.title= element_text(size= 13.5),
+#         strip.text= element_text(size= 12))
+# 
+# 
+# plotPSD(x=Before_data, style='quantile', q=0, by='hour', facet='site')+
+#   theme_bw()+
+#   guides(color= guide_legend(title= "Hour (UTC)"))+
+#   labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
+#   theme(axis.text= element_text(size= 12),
+#         axis.title= element_text(size= 14),
+#         legend.text = element_text(size= 13),
+#         legend.title= element_text(size= 13.5),
+#         strip.text= element_text(size= 12))
+# 
+# plotPSD(x=Before_data, style='quantile', q=0, by='month', facet='site')+
+#   theme_bw()+
+#   guides(color= guide_legend(title= "Month"))+
+#   labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
+#   theme(axis.text= element_text(size= 12),
+#         axis.title= element_text(size= 14),
+#         legend.text = element_text(size= 13),
+#         legend.title= element_text(size= 13.5),
+#         strip.text= element_text(size= 12))
+# 
+# runSoundscapeExplorer(Before_data)
 
 #DURING####
 
@@ -519,40 +519,40 @@ CVOW_during12df <- CVOW_during12df %>%
 During_data <- CB02_duringdf %>%
   full_join(CVOW_during12df)
 
-During_data$site = factor(During_data$site,
-                                        levels= c('CVOW01', 'CB02'),
-                                        labels= c('CVOW01', 'CB02'))
-
-plotPSD(x=During_data, style='quantile', q=0.1, facet='site')+
-  theme_bw()+
-  labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
-  theme(axis.text= element_text(size= 12),
-        axis.title= element_text(size= 14),
-        legend.text = element_text(size= 13),
-        legend.title= element_text(size= 13.5),
-        strip.text= element_text(size= 12))
-
-plotPSD(x=During_data, style='quantile', q=0, by='hour', facet='site')+
-  theme_bw()+
-  guides(color= guide_legend(title= "Hour (UTC)"))+
-  labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
-  theme(axis.text= element_text(size= 12),
-        axis.title= element_text(size= 14),
-        legend.text = element_text(size= 13),
-        legend.title= element_text(size= 13.5),
-        strip.text= element_text(size= 12))
-
-plotPSD(x=During_data, style='quantile', q=0, by='month', facet='site')+
-  theme_bw()+
-  guides(color= guide_legend(title= "Month"))+
-  labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
-  theme(axis.text= element_text(size= 12),
-        axis.title= element_text(size= 14),
-        legend.text = element_text(size= 13),
-        legend.title= element_text(size= 13.5),
-        strip.text= element_text(size= 12))
-
-runSoundscapeExplorer(During_data)
+# During_data$site = factor(During_data$site,
+#                                         levels= c('CVOW01', 'CB02'),
+#                                         labels= c('CVOW01', 'CB02'))
+# 
+# plotPSD(x=During_data, style='quantile', q=0.1, facet='site')+
+#   theme_bw()+
+#   labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
+#   theme(axis.text= element_text(size= 12),
+#         axis.title= element_text(size= 14),
+#         legend.text = element_text(size= 13),
+#         legend.title= element_text(size= 13.5),
+#         strip.text= element_text(size= 12))
+# 
+# plotPSD(x=During_data, style='quantile', q=0, by='hour', facet='site')+
+#   theme_bw()+
+#   guides(color= guide_legend(title= "Hour (UTC)"))+
+#   labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
+#   theme(axis.text= element_text(size= 12),
+#         axis.title= element_text(size= 14),
+#         legend.text = element_text(size= 13),
+#         legend.title= element_text(size= 13.5),
+#         strip.text= element_text(size= 12))
+# 
+# plotPSD(x=During_data, style='quantile', q=0, by='month', facet='site')+
+#   theme_bw()+
+#   guides(color= guide_legend(title= "Month"))+
+#   labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
+#   theme(axis.text= element_text(size= 12),
+#         axis.title= element_text(size= 14),
+#         legend.text = element_text(size= 13),
+#         legend.title= element_text(size= 13.5),
+#         strip.text= element_text(size= 12))
+# 
+# runSoundscapeExplorer(During_data)
 
 #AFTER####
 
@@ -576,30 +576,29 @@ CVOW_after12df <- CVOW_after12df %>%
 After_data <- CB02_afterdf %>%
   full_join(CVOW_after12df)
 
-After_data$site = factor(After_data$site,
-                                        levels= c('CVOW01', 'CB02'),
-                                        labels= c('CVOW01', 'CB02'))
-
-plotPSD(x=After_data, style='quantile', q=0, by='hour', facet='site')+
-  theme_bw()+
-  guides(color= guide_legend(title= "Hour (UTC)"))+
-  labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
-  theme(axis.text= element_text(size= 12),
-        axis.title= element_text(size= 14),
-        legend.text = element_text(size= 13),
-        legend.title= element_text(size= 13.5),
-        strip.text= element_text(size= 12))
-
-plotPSD(x=After_data, style='quantile', q=0, by='month', facet='site')+
-  theme_bw()+
-  guides(color= guide_legend(title= "Month"))+
-  labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
-  theme(axis.text= element_text(size= 12),
-        axis.title= element_text(size= 14),
-        legend.text = element_text(size= 13),
-        legend.title= element_text(size= 13.5),
-        strip.text= element_text(size= 12))
-
+# After_data$site = factor(After_data$site,
+#                                         levels= c('CVOW01', 'CB02'),
+#                                         labels= c('CVOW01', 'CB02'))
+# 
+# plotPSD(x=After_data, style='quantile', q=0, by='hour', facet='site')+
+#   theme_bw()+
+#   guides(color= guide_legend(title= "Hour (UTC)"))+
+#   labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
+#   theme(axis.text= element_text(size= 12),
+#         axis.title= element_text(size= 14),
+#         legend.text = element_text(size= 13),
+#         legend.title= element_text(size= 13.5),
+#         strip.text= element_text(size= 12))
+# 
+# plotPSD(x=After_data, style='quantile', q=0, by='month', facet='site')+
+#   theme_bw()+
+#   guides(color= guide_legend(title= "Month"))+
+#   labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
+#   theme(axis.text= element_text(size= 12),
+#         axis.title= element_text(size= 14),
+#         legend.text = element_text(size= 13),
+#         legend.title= element_text(size= 13.5),
+#         strip.text= element_text(size= 12))
 
 
 #Before, during. & after on same PSD####
@@ -611,30 +610,30 @@ before_during_after <- Before_data %>%
   full_join(During_data) %>%
   full_join(After_data)
 
-before_during_after$site = factor(before_during_after$site,
-                                        levels= c('CVOW01', 'CB02'),
-                                        labels= c('CVOW01', 'CB02'))
-before_during_after$period = factor(before_during_after$period ,
-                                        levels= c("Before", "During", "After"),
-                                        labels= c("Before", "During", "After"))
-#runSoundscapeExplorer(before_during_after)
-
-before_during_after = plotPSD(x=before_during_after, style='quantile',  dbRange = 30:130, q= 0.1, by='period', facet="site")+
-   labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
-     theme_bw()+
-   theme(axis.text= element_text(size= 12),
-        axis.title= element_text(size= 14),
-        legend.text = element_text(size= 13),
-        legend.title= element_text(size= 13.5),
-        strip.text= element_text(size= 12))+
-  scale_color_manual(labels= c("Before", "During", "After"), values= c("#51127CFF","#21908CFF", "#FB8861FF"))+
-  scale_fill_manual(values= c("#51127CFF", "#21908CFF", "#FB8861FF"))+
-  guides(color= guide_legend(title= "Period of Construction"))
-
-
-
-plot(PSD_before_after)
-ggsave(here("_figs", "before_during_mid.png"), before_during, width= 16, height= 10, units= "in")
+# before_during_after$site = factor(before_during_after$site,
+#                                         levels= c('CVOW01', 'CB02'),
+#                                         labels= c('CVOW01', 'CB02'))
+# before_during_after$period = factor(before_during_after$period ,
+#                                         levels= c("Before", "During", "After"),
+#                                         labels= c("Before", "During", "After"))
+ runSoundscapeExplorer(before_during_after)
+# 
+# before_during_after = plotPSD(x=before_during_after, style='quantile',  dbRange = 30:130, q= 0.1, by='period', facet="site")+
+#    labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
+#      theme_bw()+
+#    theme(axis.text= element_text(size= 12),
+#         axis.title= element_text(size= 14),
+#         legend.text = element_text(size= 13),
+#         legend.title= element_text(size= 13.5),
+#         strip.text= element_text(size= 12))+
+#   scale_color_manual(labels= c("Before", "During", "After"), values= c("#51127CFF","#21908CFF", "#FB8861FF"))+
+#   scale_fill_manual(values= c("#51127CFF", "#21908CFF", "#FB8861FF"))+
+#   guides(color= guide_legend(title= "Period of Construction"))
+# 
+# 
+# 
+# plot(PSD_before_after)
+# ggsave(here("_figs", "before_during_mid.png"), before_during, width= 16, height= 10, units= "in")
 
 ```
 #Before, during, and after PSDs: SNE
@@ -653,47 +652,46 @@ COX01_beforedf$UTC <- as.POSIXct(COX01_beforedf$UTC, format= "%Y-%m-%d %H:%M:%S"
 COX01_beforedf <- COX01_beforedf %>%
   left_join(COX01_fullEffort)
 
-#COX01_beforedf$period <- "Before"
-#NS05_beforedf$period <- "Before"
 
 Before_data_SNE <-NS05_beforedf %>%
   full_join(COX01_beforedf)
 
-Before_data_SNE$site = factor(Before_data_SNE$site,
-                                        levels= c('COX01', 'NS05'),
-                                        labels= c('COX01', 'NS05'))
-
-plotPSD(x=Before_data_SNE, style='quantile', q=0.1, facet='site')+
-  theme_bw()+
-  labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
-  theme(axis.text= element_text(size= 12),
-        axis.title= element_text(size= 14),
-        legend.text = element_text(size= 13),
-        legend.title= element_text(size= 13.5),
-        strip.text= element_text(size= 12))
-
-plotPSD(x=Before_data_SNE, style='quantile', q=0, by='hour', facet='site')+
-  theme_bw()+
-  guides(color= guide_legend(title= "Hour (UTC)"))+
-  labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
-  theme(axis.text= element_text(size= 12),
-        axis.title= element_text(size= 14),
-        legend.text = element_text(size= 13),
-        legend.title= element_text(size= 13.5),
-        strip.text= element_text(size= 12))
-
-plotPSD(x=Before_data_SNE, style='quantile', q=0, by='month', facet='site')+
-  theme_bw()+
-  guides(color= guide_legend(title= "Month"))+
-  labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
-  theme(axis.text= element_text(size= 12),
-        axis.title= element_text(size= 14),
-        legend.text = element_text(size= 13),
-        legend.title= element_text(size= 13.5),
-        strip.text= element_text(size= 12))
-
-runSoundscapeExplorer(Before_data)
-
+# Before_data_SNE$site = factor(Before_data_SNE$site,
+#                                         levels= c('COX01', 'NS05'),
+#                                         labels= c('COX01', 'NS05'))
+# #COX01_beforedf$period <- "Before"
+# #NS05_beforedf$period <- "Before"
+# plotPSD(x=Before_data_SNE, style='quantile', q=0.1, facet='site')+
+#   theme_bw()+
+#   labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
+#   theme(axis.text= element_text(size= 12),
+#         axis.title= element_text(size= 14),
+#         legend.text = element_text(size= 13),
+#         legend.title= element_text(size= 13.5),
+#         strip.text= element_text(size= 12))
+# 
+# plotPSD(x=Before_data_SNE, style='quantile', q=0, by='hour', facet='site')+
+#   theme_bw()+
+#   guides(color= guide_legend(title= "Hour (UTC)"))+
+#   labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
+#   theme(axis.text= element_text(size= 12),
+#         axis.title= element_text(size= 14),
+#         legend.text = element_text(size= 13),
+#         legend.title= element_text(size= 13.5),
+#         strip.text= element_text(size= 12))
+# 
+# plotPSD(x=Before_data_SNE, style='quantile', q=0, by='month', facet='site')+
+#   theme_bw()+
+#   guides(color= guide_legend(title= "Month"))+
+#   labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
+#   theme(axis.text= element_text(size= 12),
+#         axis.title= element_text(size= 14),
+#         legend.text = element_text(size= 13),
+#         legend.title= element_text(size= 13.5),
+#         strip.text= element_text(size= 12))
+# 
+# runSoundscapeExplorer(Before_data)
+# 
 
 
 #DURING####
@@ -925,11 +923,11 @@ all_BDA$period = factor(all_BDA$period ,
 plotPSD(x=all_BDA, style='quantile', q= 0.1, by='period', facet="site", quantileBorder= TRUE, lwd=1.5, borderLwd=.5, alpha= 0.05)+
    labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
      theme_bw()+
-   theme(axis.text= element_text(size= 12),
-        axis.title= element_text(size= 14),
-        legend.text = element_text(size= 13),
-        legend.title= element_text(size= 13.5),
-        strip.text= element_text(size= 12))+
+   theme(axis.title= element_text(size= 16),
+        axis.text= element_text(size= 14),
+        strip.text= element_text(size= 16),
+        legend.text = element_text(size= 16),
+        legend.title= element_text(size= 16.5))+
  scale_color_manual(labels= c("Before", "During", "After"), values= c("#b3cde3", "#8856a7" ,"#8c96c6"))+
   scale_fill_manual(values= c("#b3cde3", "#8856a7" ,"#8c96c6"))+
   guides(color= guide_legend(title= "Pile Driving Season"))
@@ -983,15 +981,6 @@ PD_hourly <- PD_hourly %>%
 PD_hourly$UTC <- as.POSIXct(PD_hourly$UTC, format = "%m/%d/%Y %H:%M", tz= "GMT")
 
 
-#NEFSC_CB02_202405_PD <- NEFSC_CB02_202405 %>%
-#  full_join(PD_hourly, join_by(UTC))
-#NEFSC_CB02_202405_PD$pileDriving = case_when(NEFSC_CB02_202405_PD$pileDriving == 1 ~ "on",
-  #                                                 NEFSC_CB02_202405_PD$pileDriving == 2 ~ "off")
-#NEFSC_CB02_202405_PD <- NEFSC_CB02_202405_PD %>%
-#  replace_na(list(pileDriving = "off"))
-
-#runSoundscapeExplorer(During_data_PD)
-
 During_data_PD<- During_data  %>%
   full_join(PD_hourly, join_by(UTC))
 During_data_PD$pileDriving = case_when(During_data_PD$pileDriving == 1 ~ "on",
@@ -1018,6 +1007,15 @@ PD_mid= plotPSD(x=During_data_PD, style='quantile',dbRange = 30:130, q= 0.1, by=
 
 plot(PD_mid)
 ggsave(here("_figs", "PD_mid.png"), PD_mid, width= 16, height= 10, units= "in")
+
+#NEFSC_CB02_202405_PD <- NEFSC_CB02_202405 %>%
+#  full_join(PD_hourly, join_by(UTC))
+#NEFSC_CB02_202405_PD$pileDriving = case_when(NEFSC_CB02_202405_PD$pileDriving == 1 ~ "on",
+  #                                                 NEFSC_CB02_202405_PD$pileDriving == 2 ~ "off")
+#NEFSC_CB02_202405_PD <- NEFSC_CB02_202405_PD %>%
+#  replace_na(list(pileDriving = "off"))
+
+#runSoundscapeExplorer(During_data_PD)
 
 #SNE: south fork####
 SouthFork_PD <- read.csv(here("_data/ICES_data/South_Fork_PileDriving_Dates_Times.csv"))
@@ -1256,7 +1254,7 @@ During_data_SNE_PD <- During_data_SNE_PD %>%
 During_data_SNE_PD$site = factor(During_data_SNE_PD$site,
                                         levels= c('COX01', 'NS05'),
                                         labels= c('COX01','NS05'))
-colnames(During_data_SNE_PD)[2163] <- "pileDriving"
+colnames(During_data_SNE_PD)[2164] <- "pileDriving"
 
 #looking at difference btwn SF and VY at COX01 only####
 COX01_during_PD <- COX01_duringdf %>%
@@ -1324,11 +1322,10 @@ ggplot(data = all_during_PD_OL,
   scale_fill_manual(values= c("#5495CF","#F5AF4d"))+
   theme_bw()+
   facet_wrap(~site)+
-  theme(axis.title= element_text(size= 12),
-        axis.text= element_text(size= 11),
-        legend.position= "none",
-        strip.text= element_text(size= 12)
-  )
+   theme(axis.title= element_text(size= 16),
+        axis.text= element_text(size= 14),
+        strip.text= element_text(size= 16),
+        legend.position= "none")
 
 
 all_during_PD_OLBBMed <- all_during_PD_OLBB %>%
@@ -1598,11 +1595,16 @@ deltas_plot <- ggplot(all_DA_deltas, aes(x= OL_band, y= d, fill= period))+
        x = "")+
   facet_wrap(~site, ncol= 2)+
   theme_bw()+
-  guides(fill= guide_legend(title= ""))
+  guides(fill= guide_legend(title= ""))+
+   theme(axis.title= element_text(size= 16),
+        axis.text= element_text(size= 14),
+        strip.text= element_text(size= 16),
+        legend.text = element_text(size= 15))
+  
 
   deltas_plot+ geom_text(data= all_DA_deltas, aes(x= OL_band,  group= period,
                                                   label = d),
-                         position= position_dodge(0.9), hjust= 0.5, vjust= 1)
+                         position= position_dodge(0.9), hjust= 0.5, vjust= 1, size= 4.5, fontface= "bold")
 
 ```
 #Overlapping before & after dates
