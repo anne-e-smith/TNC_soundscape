@@ -622,7 +622,7 @@ before_during_after <- Before_data %>%
 # before_during_after$period = factor(before_during_after$period ,
 #                                         levels= c("Before", "During", "After"),
 #                                         labels= c("Before", "During", "After"))
- runSoundscapeExplorer(before_during_after)
+# runSoundscapeExplorer(before_during_after)
 # 
 # before_during_after = plotPSD(x=before_during_after, style='quantile',  dbRange = 30:130, q= 0.1, by='period', facet="site")+
 #    labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
@@ -932,8 +932,7 @@ labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"
   theme_bw()+
    theme(axis.text = element_text(size= 15, face="bold"),
         axis.title= element_text(size= 16, face="bold"),
-        legend.text = element_text(size= 15, face="bold"),
-        legend.title= element_text(size= 16, face="bold"),
+        legend.position= "none",
         strip.text= element_text(size= 16, face="bold"))+
  scale_color_manual(labels= c("Before", "During", "After"), values= c("#b3cde3", "#8856a7" ,"#8c96c6"))+
   scale_fill_manual(values= c("#b3cde3", "#8856a7" ,"#8c96c6"))+
@@ -1302,10 +1301,10 @@ ggsave(here("_figs", "allSite_PD.png"), allSite_PD, width= 16, height= 10, units
 ```{r}
 
 all_during_PD_OL <- createOctaveLevel(all_during_PD, type= "ol")
-all_during_PD_BB <- createOctaveLevel(all_during_PD, type= "bb", freqRange= c(20, 24000))
-colnames(all_during_PD_BB)[21] <- "BB"
-all_during_PD_OLBB <- all_during_PD_OL %>%
-  full_join(all_during_PD_BB)
+#all_during_PD_BB <- createOctaveLevel(all_during_PD, type= "bb", freqRange= c(20, 24000))
+#colnames(all_during_PD_BB)[21] <- "BB"
+#all_during_PD_OLBB <- all_during_PD_OL %>%
+#  full_join(all_during_PD_BB)
 
 get_box_stats_OL <- function(y, upper_limit = max(all_during_PD_OL$OL_125) * 1.15) {
   return(data.frame(
@@ -1318,6 +1317,10 @@ get_box_stats_OL <- function(y, upper_limit = max(all_during_PD_OL$OL_125) * 1.1
 
 all_during_PD_OL <- all_during_PD_OL %>%
   drop_na(site)
+
+all_during_PD_OL$site = factor(all_during_PD_OL$site,
+                                        levels= c('COX01', 'NS05', 'CVOW01', 'CB02'),
+                                        labels= c('SNE A','SNE B', 'Mid-Atl A', 'Mid-Atl B'))
 ggplot(data = all_during_PD_OL,
        aes(x= pileDriving, y= OL_125, fill= pileDriving))+
   stat_boxplot(geom = "errorbar", width = 0.6)+
@@ -1329,8 +1332,6 @@ ggplot(data = all_during_PD_OL,
   scale_fill_manual(values= c("#5495CF","#F5AF4d"))+
   theme_bw()+
   facet_wrap(~site)+
-  ylim(30, 115)+
-labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))), face= "bold")+
   theme_bw()+
    theme(axis.text = element_text(size= 15, face="bold"),
         axis.title= element_text(size= 16, face="bold"),
@@ -1607,8 +1608,7 @@ deltas_plot <- ggplot(all_DA_deltas, aes(x= OL_band, y= d, fill= period))+
   theme_bw()+
    theme(axis.text = element_text(size= 15, face="bold"),
         axis.title= element_text(size= 16, face="bold"),
-        legend.text = element_text(size= 15, face="bold"),
-        legend.title= element_text(size= 16, face="bold"),
+        legend.position= "none",
         strip.text= element_text(size= 16, face="bold"))
   
 
@@ -1658,7 +1658,7 @@ midAtl_BA <- CVOW01_BA_12df %>%
   full_join(CB02_BA_123df)
 
 
-runSoundscapeExplorer(midAtl_BA)
+#runSoundscapeExplorer(midAtl_BA)
 
 COX01_BA_1 <- format(seq(ymd_hms("2022-12-29 00:00:00"), ymd_hms("2023-04-30 23:00:00"), by = "1 hour"))
 COX01_BA_1df <- data.frame(UTC= COX01_BA_1)
@@ -1728,15 +1728,14 @@ labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"
   theme_bw()+
    theme(axis.text = element_text(size= 15, face="bold"),
         axis.title= element_text(size= 16, face="bold"),
-        legend.text = element_text(size= 15, face="bold"),
-        legend.title= element_text(size= 16, face="bold"),
+        legend.position= "none",
         strip.text= element_text(size= 16, face="bold"))+
  scale_color_manual(labels= c("Before", "After"), values= c("#b3cde3",  "#8c96c6"))+
   scale_fill_manual(values= c("#b3cde3", "#8c96c6"))+
   guides(color= guide_legend(title= "Period"))
 
 plot(BA_PSD)
-ggsave(here("_figs", "BA_PSD.png"), BA_PSD, width= 18, height= 14, units= "in")
+#ggsave(here("_figs", "BA_PSD.png"), BA_PSD, width= 18, height= 14, units= "in")
 
 
 ```
