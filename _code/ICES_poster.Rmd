@@ -323,6 +323,25 @@ plotLTSA(x=all_SNE, facet= 'site', units= expression(paste("dB re 1 \u00b5Pa" ^ 
   theme_bw()
 
 #NS08####
+NS08_202211 <- read.csv(here("_data/ICES_data/NS08_202211_hourlyHMD.csv"))
+NS08_202304 <- read.csv(here("_data/ICES_data/NS08_202304_hourlyHMD.csv"))
+NS08_202309 <- read.csv(here("_data/ICES_data/NS08_202309_hourlyHMD.csv"))
+NS08_202402 <- read.csv(here("_data/ICES_data/NS08_202402_hourlyHMD.csv"))
+NS08_202412 <- read.csv(here("_data/ICES_data/NS08_202412_hourlyHMD.csv"))
+NS08_202505 <- read.csv(here("_data/ICES_data/NS08_202505_hourlyHMD.csv"))
+NS08_202510 <- read.csv(here("_data/ICES_data/NS08_202510_hourlyHMD.csv"))
+
+NS08_fullEffort <- NS08_202211 %>%
+  full_join(NS08_202304) %>%
+  full_join(NS08_202309) %>%
+  full_join(NS08_202402) %>%
+  full_join(NS08_202412) %>%
+  full_join(NS08_202505) %>%
+  full_join(NS08_202510) 
+NS08_fullEffort <- NS08_fullEffort[-c(2:11)]
+NS08_fullEffort$UTC <- as.POSIXct(NS08_fullEffort$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
+NS08_fullEffort$site <- "NS08"
+
 # NS08_202211_Folder <- paste0("Z:/DETECTOR_OUTPUT/PYTHON_SOUNDSCAPE_PYPAM/Raw/NEFSC_MA-RI/NEFSC_MA-RI_202211_NS08/NC")
 # NS08_202211_Files <- list.files(NS08_202211_Folder, pattern='nc$', full.names=TRUE)
 # NS08_202211 = loadSoundscapeData(NS08_202211_Files, keepQuals= c(1,2), timeBin= "1hour")
@@ -358,20 +377,7 @@ plotLTSA(x=all_SNE, facet= 'site', units= expression(paste("dB re 1 \u00b5Pa" ^ 
 # NS08_202510 = loadSoundscapeData(NS08_202510_Files, keepQuals= c(1,2), timeBin= "1hour")
 # write_csv(NS08_202510, file= paste0("C:/Users/pam_user/Documents/GitHub/TNC_soundscape/_data/ICES_data/NS08_202510_hourlyHMD.csv"))
 
-NS08_202211 <- read.csv(here("_data/ICES_data/NS08_202211_hourlyHMD.csv"))
-NS08_202304 <- read.csv(here("_data/ICES_data/NS08_202304_hourlyHMD.csv"))
-NS08_202309 <- read.csv(here("_data/ICES_data/NS08_202309_hourlyHMD.csv"))
-NS08_202402 <- read.csv(here("_data/ICES_data/NS08_202402_hourlyHMD.csv"))
-NS08_202505 <- read.csv(here("_data/ICES_data/NS08_202505_hourlyHMD.csv"))
-NS08_202510 <- read.csv(here("_data/ICES_data/NS08_202510_hourlyHMD.csv"))
 
-NS08_fullEffort <- NS08_202211 %>%
-  full_join(NS08_202304) %>%
-  full_join(NS08_202309) %>%
-  full_join(NS08_202402) %>%
-  full_join(NS08_202412) %>%
-  full_join(NS08_202505) %>%
-  full_join(NS08_202510)
 
 ```
 #PAMscapes: combining all data (mid-atl & SNE)
@@ -921,13 +927,14 @@ all_BDA$period = factor(all_BDA$period ,
                                         labels= c("Before", "During", "After"))
 
 plotPSD(x=all_BDA, style='quantile', q= 0.1, by='period', facet="site", quantileBorder= TRUE, lwd=1.5, borderLwd=.5, alpha= 0.05)+
-   labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
-     theme_bw()+
-   theme(axis.title= element_text(size= 16),
-        axis.text= element_text(size= 14),
-        strip.text= element_text(size= 16),
-        legend.text = element_text(size= 16),
-        legend.title= element_text(size= 16.5))+
+   ylim(30, 115)+
+labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))), face= "bold")+
+  theme_bw()+
+   theme(axis.text = element_text(size= 15, face="bold"),
+        axis.title= element_text(size= 16, face="bold"),
+        legend.text = element_text(size= 15, face="bold"),
+        legend.title= element_text(size= 16, face="bold"),
+        strip.text= element_text(size= 16, face="bold"))+
  scale_color_manual(labels= c("Before", "During", "After"), values= c("#b3cde3", "#8856a7" ,"#8c96c6"))+
   scale_fill_manual(values= c("#b3cde3", "#8856a7" ,"#8c96c6"))+
   guides(color= guide_legend(title= "Pile Driving Season"))
@@ -1322,9 +1329,12 @@ ggplot(data = all_during_PD_OL,
   scale_fill_manual(values= c("#5495CF","#F5AF4d"))+
   theme_bw()+
   facet_wrap(~site)+
-   theme(axis.title= element_text(size= 16),
-        axis.text= element_text(size= 14),
-        strip.text= element_text(size= 16),
+  ylim(30, 115)+
+labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))), face= "bold")+
+  theme_bw()+
+   theme(axis.text = element_text(size= 15, face="bold"),
+        axis.title= element_text(size= 16, face="bold"),
+        strip.text= element_text(size= 16, face="bold"),
         legend.position= "none")
 
 
@@ -1595,11 +1605,11 @@ deltas_plot <- ggplot(all_DA_deltas, aes(x= OL_band, y= d, fill= period))+
        x = "")+
   facet_wrap(~site, ncol= 2)+
   theme_bw()+
-  guides(fill= guide_legend(title= ""))+
-   theme(axis.title= element_text(size= 16),
-        axis.text= element_text(size= 14),
-        strip.text= element_text(size= 16),
-        legend.text = element_text(size= 15))
+   theme(axis.text = element_text(size= 15, face="bold"),
+        axis.title= element_text(size= 16, face="bold"),
+        legend.text = element_text(size= 15, face="bold"),
+        legend.title= element_text(size= 16, face="bold"),
+        strip.text= element_text(size= 16, face="bold"))
   
 
   deltas_plot+ geom_text(data= all_DA_deltas, aes(x= OL_band,  group= period,
@@ -1713,13 +1723,14 @@ allSite_BA$BA = factor(allSite_BA$BA ,
                                         labels= c("Before", "After"))
 
 BA_PSD <- plotPSD(x=allSite_BA, style='quantile', q= 0.1, by='BA', facet="site", quantileBorder= TRUE, lwd=1.5, borderLwd=.5, alpha= 0.05)+
-   labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))))+
-     theme_bw()+
-   theme(axis.text= element_text(size= 15),
-        axis.title= element_text(size= 16),
-        legend.text = element_text(size= 15),
-        legend.title= element_text(size= 16),
-        strip.text= element_text(size= 16))+
+    ylim(30, 115)+
+labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))), face= "bold")+
+  theme_bw()+
+   theme(axis.text = element_text(size= 15, face="bold"),
+        axis.title= element_text(size= 16, face="bold"),
+        legend.text = element_text(size= 15, face="bold"),
+        legend.title= element_text(size= 16, face="bold"),
+        strip.text= element_text(size= 16, face="bold"))+
  scale_color_manual(labels= c("Before", "After"), values= c("#b3cde3",  "#8c96c6"))+
   scale_fill_manual(values= c("#b3cde3", "#8c96c6"))+
   guides(color= guide_legend(title= "Period"))
@@ -1791,12 +1802,24 @@ plotPSD(x=CVOW_wind, style='quantile', q=0.1, by='windCategory', facet= 'site', 
   
 #runSoundscapeExplorer(NS08_fullEffort)
 
-plotPSD(x=NS08_fullEffort, style='quantile', q=0.1, by='year', quantileBorder= TRUE, lwd=1.5, borderLwd= .25, alpha= 0.05)+
+byYear <- CVOW01_windPSD %>%
+  full_join(NS08_fullEffort)
+byYear$site = factor(byYear$site,
+                                        levels= c('CVOW01', 'NS08'),
+                                        labels= c( 'Mid-Atl A', 'SNE C'))
+
+plotPSD(x=byYear, style='quantile', q=0, by='year', quantileBorder= FALSE, facet= 'site', lwd= 1.5)+
   theme_bw()+
   scale_color_manual(values=c("#a6bddb", "#74a9cf", "#2b8cbe", "#045a8d", "#023858"))+
   scale_fill_manual(values=c("#a6bddb", "#74a9cf", "#2b8cbe", "#045a8d", "#023858"))+
   guides(color= guide_legend(title= "Year"))+
-  ggtitle("NS08")
+  ylim(30, 115)+
+labs(y= (expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz"))), face= "bold")+
+   theme(axis.text = element_text(size= 15, face="bold"),
+        axis.title= element_text(size= 16, face="bold"),
+        legend.text = element_text(size= 15, face="bold"),
+        legend.title= element_text(size= 16, face="bold"),
+        strip.text= element_text(size= 16, face="bold"))
 
 
 
