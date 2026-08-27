@@ -29,6 +29,7 @@ library(scales)
 library(ggpmisc)
 library(paletteer)
 library(gridExtra)
+library(suntools)
 ```
 #Loading in data: mid-atlantic
 ```{r}
@@ -2114,34 +2115,71 @@ CVOW01_noPD_PSD <- CVOW01_noPD |>
                         q= c(0.5),
                         returnData= TRUE))
   
+
+#fish chorusing
+runSoundscapeExplorer(NEFSC_CB02_202405)
+CB02_fish <- seq(ymd_hms("2024-09-01 00:00:00"), ymd_hms("2024-10-31 23:00:00"), by = "1 hour")
+CB02_location <- matrix(c(-75.22, 36.98), nrow = 1)
+CB02_fish_sunset <- sunriset(crds = CB02_location, dateTime = CB02_fish, direction = "sunset", POSIXct.out = TRUE)
+
+CB02_fish_sunset<- CB02_fish_sunset %>%
+  mutate(UTC_date = date(time))%>%
+  mutate(sunset_UTC_hour = hour(time))
+CB02_fish_sunset <- CB02_fish_sunset %>%
+  group_by(UTC_date, sunset_UTC_hour)%>%
+  summarize(n = n())
+CB02_fish_sunset <-CB02_fish_sunset[-c(3)]
+CB02_fish_sunset$UTC_fixed <- paste(CB02_fish_sunset$UTC_date, CB02_fish_sunset$sunset_UTC_hour, sep = " ")
+CB02_fish_sunset$UTC <- as.POSIXct(CB02_fish_sunset$UTC_fixed, format= "%Y-%m-%d %H", tz = "GMT")
+CB02_fish_sunset <- CB02_fish_sunset[-c(1:3)]
+
+CB02_fishdf <- CB02_fish_sunset %>%
+  left_join(NEFSC_CB02_202405)
+CB02_fishdf$fish <- "Chorus"
+
+
+
+CB02_fish_PSD <- CB02_fishdf |>
+  group_by(site, fish) |>
+  group_modify(~plotPSD((.),
+                        style= "quantile",
+                        q= c(0.5),
+                        returnData= TRUE))
+CB02_fish_PSD$Year <- "2024"
+
+
 CVOW_PSD <- CVOW01_noPD_PSD %>%
-  full_join(CVOW01_PDHourly_PSD)
+  full_join(CVOW01_PDHourly_PSD) %>%
+  full_join(CB02_fish_PSD)
 
 CVOW_PSD$Year = factor(CVOW_PSD$Year,
                                         levels= c('2024', '2025'),
                                         labels= c('2024', '2025'))
 CVOW_PSD <- CVOW_PSD %>%
   replace_na(list(pileDriving = "off"))
+CVOW_PSD <- CVOW_PSD %>%
+  replace_na(list(fish = "non-chorus"))
+CVOW_PSD$label <- "Mid-Atl"
  
-ggplot(CVOW_PSD, aes(x= frequency, y= qmed,
-                     color= interaction(pileDriving, Year),
-                     group= interaction(pileDriving, Year)))+
-  geom_line(linewidth= 1)+
+CVOW<- ggplot(CVOW_PSD, aes(x= frequency, y= qmed,
+                     color= interaction(pileDriving, Year, fish),
+                     group= interaction(pileDriving, Year, fish)))+
+  geom_line(aes(linetype= pileDriving),linewidth= 1)+
+  facet_grid(~label)+
+     ylim(30, 115)+
   scale_x_log10()+
    theme_bw()+
   theme(axis.text= element_text(size= 10),
         axis.title= element_text(size= 14),
-        legend.text = element_text(size= 13),
-        legend.title= element_text(size= 13.5),
+        legend.position= "none",
         strip.text= element_text(size= 12)) +
-  scale_color_manual(values= c( "#2b8cbe","black", "#045a8d"))+
+    scale_color_manual(values= c("#d8b365", "#a6bddb", "black", "#2b8cbe"))+
   labs(x= "Frequency (Hz)",
      y= expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz")),
-     )+
-  ggtitle("Mid-Atl")
+     )
 
 
-
+CVOW|legend1
 
 
   ##SNE##
@@ -2225,19 +2263,13 @@ all_PSDs$site = factor(all_PSDs$site,
                                         levels= c('CVOW01', 'NS08'),
                                         labels= c('Mid-Atl', 'SNE'))
 #get legends so they can be separate components
-p1<- ggplot(all_PSDs, aes(x= frequency, y= qmed, 
-                     color=  Year))+geom_line(linewidth= 2)+
-    scale_color_manual(values= c("#a6bddb", "#74a9cf", "#2b8cbe", "#045a8d", "#023858"))+
+p1<- ggplot(CVOW_PSD, aes(x= frequency, y= qmed, 
+                     color=  fish))+geom_line(linewidth= 2)+
+    scale_color_manual(labels= c("Fish Chorus", ""), values= c("#d8b365", "white"))+
   theme_bw()
 legend1 <- get_legend(p1)
-p2 <- 
-  ggplot(NS08_PSD, aes(x= frequency, y= qmed, color= pileDriving))+geom_line(linewidth= 2, linetype= 2)+
-  scale_color_manual(values= c("#00000000", "black"))+
-  theme_bw()+
-  guides(color= guide_legend(title= "Pile Driving"))
-legend2 <- get_legend(p2)
 
-plot(p2)
+plot(p1)
 
 ggplot(all_PSDs, aes(x= frequency, y= qmed, 
                      color= interaction(pileDriving, Year),
