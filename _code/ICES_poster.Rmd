@@ -44,9 +44,9 @@ CB02_202206_202411$site <- "CB02"
 #NEFSC_CB02_202311 <- read.csv(here("_data/ICES_data/CB02_202311_hourlyHMD.csv"))
 #NEFSC_CB02_202311$UTC <- as.POSIXct(NEFSC_CB02_202311$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
 #NEFSC_CB02_202311$site <- "CB02"
-#NEFSC_CB02_202405 <- read.csv(here("_data/ICES_data/CB02_202405_hourlyHMD.csv"))
-#NEFSC_CB02_202405$UTC <- as.POSIXct(NEFSC_CB02_202405$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
-#NEFSC_CB02_202405$site <- "CB02"
+# NEFSC_CB02_202405 <- read.csv(here("_data/ICES_data/CB02_202405_hourlyHMD.csv"))
+# NEFSC_CB02_202405$UTC <- as.POSIXct(NEFSC_CB02_202405$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
+# NEFSC_CB02_202405$site <- "CB02"
 NEFSC_CB02_202411 <- read.csv(here("_data/ICES_data/CB02_202411_hourlyHMD.csv"))
 NEFSC_CB02_202411$UTC <- as.POSIXct(NEFSC_CB02_202411$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
 NEFSC_CB02_202411$site <- "CB02"
@@ -334,8 +334,8 @@ NS08_202505 <- read.csv(here("_data/ICES_data/NS08_202505_hourlyHMD.csv"))
 NS08_202510 <- read.csv(here("_data/ICES_data/NS08_202510_hourlyHMD.csv"))
 
 NS08_fullEffort <- NS08_202211 %>%
-  full_join(NS08_202304) %>%
-  full_join(NS08_202309) %>%
+#  full_join(NS08_202304) %>%
+#  full_join(NS08_202309) %>%
   full_join(NS08_202402) %>%
   full_join(NS08_202412) %>%
   full_join(NS08_202505) %>%
@@ -343,6 +343,39 @@ NS08_fullEffort <- NS08_202211 %>%
 NS08_fullEffort <- NS08_fullEffort[-c(2:11)]
 NS08_fullEffort$UTC <- as.POSIXct(NS08_fullEffort$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
 NS08_fullEffort$site <- "NS08"
+
+#plotPSD(x=NS08_fullEffort, style='quantile', q=0, by='year')+
+ 
+NS08_fullEffort$Year <- year(NS08_fullEffort$UTC)
+NS08_PSD <- NS08_fullEffort |>
+  group_by(site, Year) |>
+  group_modify(~plotPSD((.),
+                        style= "quantile",
+                        q= c(0.5),
+                        returnData= TRUE))
+ NS08_PSD$Year = factor(NS08_PSD$Year,
+                                        levels= c('2022', '2023', '2024', '2025', '2026'),
+                                        labels= c('2022', '2023', '2024', '2025', '2026')) 
+ NS08_PSD$site= factor(NS08_PSD$site,
+                       levels= c("NS08"),
+                       labels= c("SNE"))
+ggplot(NS08_PSD, aes(x= frequency, y= qmed, facet= site,
+                     color= Year,
+                     group= Year))+
+  facet_grid(~site)+
+  ylim(30, 115)+
+  geom_line(linewidth= 1)+
+  scale_x_log10()+
+   theme_bw()+
+  theme(axis.text= element_text(size= 10),
+        axis.title= element_text(size= 14),
+        legend.text = element_text(size= 13),
+        legend.title= element_text(size= 13.5),
+        strip.text= element_text(size= 12)) +
+  scale_color_manual(values= c("#a6bddb", "#74a9cf", "#2b8cbe", "#045a8d", "#023858"))+
+  labs(x= "Frequency (Hz)",
+     y= expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz")),
+     ) 
 
 # NS08_202211_Folder <- paste0("Z:/DETECTOR_OUTPUT/PYTHON_SOUNDSCAPE_PYPAM/Raw/NEFSC_MA-RI/NEFSC_MA-RI_202211_NS08/NC")
 # NS08_202211_Files <- list.files(NS08_202211_Folder, pattern='nc$', full.names=TRUE)
@@ -1957,9 +1990,8 @@ CVOW01_windPSD <- CVOW01_windPSD[-c(2163:2170)]
 #   full_join(TNC_VA_CVOW25_202410) %>%
 #   full_join(TNC_VA_CVOW25_202502)
 
-CVOW01_windPSD <- matchGFS(CVOW01_windPSD)
-#CVOW25_windPSD <- matchGFS(CVOW25_windPSD)
-write.csv(CVOW01_windPSD, file= paste0("C:/Users/pam_user/Documents/GitHub/TNC_soundscape/_data/ICES_data/CVOW01_windHMD.csv"))
+#CVOW01_windPSD <- matchGFS(CVOW01_windPSD)
+#write.csv(CVOW01_windPSD, file= paste0("C:/Users/pam_user/Documents/GitHub/TNC_soundscape/_data/ICES_data/CVOW01_windHMD.csv"))
 
 #PSDs####
 CVOW_windPSD <- CVOW01_windPSD %>%
@@ -1978,6 +2010,14 @@ CVOW_wind <- CVOW_wind %>%
 
 CVOW_wind <- CVOW_wind %>%
   left_join(CVOW_windPSD)
+
+
+CVOW01_wind <- read.csv(here("_data/ICES_data/CVOW01_windHMD.csv"))
+CVOW01_wind$windCategory <- cut(CVOW01_wind$windMag, breaks=c(0, 5, 10, 40),
+                                  labels=c('Low Wind', 'Medium Wind', 'High Wind'))
+
+runSoundscapeExplorer(CVOW01_wind)
+
 
 plotPSD(x=CVOW_wind, style='quantile', q=0.1, by='windCategory', facet= 'site', quantileBorder= TRUE, lwd=1.5, borderLwd=.5, alpha= 0.05)+
   scale_color_manual(values=c("#1b9e77","#7570b3","#d95f02"))+
@@ -2117,7 +2157,7 @@ CVOW01_noPD_PSD <- CVOW01_noPD |>
   
 
 #fish chorusing
-runSoundscapeExplorer(NEFSC_CB02_202405)
+#runSoundscapeExplorer(NEFSC_CB02_202405)
 CB02_fish <- seq(ymd_hms("2024-09-01 00:00:00"), ymd_hms("2024-10-31 23:00:00"), by = "1 hour")
 CB02_location <- matrix(c(-75.22, 36.98), nrow = 1)
 CB02_fish_sunset <- sunriset(crds = CB02_location, dateTime = CB02_fish, direction = "sunset", POSIXct.out = TRUE)
@@ -2173,13 +2213,13 @@ CVOW<- ggplot(CVOW_PSD, aes(x= frequency, y= qmed,
         axis.title= element_text(size= 14),
         legend.position= "none",
         strip.text= element_text(size= 12)) +
-    scale_color_manual(values= c("#d8b365", "#a6bddb", "black", "#2b8cbe"))+
+    scale_color_manual(values= c("#d8b365", "#2b8cbe", "black", "#045a8d"))+
   labs(x= "Frequency (Hz)",
      y= expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz")),
      )
 
 
-CVOW|legend1
+CVOW
 
 
   ##SNE##
@@ -2238,7 +2278,8 @@ NS08_PSD$Year = factor(NS08_PSD$Year,
 NS08_PSD <- NS08_PSD %>%
   replace_na(list(pileDriving = "off"))
  
-ggplot(NS08_PSD, aes(x= frequency, y= qmed,
+
+ggplot(NS08_fullEffort, aes(x= frequency, y= qmed,
                      color= interaction(pileDriving, Year),
                      group= interaction(pileDriving, Year)))+
   geom_line(linewidth= 1)+
