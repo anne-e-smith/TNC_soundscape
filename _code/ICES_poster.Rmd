@@ -1229,7 +1229,7 @@ VYPD_hours$VY_PD <- as.character(VYPD_hours$VY_PD)
 VYPD_hours$VY_PD = case_when(VYPD_hours$VY_PD == "character(0)" ~ 0,
                                  VYPD_hours$VY_PD == 1 ~ 1)
 VYPD_hours$WEA <- "Vineyard Wind"
-colnames(VYPD_hours)[2] <- "PD"
+colnames(VYPD_hours)[2] <- "pileDriving"
 
 #STOP HERE
 # During_data_VY_PD<- During_data_VY  %>%
@@ -1923,7 +1923,7 @@ anomaly_plot <- deltas_plot+ geom_text(data= all_after_deltas, aes(x= OL_band,  
 plot(anomaly_plot)  
 
 ```
-#WIND PSDs
+#operational PSDs
 ```{r}
 #data wrangling####
 TNC_VA_CVOW01_202410 <- read.csv(here("_data/ICES_data/CVOW01_202410_hourlyHMD.csv"))
@@ -1956,7 +1956,7 @@ CVOW01_windPSD <- CVOW01_windPSD[-c(2163:2170)]
 #   full_join(TNC_VA_CVOW25_202410) %>%
 #   full_join(TNC_VA_CVOW25_202502)
 
-#CVOW01_windPSD <- matchGFS(CVOW01_windPSD)
+CVOW01_windPSD <- matchGFS(CVOW01_windPSD)
 #CVOW25_windPSD <- matchGFS(CVOW25_windPSD)
 write.csv(CVOW01_windPSD, file= paste0("C:/Users/pam_user/Documents/GitHub/TNC_soundscape/_data/ICES_data/CVOW01_windHMD.csv"))
 
@@ -1982,7 +1982,7 @@ plotPSD(x=CVOW_wind, style='quantile', q=0.1, by='windCategory', facet= 'site', 
   scale_color_manual(values=c("#1b9e77","#7570b3","#d95f02"))+
   theme_bw()+
   guides(color= guide_legend(title= "Wind Category"))
-#by year and with median PD lines- USING####  
+#testing####  
 #runSoundscapeExplorer(NS08_fullEffort)
 
 NS08_PD <- NS08_fullEffort %>%
@@ -2075,6 +2075,189 @@ labs(x= "Frequency (Hz)",
         legend.title= element_text(size= 13.5),
         strip.text= element_text(size= 12)) #+
   scale_color_manual(values= c("#a6bddb", "#74a9cf", "#2b8cbe", "#045a8d", "#023858"))
+
+
+
+#PLOTTING- separate by site, then joining####
+
+    ##MID-ATL##
+  
+#pile driving 
+CVOW01_PDHourly <- TNC_VA_CVOW01_202406 %>%
+  left_join(PD_hourly, join_by(UTC))
+CVOW01_PDHourly$pileDriving = case_when(CVOW01_PDHourly$pileDriving == 1 ~ "on",
+                                     CVOW01_PDHourly$pileDriving == 0 ~ "off")
+CVOW01_PDHourly <- CVOW01_PDHourly %>%
+  filter(pileDriving== "on")
+  
+CVOW01_PDHourly_PSD <- CVOW01_PDHourly |>
+  group_by(site, pileDriving) |>
+  group_modify(~plotPSD((.),
+                        style= "quantile",
+                        q= c(0.5),
+                        returnData= TRUE))
+CVOW01_PDHourly_PSD$Year <- "2024"
+
+#non-pile driving deployments
+
+CVOW01_noPD <- TNC_VA_CVOW01_202402 %>%
+  full_join(TNC_VA_CVOW01_202410) %>%
+  full_join(TNC_VA_CVOW01_202502)
+
+CVOW01_noPD$Year <- year(CVOW01_noPD$UTC)
+CVOW01_noPD$Year <- as.character(CVOW01_noPD$Year)
+
+CVOW01_noPD_PSD <- CVOW01_noPD |>
+  group_by(site, Year) |>
+  group_modify(~plotPSD((.),
+                        style= "quantile",
+                        q= c(0.5),
+                        returnData= TRUE))
+  
+CVOW_PSD <- CVOW01_noPD_PSD %>%
+  full_join(CVOW01_PDHourly_PSD)
+
+CVOW_PSD$Year = factor(CVOW_PSD$Year,
+                                        levels= c('2024', '2025'),
+                                        labels= c('2024', '2025'))
+CVOW_PSD <- CVOW_PSD %>%
+  replace_na(list(pileDriving = "off"))
+ 
+ggplot(CVOW_PSD, aes(x= frequency, y= qmed,
+                     color= interaction(pileDriving, Year),
+                     group= interaction(pileDriving, Year)))+
+  geom_line(linewidth= 1)+
+  scale_x_log10()+
+   theme_bw()+
+  theme(axis.text= element_text(size= 10),
+        axis.title= element_text(size= 14),
+        legend.text = element_text(size= 13),
+        legend.title= element_text(size= 13.5),
+        strip.text= element_text(size= 12)) +
+  scale_color_manual(values= c( "#2b8cbe","black", "#045a8d"))+
+  labs(x= "Frequency (Hz)",
+     y= expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz")),
+     )+
+  ggtitle("Mid-Atl")
+
+
+
+
+
+  ##SNE##
+NS08_PD <- NS08_202304 %>%
+  full_join(NS08_202309)
+NS08_PD <- NS08_PD[-c(2:11)]
+NS08_PD$UTC <- as.POSIXct(NS08_PD$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
+NS08_PD$site <- "NS08"
+
+#pile driving 
+NS08_PDHourly <- NS08_PD %>%
+  left_join(VYPD_hours, join_by(UTC))
+NS08_PDHourly$pileDriving = case_when(NS08_PDHourly$pileDriving == 1 ~ "on",
+                                     NS08_PDHourly$pileDriving == 0 ~ "off")
+NS08_PDHourly <- NS08_PDHourly %>%
+  filter(pileDriving== "on")
+  
+NS08_PDHourly_PSD <- NS08_PDHourly |>
+  group_by(site, pileDriving) |>
+  group_modify(~plotPSD((.),
+                        style= "quantile",
+                        q= c(0.5),
+                        returnData= TRUE))
+NS08_PDHourly_PSD$Year <- "2023"
+
+#non-pile driving deployments
+
+NS08_noPD <- NS08_202211 %>%
+  full_join(NS08_202402) %>%
+  full_join(NS08_202412) %>%
+  full_join(NS08_202505) %>%
+  full_join(NS08_202510)
+
+NS08_noPD <- NS08_noPD[-c(2:11)]
+NS08_noPD$UTC <- as.POSIXct(NS08_noPD$UTC, format = "%Y-%m-%dT%H:%M:%SZ", tz = "GMT")
+NS08_noPD$site <- "NS08"
+
+NS08_noPD$Year <- year(NS08_noPD$UTC)
+NS08_noPD$Year <- as.character(NS08_noPD$Year)
+
+NS08_noPD_PSD <- NS08_noPD |>
+  group_by(site, Year) |>
+  group_modify(~plotPSD((.),
+                        style= "quantile",
+                        q= c(0.5),
+                        returnData= TRUE))
+  
+NS08_PSD <- NS08_noPD_PSD %>%
+  full_join(NS08_PDHourly_PSD)
+
+NS08_PSD$Year = factor(NS08_PSD$Year,
+                                        levels= c('2022', '2023', '2024', '2025', '2026'),
+                                        labels= c('2022', '2023', '2024', '2025', '2026'))
+
+
+NS08_PSD <- NS08_PSD %>%
+  replace_na(list(pileDriving = "off"))
+ 
+ggplot(NS08_PSD, aes(x= frequency, y= qmed,
+                     color= interaction(pileDriving, Year),
+                     group= interaction(pileDriving, Year)))+
+  geom_line(linewidth= 1)+
+  scale_x_log10()+
+   theme_bw()+
+  theme(axis.text= element_text(size= 10),
+        axis.title= element_text(size= 14),
+        legend.text = element_text(size= 13),
+        legend.title= element_text(size= 13.5),
+        strip.text= element_text(size= 12)) +
+  scale_color_manual(values= c("#a6bddb", "#74a9cf", "black", "#2b8cbe", "#045a8d", "#023858"))+
+  labs(x= "Frequency (Hz)",
+     y= expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz")),
+     )+
+  ggtitle("SNE")
+  
+
+all_PSDs <- CVOW_PSD %>%
+  full_join(NS08_PSD)
+
+all_PSDs$site = factor(all_PSDs$site,
+                                        levels= c('CVOW01', 'NS08'),
+                                        labels= c('Mid-Atl', 'SNE'))
+#get legends so they can be separate components
+p1<- ggplot(all_PSDs, aes(x= frequency, y= qmed, 
+                     color=  Year))+geom_line(linewidth= 2)+
+    scale_color_manual(values= c("#a6bddb", "#74a9cf", "#2b8cbe", "#045a8d", "#023858"))+
+  theme_bw()
+legend1 <- get_legend(p1)
+p2 <- 
+  ggplot(NS08_PSD, aes(x= frequency, y= qmed, color= pileDriving))+geom_line(linewidth= 2, linetype= 2)+
+  scale_color_manual(values= c("#00000000", "black"))+
+  theme_bw()+
+  guides(color= guide_legend(title= "Pile Driving"))
+legend2 <- get_legend(p2)
+
+plot(p2)
+
+ggplot(all_PSDs, aes(x= frequency, y= qmed, 
+                     color= interaction(pileDriving, Year),
+                     group= interaction(pileDriving, Year)))+
+  geom_line(aes(linetype= pileDriving),linewidth= 1)+
+  facet_grid(~site)+
+  scale_x_log10()+
+   theme_bw()+
+  theme(axis.text = element_text(size= 15, face="bold"),
+        axis.title= element_text(size= 16, face="bold"),
+        legend.position= "right",
+        strip.text= element_text(size= 16, face="bold")) +
+  scale_color_manual(labels= c("2024", "Pile Driving", "2025", "2022", "2023", "2026"), values= c("#2b8cbe","black", "#045a8d","#a6bddb","#74a9cf", "black", "#023858"))+
+  scale_linetype_manual(labels= c("", "Pile Driving"), values= c("blank","dashed"))+
+  labs(x= "Frequency (Hz)",
+     y= expression(paste("Power Spectral Density dB re 1 \u00b5Pa" ^ "2", "/Hz")),
+     )+
+  guides(color= guide_legend(title= "Year"),
+         linetype= guide_legend(""))
+
 
 
 
