@@ -162,6 +162,10 @@ RW2_full <- format(seq(ymd_hms("2025-05-01 00:00:00"), ymd_hms("2025-08-14 23:00
 RW2_full <- data.frame(UTC= RW2_full)
 RW2_full$RW2 <- "1"
 RW2_full$Region <- "SNE"
+SR_full <- format(seq(ymd_hms("2025-06-04 00:00:00"), ymd_hms("2025-10-27 23:00:00"), by = "1 day"))
+SR_full <- data.frame(UTC= SR_full)
+SR_full$SR <- "1"
+SR_full$Region <- "SNE"
 CVOW1_full <- format(seq(ymd_hms("2024-05-22 00:00:00"), ymd_hms("2024-09-23 23:00:00"), by = "1 day"))
 CVOW1_full <- data.frame(UTC= CVOW1_full)
 CVOW1_full$CVOW1 <- "1"
@@ -180,7 +184,8 @@ complete_timeline <- CB02_full %>%
   full_join(RW1_full) %>%
   full_join(RW2_full) %>%
   full_join(CVOW1_full) %>%
-  full_join(CVOW2_full)
+  full_join(CVOW2_full) %>%
+  full_join(SR_full)
   
 
 complete_timeline$UTC1 <- as.Date(paste(year(complete_timeline$UTC), month(complete_timeline$UTC), day(complete_timeline$UTC), sep = "-"), format= "%Y-%m-%d")
@@ -194,21 +199,22 @@ complete_timeline$SF <- as.factor(complete_timeline$SF)
 complete_timeline$VW <- as.factor(complete_timeline$VW)
 complete_timeline$RW1 <- as.factor(complete_timeline$RW1)
 complete_timeline$RW2 <- as.factor(complete_timeline$RW2)
+complete_timeline$SR <- as.factor(complete_timeline$SR)
   
-#runDetectionExplorer(complete_timelineFormatted)
-complete_timelineFormatted <- loadDetectionData(x=complete_timeline, source='csv', detectionType='presence', wide=TRUE, 
-                                             tz='UTC', presenceDuration='1day', extraCols=c('UTC1', 'site', 'Region'), 
-                                             speciesCols=c('CB02', 'CVOW01', 'NS05', 'COX01', 'SF', 'VW', 'RW1', 'RW2', 'CVOW2', 'CVOW1'), detectedValues='1')
+runDetectionExplorer(complete_timeline)
+complete_timelineFormatted<- loadDetectionData(x=complete_timeline, source='csv', detectionType='presence', wide=TRUE, 
+                  tz='UTC', presenceDuration='1day', extraCols=c('Region', 'site'), 
+                  speciesCols=c('CB02', 'CVOW01', 'COX01', 'NS05', 'SF', 'RW1', 'VW', 'RW2', 'CVOW1', 'CVOW2', 'SR'), detectedValues='1')
 complete_timelineFormatted$Region <- factor(complete_timelineFormatted$Region, levels = c("SNE", "Mid-Atl"))
 #complete_timelineFormatted$species = factor(complete_timelineFormatted$species,
 #                                   levels= c("COX01", "NS05", "SF", "VW", "RW1", "Rw2", "CVOW01", "CB02", "CVOW1", "CVOW2"),
  #                                  labels= c("SNE A", "SNE B", "SNE WEA 1", "SNE WEA 2", "SNE WEA 3", "SNE WEA 3", "Mid-Atl A", "Mid-Atl B", "Mid-Atl WEA", "Mid-Atl WEA"))
 
 
-plotAcousticScene(x=complete_timelineFormatted, by='Region', combineYears=FALSE, freqMap=data.frame(species=c('CB02', 'CVOW1', 'CVOW01', 'CVOW2', 'NS05', 'VW', 'SF', 'RW1', 'RW2', 'COX01'), freqMin=c(0, 0, 1.75, 0, 0, 0, 0, 0, 0, 1.75), freqMax=c(1.5, 3.25, 3.25, 3.25, 1.5, 3.25, 3.25, 3.25, 3.25, 3.25)), alpha= 0.75)+
+plotAcousticScene(x=complete_timelineFormatted, by='Region', combineYears=FALSE, freqMap=data.frame(species=c('CB02', 'CVOW1', 'CVOW01', 'CVOW2', 'NS05', 'VW', 'SF', 'RW1', 'RW2', 'SR', 'COX01'), freqMin=c(0, 0, 1.75, 0, 0, 0, 0, 0, 0, 0, 1.75), freqMax=c(1.5, 3.25, 3.25, 3.25, 1.5, 3.25, 3.25, 3.25, 3.25, 3.25, 3.25)), alpha= 0.75)+
 theme_bw()+
   ylim(0,3.25)+
-  scale_fill_manual(values= c("#998ec3", "#FFAB38","#998ec3",  "#FFAB38","#998ec3","#FFAB38","#FFAB38", "#FFAB38","#FFAB38","#998ec3" ))+
+  scale_fill_manual(values= c("#998ec3", "#FFAB38","#998ec3",  "#FFAB38","#998ec3","#FFAB38","#FFAB38", "#FFAB38","#FFAB38","#FFAB38","#998ec3" ))+
   theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust=1, size= 16),
         axis.title= element_text(size= 18),
         axis.text.y= element_blank(),
